@@ -95,3 +95,4 @@ h3{font:400 22px/1 Ranchers,Impact,sans-serif;margin:0;color:var(--ocre)}
 #tenues{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#tenues button{padding:3px 0 6px;background:#1c5a5b;color:var(--creme);display:grid;justify-items:center;font-size:13px;min-height:0;box-shadow:0 3px 0 var(--encre)}#tenues button[aria-pressed=true]{background:var(--ocre);color:var(--encre)}#tenues canvas{width:100%;max-width:66px}#choix canvas{max-width:78px}
 @media(min-width:560px){#perso .carte{width:min(720px,100%)}#choix,#tenues{grid-template-columns:repeat(8,1fr)}}
 #blanc{position:absolute;inset:0;background:#fffdf2;opacity:0;pointer-events:none;z-index:2}#blanc.la{animation:blanc 2.1s both}@keyframes blanc{0%{opacity:0}6%,45%{opacity:1}100%{opacity:0}}
+#carton em{font-style:normal;font-weight:700;background:var(--rouge);color:#fff;border-radius:9px;padding:6px 10px;justify-self:center}

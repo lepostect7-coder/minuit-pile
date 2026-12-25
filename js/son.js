@@ -79,6 +79,19 @@ function planifier() {
     } else if (ambiance === 'argile') {
       const a = [79, 0, 0, 76, 0, 0, 72, 0, 74, 76, 0, 0, 81, 0, 0, 79, 0, 0, 74, 0, 77, 76, 0, 0][k % 24], b = [48, 0, 0, 55, 0, 0, 53, 0, 0, 50, 0, 0][k % 12]; if (a) { note(hz(a + 12), t, .35, .08, 'sine'); note(hz(a), t, .2, .07, 'triangle'); } if (b) note(hz(b), t, .22, .26); if (k % 6 === 3) souffle(t, .04, .12, 2600, mus, 0, 4);
       prochain += .185 - .04 * tension;
+    } else if (ambiance === 'train') {
+      // Le rythme des rails, et une contrebasse par-dessus.
+      const r = k % 8; if (r === 0 || r === 1) souffle(t, .06, .3, 300, mus, 0, 2); if (r === 4 || r === 5) souffle(t, .06, .22, 230, mus, 0, 2); const b = [33, 0, 0, 40, 0, 0, 38, 0, 36, 0, 0, 35, 0, 0, 40, 0][k % 16]; if (b) note(hz(b), t, .24, .3); const a = [69, 0, 0, 0, 72, 0, 71, 0, 0, 0, 64, 0, 0, 0, 0, 0][k >> 1 & 15]; if (a && k % 2 === 0) note(hz(a), t, .5, .06, 'sine');
+      prochain += .15 - .03 * tension;
+    } else if (ambiance === 'mer') {
+      const a = [64, 0, 0, 71, 0, 0, 67, 0, 0, 74, 0, 0, 69, 0, 0, 66, 0, 0][k % 18]; if (a) { note(hz(a), t, 1.7, .08, 'sine', mus, 1.01); note(hz(a + 7), t + .25, 1.1, .03, 'sine'); } if (k % 9 === 0) note(hz([28, 33, 31][k / 9 % 3 | 0]), t, 2.8, .32, 'sine'); if (k % 5 === 2) note(700 + (k * 131 % 500), t, .09, .05, 'sine', mus, 1.7);
+      prochain += .24 - .06 * tension;
+    } else if (ambiance === 'thermique') {
+      if (k % 2 === 0) note(hz(k % 16 < 8 ? 29 : 28), t, .1, .32, 'triangle'); if (k % 16 === 6 || k % 16 === 13) souffle(t, .25, .12, 900, mus, k % 2 ? .6 : -.6, 5, 500); if (k % 32 === 20) { note(1850, t, .06, .05, 'sine'); note(1850, t + .12, .06, .04, 'sine'); } if (k % 24 === 9) note(hz(65), t, 1.8, .06, 'sawtooth', mus, .99);
+      prochain += .2 - .06 * tension;
+    } else if (ambiance === 'peinture') {
+      const h = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]][k >> 3 & 3]; note(hz(h[[0, 1, 2, 1, 2, 1, 2, 1][k % 8]] + (k % 8 > 3 ? 12 : 0)), t, .7, .075, 'triangle'); if (k % 8 === 0) note(hz(h[0] - 24), t, 1.4, .25, 'sine'); const a = [76, 0, 0, 0, 0, 0, 74, 72, 72, 0, 0, 0, 69, 0, 0, 0, 71, 0, 0, 0, 0, 0, 74, 0, 71, 0, 0, 0, 0, 0, 0, 0][k % 32]; if (a) note(hz(a), t, 1.3, .08, 'sine', mus, 1.004);
+      prochain += .2 - .04 * tension;
     } else if (ambiance === 'cahier') {
       const a = [72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 77, 81, 79, 0, 0, 0, 72, 0, 76, 79, 0, 84, 81, 0, 79, 77, 76, 74, 72, 0, 0, 0][k % 32], b = [48, 0, 55, 0, 48, 0, 55, 0, 50, 0, 57, 0, 43, 0, 55, 0][k % 16];
       if (a) { note(hz(a), t, .17, .09, 'square', mus, 1.015); note(hz(a) * 1.01, t, .17, .06, 'sawtooth'); } if (b) note(hz(b), t, .12, .28, 'triangle'); if (k % 4 === 2) souffle(t, .04, .14, 3200, mus, 0, 2);
@@ -143,6 +156,7 @@ export function jouer(nom, vol = 1, pan = 0) {
     grince: () => { N(420 + Math.random() * 160, 0, .32, .13, 'sawtooth', .7); S(0, .12, .5, 260, 4); }, cogne: () => { S(0, .06, .4, 210, 2); N(120, 0, .06, .2, 'sine', .7); },
     bulle: () => { N(500, 0, .3, .22, 'sine', 2.4); N(760, .1, .3, .15, 'sine', 1.8); }, plop: () => { N(900, 0, .09, .4, 'sine', .3); S(0, .08, .4, 2600, 1); }, echange: () => { N(330, 0, .25, .25, 'triangle', 2); N(990, .1, .25, .2, 'triangle', .4); }, flash: () => { S(0, .06, .8, 5200, 1); N(2400, .05, .7, .1, 'sine', 1.5); },
     satellite: () => { for (const d of [0, .18, .36]) N(1480, d, .1, .2, 'sine'); }, main: () => { N(90, 0, .5, .4, 'sine', .7); S(0, .5, .3, 300, 1, 900); }, pose: () => { S(0, .1, .7, 240, 1); N(80, 0, .15, .5, 'sine', .6); },
+    portail: () => { for (let i = 0; i < 6; i++) N(520 + i * 140, i * .04, .22, .13, 'sine', 1.4); S(0, .4, .3, 1200, 1, 4000); }, vent: () => S(0, 1.4, .4, 380, 1, 1100), tunnel: () => { S(0, 1.2, .9, 220, .7, 90); N(330, 0, .7, .22, 'sawtooth', .97); N(415, 0, .7, .18, 'sawtooth', .97); },
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }

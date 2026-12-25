@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Un cache-cache à pouvoirs où les rôles s'inversent quand l'horloge sonne.">
-<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans treize zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet. Tenues et gadgets. Partie sans fin avec classement. Quand la grande horloge sonne, les rôles s'inversent. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
+<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans dix-sept zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet, fonds marins, vision thermique, train de nuit, peinture à l'huile. Tenues et gadgets. Partie sans fin avec classement. Quand la grande horloge sonne, les rôles s'inversent. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -43,7 +43,7 @@
       <li><canvas id="etape2" width="144" height="162"></canvas><b>L'horloge sonne</b><span>La lampe du chasseur passe à un des cachés.</span></li>
       <li><canvas id="etape3" width="144" height="162"></canvas><b>À toi de chasser</b><span>Attrape un maximum de monde avant la cloche.</span></li>
     </ol>
-    <p><b>Un point par personne attrapée</b>, un point si tu restes caché jusqu'à l'aube. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent.</p>
+    <p><b>Un point par personne attrapée</b>, un point si tu restes caché jusqu'à l'aube. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
     <p class="note">Le muséum et le bal font peur : cris et image soudaine. Coupe-les avec le bouton « Sursauts ».</p>
     <button class="gros" data-va="retour">Compris</button>
     <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, R et T pour les gadgets.</p></details>
@@ -103,7 +103,7 @@
   <div id="plus">+1</div>
   <div id="iris"></div>
   <div id="classement" hidden><h2 id="clTitre"></h2><ol id="clListe"></ol><p id="clSuite"></p><div id="clRoue"><div></div></div></div>
-  <div id="carton"><small id="cGenre"></small><b id="cNom"></b><span id="cRegle"></span></div>
+  <div id="carton"><small id="cGenre"></small><b id="cNom"></b><span id="cRegle"></span><em id="cSurprise" hidden></em></div>
   <canvas id="bouh" width="288" height="324"></canvas>
   <div id="fige" hidden></div>
   <div id="annonce" role="status"></div>

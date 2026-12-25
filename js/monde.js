@@ -3,7 +3,8 @@ export const T = 40, W = 36, H = 24, LARG = W * T, HAUT = H * T;
 export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophone', 'ours', 'parapluies',
   'cheval', 'ballons', 'popcorn', 'tonneau', 'buste', 'crane', 'vitrine', 'corde', 'bouee', 'ancre', 'casier', 'mouette',
   'conserves', 'caddie', 'cageot', 'theiere', 'poire',
-  'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise'];
+  'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise',
+  'corail', 'coquillage', 'anemone', 'champignon', 'souche', 'buisson', 'chevalet'];
 
 // Les zones. V et Z : murs verticaux et horizontaux, avec leurs passages. eau : on ne passe pas, mais on voit à travers.
 // obj : numéros dans OBJETS. Pour ajouter une zone, copie un bloc et change les valeurs.
@@ -116,6 +117,36 @@ export const ZONES = [
       { nom: 'La boulangerie', x: 1, y: 17, w: 10, h: 6, sol: '#b0a898', style: 'damier', obj: [4, 11, 22] },
       { nom: 'La banque', x: 25, y: 17, w: 10, h: 6, sol: '#9a9384', style: 'dalles', obj: [32, 3, 12] }],
     centre: { x: 1, y: 8, w: 34, h: 8, style: 'dalles' } },
+  { nom: 'Sous la mer', style: 'mer', regle: 'courant', genre: 'Plongée', consigne: 'Le courant pousse tout le monde. Il tourne sans prévenir.', nuit: '', mur: ['#3f8f9a', '#e8836b', '#1c4f63'], sol: ['#d9c69a', '#d9c69a'], hall: [33, 34, 35, 18], grands: ['epave', 'rocher'],
+    V: [[8, 2, 8, [5]], [27, 2, 8, [5]], [8, 15, 21, [18]], [27, 15, 21, [18]]], Z: [[6, 13, 22, [17, 18]], [17, 13, 22, [17, 18]], [11, 2, 6, []], [12, 29, 33, []]],
+    salles: [
+      { nom: 'Les abysses', x: 1, y: 1, w: 7, h: 10, sol: '#a89c80', style: 'gravier', obj: [33, 35, 34] },
+      { nom: 'L’épave', x: 28, y: 1, w: 7, h: 11, sol: '#b8a67e', style: 'gravier', obj: [17, 11, 4] },
+      { nom: 'Le récif', x: 1, y: 12, w: 7, h: 11, sol: '#c7b080', style: 'gravier', obj: [33, 33, 35] },
+      { nom: 'Le jardin d’algues', x: 28, y: 13, w: 7, h: 10, sol: '#a8a880', style: 'gravier', obj: [35, 34, 18] }],
+    centre: { x: 9, y: 1, w: 18, h: 22, style: 'gravier' } },
+  { nom: 'La forêt thermique', style: 'thermique', regle: 'chaleur', genre: 'Vision thermique', consigne: 'Courir te fait chauffer. Reste immobile pour refroidir et disparaître.', nuit: '', mur: ['#5a6a4c', '#3c4a34', '#2c3828'], sol: ['#5f6e50', '#5f6e50'], hall: [36, 37, 38, 2], grands: ['arbre', 'rocher'],
+    V: [[13, 2, 6, []], [22, 2, 6, []], [13, 17, 21, []], [22, 17, 21, []]], Z: [[8, 3, 8, []], [8, 27, 32, []], [15, 3, 8, []], [15, 27, 32, []]],
+    salles: [
+      { nom: 'Le ruisseau', x: 1, y: 1, w: 12, h: 7, sol: '#667a58', style: 'herbe', obj: [36, 38, 37] },
+      { nom: 'La cabane', x: 23, y: 1, w: 12, h: 7, sol: '#5a6a4a', style: 'herbe', obj: [37, 4, 11] },
+      { nom: 'Le marais', x: 1, y: 16, w: 12, h: 7, sol: '#56684a', style: 'herbe', obj: [38, 38, 36] },
+      { nom: 'La clairière', x: 23, y: 16, w: 12, h: 7, sol: '#6b7d58', style: 'herbe', obj: [36, 37, 38] }],
+    centre: { x: 1, y: 8, w: 34, h: 8, style: 'herbe' } },
+  { nom: 'Le train de nuit', style: 'train', regle: 'tunnel', genre: 'Huis clos', consigne: 'Un couloir, des tunnels, et le noir complet dedans.', nuit: '', mur: ['#7a4a35', '#c9a04a', '#3a2620'], sol: ['#8c5a40', '#7d4e38'], hall: [32, 0, 1], grands: ['banquette', 'banquette'], densite: 1.05,
+    plein: [[1, 1, 34, 6], [1, 17, 34, 6]], V: [[9, 7, 16, [9, 14]], [14, 7, 10, [8]], [21, 13, 16, [15]], [26, 7, 16, [9, 14]]], Z: [],
+    salles: [
+      { nom: 'Le bar', x: 1, y: 7, w: 8, h: 10, sol: '#5d2f33', style: 'damier', obj: [11, 0, 3] },
+      { nom: 'Le fourgon', x: 27, y: 7, w: 8, h: 10, sol: '#6b5a48', style: 'planches', obj: [32, 4, 11] }],
+    centre: { x: 10, y: 7, w: 16, h: 10, style: 'parquet' } },
+  { nom: 'Dans le tableau', style: 'peinture', regle: 'portails', genre: 'Peinture à l’huile', consigne: 'Les cadres dorés communiquent. Entre dans l’un, sors par l’autre.', nuit: '', mur: ['#d8a94a', '#3f6f8f', '#7a4a2c'], sol: ['#c78a4a', '#a96b3c'], hall: [39, 3, 0, 2], grands: ['paravent', 'biblio'],
+    V: [[9, 1, 9, [4]], [18, 1, 6, [3]], [26, 1, 9, [6]], [9, 14, 22, [19]], [18, 17, 22, [20]], [26, 14, 22, [17]]], Z: [[9, 1, 9, [5]], [9, 26, 34, [30]], [14, 1, 9, [4]], [14, 26, 34, [31]]],
+    salles: [
+      { nom: 'Les tournesols', x: 1, y: 1, w: 8, h: 8, sol: '#c98f2f', style: 'parquet', obj: [2, 3, 39] },
+      { nom: 'La nuit', x: 27, y: 1, w: 8, h: 8, sol: '#3a5a86', style: 'parquet', obj: [1, 0, 39] },
+      { nom: 'Le verger', x: 1, y: 15, w: 8, h: 8, sol: '#5f8a4c', style: 'herbe', obj: [22, 2, 24] },
+      { nom: 'L’atelier', x: 27, y: 15, w: 8, h: 8, sol: '#a8553f', style: 'planches', obj: [39, 39, 12] }],
+    centre: { x: 10, y: 1, w: 16, h: 22 } },
   { nom: 'La borne', style: 'arcade', regle: 'turbo', genre: 'Jeu d’arcade', consigne: 'Pouvoirs rechargés en 4 secondes. Bon courage.', nuit: '', mur: ['#e8793a', '#7a2f1c', '#ffb45c'], sol: ['#233a2e', '#1b2d26'], hall: [11, 4, 2, 9], grands: ['borne', 'stand'],
     V: [[6, 3, 8, []], [11, 5, 10, [7]], [24, 5, 10, [7]], [29, 3, 8, []], [6, 15, 20, []], [11, 13, 18, [16]], [24, 13, 18, [16]], [29, 15, 20, []]],
     Z: [[3, 14, 21, [17, 18]], [20, 14, 21, [17, 18]], [7, 15, 20, []], [16, 15, 20, []]],
@@ -138,19 +169,29 @@ export function hasard(graine) {
 }
 const idx = (x, y) => y * W + x;
 
+// Une même zone existe en quatre versions : telle quelle, en miroir gauche-droite, haut-bas, ou les deux.
+const miroirs = new Map();
+function retourner(z, f) {
+  if (!f) return z; const cle = z.nom + f; if (miroirs.has(cle)) return miroirs.get(cle);
+  const fx = f & 1, fy = f & 2, X = v => fx ? W - 1 - v : v, Y = v => fy ? H - 1 - v : v, R = r => ({ ...r, x: fx ? W - r.x - r.w : r.x, y: fy ? H - r.y - r.h : r.y }), ord = (a, b) => a < b ? [a, b] : [b, a];
+  const m = { ...z, V: z.V.map(([x, a, b, p]) => [X(x), ...ord(Y(a), Y(b)), p.map(Y)]), Z: z.Z.map(([y, a, b, p]) => [Y(y), ...ord(X(a), X(b)), p.map(X)]), salles: z.salles.map(R), centre: R(z.centre) };
+  if (z.eau) m.eau = z.eau.map(e => ({ ...R(e), ponts: e.ponts.map(X) })); if (z.plein) m.plein = z.plein.map(([x, y, w, h]) => { const r = R({ x, y, w, h }); return [r.x, r.y, r.w, r.h]; });
+  miroirs.set(cle, m); return m;
+}
 function poserMurs(z) {
   const mur = new Uint8Array(W * H), porte = new Uint8Array(W * H), eau = new Uint8Array(W * H);
   for (let x = 0; x < W; x++) mur[idx(x, 0)] = mur[idx(x, H - 1)] = 1;
   for (let y = 0; y < H; y++) mur[idx(0, y)] = mur[idx(W - 1, y)] = 1;
   for (const [x, y1, y2, p] of z.V) for (let y = y1; y <= y2; y++) (p.includes(y) ? porte : mur)[idx(x, y)] = 1;
   for (const [y, x1, x2, p] of z.Z) for (let x = x1; x <= x2; x++) (p.includes(x) ? porte : mur)[idx(x, y)] = 1;
+  for (const [x0, y0, w, h] of z.plein || []) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) mur[idx(x, y)] = 1;
   for (const e of z.eau || []) for (let y = e.y; y < e.y + e.h; y++) for (let x = e.x; x < e.x + e.w; x++) (e.ponts.includes(x) ? porte : eau)[idx(x, y)] = 1;
   return { mur, porte, eau };
 }
 
 // graine : le même nombre donne la même carte sur tous les appareils. Le reste de la division choisit la zone.
 export function faireMonde(graine) {
-  const zone = ZONES[graine % ZONES.length], r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
+  const zone = retourner(ZONES[graine % ZONES.length], Math.floor(graine / ZONES.length) % 4), r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
   const occ = mur.map((v, i) => v | eau[i]);
   // vue : arrête le regard. bloc : arrête les pieds. occ : évité par les robots.
   const m = { graine, zone, mur, eau, porte, vue: mur.slice(), bloc: occ.slice(), occ, petit: new Int16Array(W * H).fill(-1), objets: [] };
