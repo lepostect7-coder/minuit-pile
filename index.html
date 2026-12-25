@@ -6,21 +6,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Un cache-cache à pouvoirs où les rôles s'inversent quand l'horloge sonne.">
-<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, vu de dessus, la nuit, dans quatre zones : brocante, fête foraine, muséum et vieux port. Quand la grande horloge sonne, les rôles s'inversent. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Quatre personnages animaux, musique et bruitages. Genre prop hunt, hide and seek.">
+<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans treize zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet. Tenues et gadgets. Partie sans fin avec classement. Quand la grande horloge sonne, les rôles s'inversent. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="scene3d"></canvas>
 <canvas id="toile"></canvas>
 
 <section id="accueil" class="ecran">
+  <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Un cache-cache qui change de jeu à chaque manche.</p></div>
   <div class="bloc">
-    <h1>Minuit Pile</h1>
-    <p class="accroche">Cache-toi bien. Quand l'horloge sonne, c'est toi qui chasses.</p>
-    <button class="gros" data-va="enligne">Jouer à plusieurs</button>
-    <button data-va="solo">S'entraîner contre des robots</button>
-    <div class="rang"><button class="petit" data-va="perso">Personnage</button><button class="petit" data-va="aide">Comment jouer</button></div>
-    <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button></div>
+    <button id="monPerso" data-va="perso"><canvas id="tete" width="144" height="144"></canvas><span><b id="nomPerso"></b><small id="pouvoirs"></small></span><em>Changer</em></button>
+    <button class="gros" data-va="enligne">Jouer avec des amis<small>De 2 à 6, chacun sur son écran</small></button>
+    <div class="rang"><button data-va="solo">Jouer seul<small>Contre des robots</small></button><button data-va="aide">Règles du jeu<small>30 secondes à lire</small></button></div>
+    <div class="rang sons"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
   </div>
 </section>
 
@@ -28,6 +28,8 @@
   <div class="carte">
     <h2>Choisis ton personnage</h2>
     <div id="choix"></div>
+    <h3>Sa tenue</h3>
+    <div id="tenues"></div>
     <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
     <button class="gros" data-va="retour">Je prends</button>
   </div>
@@ -35,18 +37,18 @@
 
 <section id="aide" class="ecran panneau" hidden>
   <div class="carte">
-    <h2>Comment jouer</h2>
-    <ul>
-      <li><b>Au début</b>, un chasseur (deux à partir de 5 joueurs) ferme les yeux 12 secondes. Les autres se cachent.</li>
-      <li><b>Quand l'horloge sonne</b>, les rôles s'inversent. Le chasseur devient la proie. La cloche sonne de plus en plus vite.</li>
-      <li><b>Pour gagner la manche</b>, attrape tous ceux d'en face pendant que tu es chasseur. Premier à 3 points.</li>
-      <li><b>Chaque personnage a deux pouvoirs</b> : un pour se cacher, un pour chasser.</li>
-      <li><b>La zone change à chaque manche</b> : brocante, fête foraine, muséum, vieux port.</li>
-      <li><b>Marche doucement</b> en poussant peu le joystick : tes pas ne font aucun bruit.</li>
-      <li><b>Chasseur</b>, ne frappe pas n'importe quel meuble : te tromper te bloque une seconde.</li>
-    </ul>
-    <p class="note">Tactile : pouce gauche pour bouger, boutons à droite. Clavier : flèches, Espace pour attraper, E pour le pouvoir.</p>
+    <h2>Les règles en trois images</h2>
+    <ol id="etapes">
+      <li><canvas id="etape1" width="144" height="162"></canvas><b>Cache-toi</b><span>Tu as 12 secondes. Un chasseur ferme les yeux.</span></li>
+      <li><canvas id="etape2" width="144" height="162"></canvas><b>L'horloge sonne</b><span>La lampe du chasseur passe à un des cachés.</span></li>
+      <li><canvas id="etape3" width="144" height="162"></canvas><b>À toi de chasser</b><span>Attrape un maximum de monde avant la cloche.</span></li>
+    </ol>
+    <p><b>Un point par personne attrapée</b>, un point si tu restes caché jusqu'à l'aube. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent.</p>
+    <p class="note">Le muséum et le bal font peur : cris et image soudaine. Coupe-les avec le bouton « Sursauts ».</p>
     <button class="gros" data-va="retour">Compris</button>
+    <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, R et T pour les gadgets.</p></details>
+    <details><summary>Pouvoirs et gadgets</summary><p>Chaque personnage a deux pouvoirs, un pour se cacher et un pour chasser. Passe sur un paquet rouge pour prendre un gadget, puis touche son bouton. Tu en gardes deux, même d'une manche à l'autre :</p><ul id="listeGadgets"></ul></details>
+    <details><summary>Conseils de chasseur</summary><p>Ta lampe éclaire là où tu regardes. Ne frappe pas n'importe quel meuble : te tromper te bloque un instant.</p></details>
   </div>
 </section>
 
@@ -54,6 +56,7 @@
   <div class="carte">
     <h2>Entraînement</h2>
     <p>Choisis combien de robots t'attendent dans le noir.</p>
+    <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     <button class="gros" data-robots="1">Un duel, 1 robot</button>
     <button data-robots="3">Une bande, 3 robots</button>
     <button class="petit" data-va="accueil">Retour</button>
@@ -62,11 +65,10 @@
 
 <section id="enligne" class="ecran panneau" hidden>
   <div class="carte">
-    <h2>Jouer à plusieurs</h2>
+    <h2>Jouer avec des amis</h2>
     <label for="nom">Ton nom</label><input id="nom" maxlength="10" autocomplete="off" placeholder="Ton nom">
-    <button class="gros" id="creer">Créer une partie</button>
-    <label for="code">Ou entre le code d'un ami</label>
-    <div class="rang"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button id="rejoindre">Rejoindre</button></div>
+    <div class="choixLigne"><b>Tu invites</b><span>Crée la partie, puis donne le code aux autres.</span><button class="gros" id="creer">Créer une partie</button></div>
+    <div class="choixLigne"><b>On t'invite</b><span>Entre les 4 lettres qu'on t'a données.</span><div class="rang"><input id="code" aria-label="Code de la partie" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button id="rejoindre">Rejoindre</button></div></div>
     <p id="avis" role="status"></p>
     <claude-share hidden><button class="petit" style="width:100%">Inviter quelqu'un sur cette page</button></claude-share>
     <button class="petit" data-va="accueil">Retour</button>
@@ -81,32 +83,42 @@
     <div class="rang" id="reglesHote"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div>
     <button id="inviter" hidden>Envoyer le lien</button>
     <button class="petit" data-va="perso">Changer de personnage</button>
+    <div class="manches" id="manchesSalon"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     <button class="gros" id="lancer">Lancer la partie</button>
     <button class="petit" id="partir">Quitter</button>
   </div>
 </section>
 
 <section id="jeu" hidden>
-  <div id="haut"><div id="role"></div><div id="temps"><b id="chrono"></b><span id="quoi"></span></div><div id="scores"></div></div>
+  <div id="haut"><div id="role"></div><div id="temps"><b id="chrono"></b><span id="quoi"></span></div><div id="manche"></div><div id="scores"></div></div>
+  <canvas id="plan" width="144" height="96"></canvas>
   <button id="pause" aria-label="Menu de la partie">Menu</button>
   <div id="stick"><i></i></div>
   <button id="attraper" class="action">Attraper</button>
   <button id="pouvoir" class="action"><span></span><b></b></button>
+  <button id="gadget0" class="action gad" hidden><canvas width="144" height="144"></canvas><span></span></button>
+  <button id="gadget1" class="action gad" hidden><canvas width="144" height="144"></canvas><span></span></button>
   <div id="yeux" hidden><div><h2>Tu es le chasseur</h2><p>Ferme les yeux et écoute les pas.</p><strong></strong></div></div>
+  <div id="blanc"></div>
+  <div id="plus">+1</div>
+  <div id="iris"></div>
+  <div id="classement" hidden><h2 id="clTitre"></h2><ol id="clListe"></ol><p id="clSuite"></p><div id="clRoue"><div></div></div></div>
+  <div id="carton"><small id="cGenre"></small><b id="cNom"></b><span id="cRegle"></span></div>
+  <canvas id="bouh" width="288" height="324"></canvas>
   <div id="fige" hidden></div>
   <div id="annonce" role="status"></div>
 </section>
 
 <section id="fin" class="ecran panneau" hidden>
-  <div class="carte"><h2 id="finTitre"></h2><canvas id="podium" width="360" height="220"></canvas><ul id="finScores"></ul>
-  <button class="gros" id="revanche">Revanche</button><button class="petit" id="finMenu">Retour au menu</button></div>
+  <div class="carte"><h2 id="finTitre"></h2><canvas id="podium" width="360" height="222"></canvas><ul id="finScores"></ul>
+  <p id="finInfo"></p><button class="gros" id="continuer">On continue</button><button id="revanche">Recommencer à zéro</button><button class="petit" id="finMenu">Retour au menu</button></div>
 </section>
 
 <section id="menuPause" class="ecran panneau" hidden>
   <div class="carte"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
   <button class="gros" id="reprendre">Reprendre</button>
-  <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button></div>
-  <button class="petit" id="abandon">Quitter la partie</button></div>
+  <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
+  <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>
 </body>

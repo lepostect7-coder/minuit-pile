@@ -1,4 +1,6 @@
 // Musique et bruitages, fabriqués en direct par le navigateur : aucun fichier, aucun droit à payer.
+let ambiance = 'dessin';
+export function changerAmbiance(a) { if (a !== ambiance) { ambiance = a; temps = 0; } }
 let ac, sortie, mus, bruit, blanc, piste = 'menu', temps = 0, prochain = 0, tension = 0;
 export const reglages = { musique: true, sons: true };
 
@@ -42,6 +44,45 @@ function planifier() {
       if (!b) note(hz(BASSE[m]), t, .5, .32); else ACC[m].forEach(n => note(hz(n), t, .16, .07));
       const a = AIR[k % 24]; if (a) { note(hz(a), t, .9, .13, 'sine'); note(hz(a + 12), t, .5, .045, 'sine'); }
       prochain += .36;
+    } else if (ambiance === 'horreur') {
+      // Presque rien : un grondement, et de temps en temps une fausse note de boîte à musique.
+      if (k % 8 === 0) { note(38 + (k % 16 ? 3 : 0), t, 5, .5, 'sine'); note(41.5, t, 5, .22, 'sine'); souffle(t, 4, .05, 240, mus, 0, 3, 420); }
+      if (k % 23 === 11) { note(hz(86), t, 2.4, .035, 'sine'); note(hz(87), t + .5, 2.6, .03, 'sine'); }
+      if (k % 37 === 30) souffle(t, 1.6, .06, 1800, mus, Math.random() * 2 - 1, 9, 900);
+      prochain += .55;
+    } else if (ambiance === 'neon') {
+      const b = [33, 33, 45, 33, 36, 36, 48, 36, 29, 29, 41, 29, 31, 31, 43, 47][k >> 1 & 15], ar = [69, 72, 76, 81, 76, 72, 74, 79][k % 8];
+      if (k % 2 === 0) note(hz(b), t, .16, .2, 'sawtooth'); note(hz(ar - (k & 32 ? 2 : 0)), t, .13, .055, 'square'); if (k % 4 === 0) note(52, t, .12, .55, 'sine', mus, .5); if (k % 8 === 4) souffle(t, .1, .2, 2300, mus, 0, .8); if (tension > .4) souffle(t, .03, .08, 8000, mus, 0, 3);
+      prochain += .125 - .02 * tension;
+    } else if (ambiance === 'arcade') {
+      const a = [76, 0, 76, 0, 79, 81, 0, 76, 74, 0, 74, 0, 71, 72, 74, 0, 76, 0, 76, 0, 83, 81, 79, 76, 74, 71, 67, 71, 74, 0, 0, 0][k % 32], b = [40, 52, 40, 52, 38, 50, 38, 50, 36, 48, 36, 48, 35, 47, 35, 47][k >> 1 & 15];
+      if (a) note(hz(a), t, .11, .09, 'square'); note(hz(b), t, .09, .16, 'square'); if (k % 4 === 2) souffle(t, .05, .16, 4200, mus, 0, 1); if (tension > .5) note(hz(a || 76) * 2, t + .05, .04, .05, 'square');
+      prochain += .135 - .03 * tension;
+    } else if (ambiance === 'surveillance') {
+      // Une musique de grande surface, un peu trop joyeuse.
+      const c = [[60, 64, 67], [57, 60, 64], [62, 65, 69], [55, 59, 62]][k >> 3 & 3], a = [79, 0, 76, 0, 77, 79, 0, 0, 76, 0, 72, 0, 74, 76, 0, 0][k % 16]; if (k % 8 === 0) note(hz(c[0] - 24), t, .5, .3); if (k % 4 === 2) c.forEach(n => note(hz(n), t, .22, .05, 'sine')); if (a) { note(hz(a), t, .4, .09, 'sine'); note(hz(a) * 3, t, .1, .012, 'sine'); } if (k % 2) souffle(t, .03, .05, 6500, mus, 0, 2);
+      prochain += .21 - .05 * tension;
+    } else if (ambiance === 'reve') {
+      const a = [81, 76, 72, 79, 74, 71, 77, 72, 69, 76, 71, 67][k % 12], f = 1 + Math.sin(k * .7) * .012; note(hz(a) * f, t, 1.8, .09, 'sine'); note(hz(a - 12) * f, t + .02, 1.2, .05, 'triangle'); if (k % 6 === 0) { note(hz([41, 45, 38, 43][k / 6 & 3]), t, 2.4, .24, 'sine', mus, 1.01); }
+      prochain += .34 - .08 * tension;
+    } else if (ambiance === 'noir') {
+      // Une valse désaccordée, jouée très loin.
+      const m = Math.floor(k / 3) % 8, b = k % 3, f = 1 + Math.sin(k * .37) * .008; if (!b) note(hz([33, 40, 32, 40, 31, 38, 32, 28][m]) * f, t, 1.1, .3); else note(hz([57, 60, 56, 59, 55, 58, 56, 52][m]) * f, t, .3, .05, 'triangle'); const a = [76, 0, 75, 76, 0, 72, 71, 0, 0, 69, 0, 0, 70, 0, 69, 70, 0, 67, 68, 0, 0, 64, 0, 0][k % 24]; if (a) note(hz(a) * f * (1 + .004 * (k % 5)), t, 1.1, .075, 'sine'); if (k % 31 === 12) souffle(t, 1.5, .05, 900, mus, 0, 6, 500);
+      prochain += .44 - .14 * tension;
+    } else if (ambiance === 'muet') {
+      // Un piano de cinéma, pressé et un peu faux.
+      const b = [36, 60, 43, 60, 36, 60, 43, 60, 41, 65, 48, 65, 43, 62, 38, 62][k % 16], a = [84, 83, 84, 79, 76, 79, 72, 0, 77, 76, 77, 81, 79, 77, 74, 0, 84, 0, 88, 84, 79, 0, 76, 0, 79, 78, 79, 74, 72, 0, 72, 0][k % 32], P2 = (n, d, v) => { note(hz(n), t, d, v, 'triangle'); note(hz(n) * 2.004, t, d * .5, v * .35, 'sine'); }; P2(b, .2, b < 50 ? .26 : .1); if (b > 50) P2(b + 4, .16, .08); if (a) P2(a, .22, .13);
+      prochain += .15 - .035 * tension;
+    } else if (ambiance === 'planete') {
+      const b = [29, 0, 0, 36, 0, 0, 33, 0, 27, 0, 0, 34, 0, 0, 31, 0][k % 16], a = [72, 0, 79, 0, 77, 0, 0, 84, 0, 82, 0, 79, 0, 0, 75, 0][k % 16]; if (b) note(hz(b), t, .5, .3); if (a) { note(hz(a), t, .6, .07, 'sine', mus, 1.02); note(hz(a), t + .19, .4, .03, 'sine', mus, 1, .6); } if (k % 16 === 12) note(hz(96), t, .5, .03, 'sine', mus, .5); if (tension > .4 && k % 2) souffle(t, .03, .06, 7000, mus, 0, 3);
+      prochain += .19 - .04 * tension;
+    } else if (ambiance === 'argile') {
+      const a = [79, 0, 0, 76, 0, 0, 72, 0, 74, 76, 0, 0, 81, 0, 0, 79, 0, 0, 74, 0, 77, 76, 0, 0][k % 24], b = [48, 0, 0, 55, 0, 0, 53, 0, 0, 50, 0, 0][k % 12]; if (a) { note(hz(a + 12), t, .35, .08, 'sine'); note(hz(a), t, .2, .07, 'triangle'); } if (b) note(hz(b), t, .22, .26); if (k % 6 === 3) souffle(t, .04, .12, 2600, mus, 0, 4);
+      prochain += .185 - .04 * tension;
+    } else if (ambiance === 'cahier') {
+      const a = [72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 77, 81, 79, 0, 0, 0, 72, 0, 76, 79, 0, 84, 81, 0, 79, 77, 76, 74, 72, 0, 0, 0][k % 32], b = [48, 0, 55, 0, 48, 0, 55, 0, 50, 0, 57, 0, 43, 0, 55, 0][k % 16];
+      if (a) { note(hz(a), t, .17, .09, 'square', mus, 1.015); note(hz(a) * 1.01, t, .17, .06, 'sawtooth'); } if (b) note(hz(b), t, .12, .28, 'triangle'); if (k % 4 === 2) souffle(t, .04, .14, 3200, mus, 0, 2);
+      prochain += .17 - .03 * tension;
     } else {
       const n = PAS[k % 32]; if (n) note(hz(n), t, .26, .34);
       if (k % 8 === 4) souffle(t, .05, .1, 5200, mus, 0, 2);
@@ -53,7 +94,10 @@ function planifier() {
   }
 }
 
+// Dans le film muet, seuls la musique et les menus font du bruit.
+const PERMIS = ['clic', 'roulette', 'arrive', 'point', 'cloche'];
 export function jouer(nom, vol = 1, pan = 0) {
+  if (ambiance === 'muet' && piste === 'partie' && !PERMIS.includes(nom)) return;
   if (!ac || ac.state !== 'running' || vol < .02) return;
   const t = ac.currentTime + .005, N = (f, dt, d, v, ty, gl) => note(f, t + dt, d, v * vol, ty, bruit, gl, pan), S = (dt, d, v, f, q, vers) => souffle(t + dt, d, v * vol, f, bruit, pan, q, vers);
   ({
@@ -77,6 +121,28 @@ export function jouer(nom, vol = 1, pan = 0) {
     echo: () => N(990, .12, .5, .22, 'sine', .9),
     fin: () => [523, 440, 349].forEach((f, i) => N(f, i * .14, .35, .22)),
     victoire: () => [523, 523, 659, 784, 659, 1047].forEach((f, i) => N(f, i * .13, .4, .28)),
+    trouve: () => { N(660, 0, .1, .22); N(880, .08, .1, .22); N(1320, .16, .2, .2); },
+    rikiki: () => N(500, 0, .35, .22, 'triangle', 3.2),
+    tapette: () => { S(0, .06, .4, 1400, 3); N(240, .04, .08, .2, 'square'); },
+    clac: () => { S(0, .07, .9, 2400, 1); N(150, 0, .16, .45, 'square', .5); },
+    glissade: () => S(0, .5, .5, 2600, .8, 700), zip: () => { N(900, 0, .4, .3, 'sine', .25); S(0, .3, .4, 1800, 1, 500); },
+    froid: () => { for (const f of [1568, 1976, 2349]) N(f, Math.random() * .1, .8, .12, 'sine', .9); S(0, .7, .25, 6000, 1, 2500); },
+    terrier: () => { S(0, .4, .6, 350, 1, 120); N(180, 0, .3, .3, 'sine', .4); },
+    lasso: () => { S(0, .3, .5, 700, 1, 2800); N(300, .22, .12, .25, 'triangle', 1.8); },
+    carapace: () => { N(210, 0, .1, .4, 'triangle', .7); S(.05, .1, .4, 600, 3); }, toc: () => { N(320, 0, .12, .5, 'triangle', .8); N(260, .13, .2, .45, 'triangle', .7); },
+    seisme: () => { N(60, 0, .7, .8, 'sine', .5); S(0, .6, .7, 140, .7); }, patins: () => { for (const d of [0, .12, .24]) S(d, .1, .4, 1500 + d * 4000, 2); },
+    banane: () => N(340, 0, .15, .25, 'sine', .6), fumee: () => S(0, .9, .6, 900, .5, 250), reveil: () => S(0, .14, .4, 1000, 1, 2400),
+    sonnerie: () => { for (let i = 0; i < 5; i++) N(i % 2 ? 2100 : 1700, i * .05, .05, .3, 'square'); },
+    frisson: () => { S(0, .05, .35, 700, 4); S(.09, .05, .3, 620, 4); },
+    cles: () => { for (let i = 0; i < 4; i++) N(2600 + Math.random() * 1700, i * .045 + Math.random() * .02, .07, .1, 'triangle'); S(0, .07, .4, 130, 1); },
+    coeur: () => { N(62, 0, .13, .9, 'sine', .6); N(54, .2, .15, .7, 'sine', .6); },
+    gardien: () => { S(0, .9, .7, 500, 2, 1900); N(180, 0, .8, .25, 'sawtooth', 2.6); N(191, 0, .8, .25, 'sawtooth', 2.4); },
+    bouh: () => { S(0, .9, 1.3, 1500, .5, 500); for (const f of [440, 466, 622, 659, 933]) N(f, 0, .95, .3, 'sawtooth', .55); N(70, 0, .8, .9, 'sine', .4); },
+    roulette: () => N(1250, 0, .03, .14, 'square'), arrive: () => { N(784, 0, .12, .25); N(1175, .1, .35, .28); }, point: () => { N(988, 0, .08, .2, 'square'); N(1319, .08, .25, .2, 'square'); },
+    gant: () => S(0, .2, .5, 600, 1, 1800), paf: () => { S(0, .12, 1, 420, 1); N(110, 0, .2, .7, 'sine', .4); N(900, .1, .3, .2, 'sine', .5); }, ressort: () => { N(220, 0, .35, .35, 'triangle', 4); N(330, .05, .3, .2, 'square', 3); }, vide: () => N(160, 0, .1, .25, 'square', .8),
+    grince: () => { N(420 + Math.random() * 160, 0, .32, .13, 'sawtooth', .7); S(0, .12, .5, 260, 4); }, cogne: () => { S(0, .06, .4, 210, 2); N(120, 0, .06, .2, 'sine', .7); },
+    bulle: () => { N(500, 0, .3, .22, 'sine', 2.4); N(760, .1, .3, .15, 'sine', 1.8); }, plop: () => { N(900, 0, .09, .4, 'sine', .3); S(0, .08, .4, 2600, 1); }, echange: () => { N(330, 0, .25, .25, 'triangle', 2); N(990, .1, .25, .2, 'triangle', .4); }, flash: () => { S(0, .06, .8, 5200, 1); N(2400, .05, .7, .1, 'sine', 1.5); },
+    satellite: () => { for (const d of [0, .18, .36]) N(1480, d, .1, .2, 'sine'); }, main: () => { N(90, 0, .5, .4, 'sine', .7); S(0, .5, .3, 300, 1, 900); }, pose: () => { S(0, .1, .7, 240, 1); N(80, 0, .15, .5, 'sine', .6); },
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }

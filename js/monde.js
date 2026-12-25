@@ -1,12 +1,14 @@
 // La brocante : murs, meubles, collisions et lignes de vue.
 export const T = 40, W = 36, H = 24, LARG = W * T, HAUT = H * T;
 export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophone', 'ours', 'parapluies',
-  'cheval', 'ballons', 'popcorn', 'tonneau', 'buste', 'crane', 'vitrine', 'corde', 'bouee', 'ancre', 'casier', 'mouette'];
+  'cheval', 'ballons', 'popcorn', 'tonneau', 'buste', 'crane', 'vitrine', 'corde', 'bouee', 'ancre', 'casier', 'mouette',
+  'conserves', 'caddie', 'cageot', 'theiere', 'poire',
+  'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise'];
 
 // Les zones. V et Z : murs verticaux et horizontaux, avec leurs passages. eau : on ne passe pas, mais on voit à travers.
 // obj : numéros dans OBJETS. Pour ajouter une zone, copie un bloc et change les valeurs.
 export const ZONES = [
-  { nom: 'La brocante', nuit: 'rgba(8,32,36,.79)', mur: ['#d9c7a0', '#b05a48', '#4b2f33'], sol: ['#b99a72', '#a3825e'], hall: [0, 4, 2, 7], grands: ['armoire', 'biblio'],
+  { nom: 'La brocante', style: 'dessin', regle: 'frisson', genre: 'Dessin animé', consigne: 'De vrais meubles bougent tout seuls. Ne te fais pas avoir.', nuit: 'rgba(8,32,36,.79)', mur: ['#d9c7a0', '#b05a48', '#4b2f33'], sol: ['#b99a72', '#a3825e'], hall: [0, 4, 2, 7], grands: ['armoire', 'biblio'],
     V: [[12, 1, 9, [4, 5]], [12, 14, 22, [18, 19]], [23, 1, 9, [6, 7]], [23, 14, 22, [16, 17]]],
     Z: [[9, 1, 11, [5, 6]], [9, 13, 22, [15, 16, 20]], [9, 24, 34, [30, 31]], [14, 1, 11, [3, 4]], [14, 24, 34, [28, 29]]],
     salles: [
@@ -16,7 +18,7 @@ export const ZONES = [
       { nom: 'Le jardin', x: 1, y: 15, w: 11, h: 8, sol: '#6f7350', style: 'gravier', obj: [2, 3, 4] },
       { nom: 'Le vestiaire', x: 24, y: 15, w: 11, h: 8, sol: '#8c4f52', style: 'parquet', obj: [7, 0, 6] }],
     centre: { x: 13, y: 10, w: 10, h: 13 } },
-  { nom: 'La fête foraine', nuit: 'rgba(14,26,44,.76)', mur: ['#f2e3c2', '#d8463f', '#7c2f3d'], fete: true, sol: ['#6f9a58', '#6f9a58'], hall: [10, 11, 9, 4], grands: ['stand', 'roulotte'],
+  { nom: 'La fête foraine', style: 'dessin', genre: 'Dessin animé', consigne: 'Cache-toi entre les stands.', nuit: 'rgba(14,26,44,.76)', mur: ['#f2e3c2', '#d8463f', '#7c2f3d'], fete: true, sol: ['#6f9a58', '#6f9a58'], hall: [10, 11, 9, 4], grands: ['stand', 'roulotte'],
     V: [[9, 3, 8, []], [26, 3, 8, []], [9, 15, 20, []], [26, 15, 20, []]],
     Z: [[6, 13, 22, [17, 18]], [17, 13, 22, [17, 18]], [11, 1, 5, [3]], [11, 30, 34, [32]]],
     salles: [
@@ -27,7 +29,7 @@ export const ZONES = [
       { nom: 'Les coulisses', x: 27, y: 12, w: 8, h: 11, sol: '#5f8f55', style: 'herbe', obj: [8, 4, 11] },
       { nom: 'Le chapiteau', x: 10, y: 18, w: 16, h: 5, sol: '#b8574a', style: 'rayures', obj: [6, 9, 11] }],
     centre: { x: 10, y: 7, w: 16, h: 10, style: 'herbe' } },
-  { nom: 'Le muséum', nuit: 'rgba(16,28,48,.78)', mur: ['#e8e3d6', '#8f9aa3', '#39434f'], sol: ['#cfd3cf', '#aeb8ba'], hall: [12, 15, 3, 2], grands: ['colonnes', 'armures'],
+  { nom: 'Le muséum', style: 'horreur', regle: 'gardien', genre: 'Horreur', consigne: 'Le gardien rôde. Il ne fait pas la différence entre vous.', nuit: 'rgba(16,28,48,.78)', mur: ['#e8e3d6', '#8f9aa3', '#39434f'], sol: ['#cfd3cf', '#aeb8ba'], hall: [12, 15, 3, 2], grands: ['colonnes', 'armures'],
     V: [[10, 1, 22, [5, 6, 13, 14, 17, 18]], [25, 1, 22, [3, 4, 10, 11, 19, 20]]],
     Z: [[11, 1, 9, [3, 4]], [12, 26, 34, [30, 31]], [7, 11, 24, [13, 14, 21, 22]], [17, 11, 24, [16, 17, 18, 19]]],
     salles: [
@@ -38,15 +40,91 @@ export const ZONES = [
       { nom: 'La boutique', x: 11, y: 18, w: 14, h: 5, sol: '#6f8f8a', style: 'marbre', obj: [6, 2, 7] },
       { nom: 'Les explorateurs', x: 26, y: 13, w: 9, h: 10, sol: '#a98a5c', style: 'marbre', obj: [14, 5, 11] }],
     centre: { x: 11, y: 8, w: 14, h: 9 } },
-  { nom: 'Le vieux port', nuit: 'rgba(6,30,50,.76)', mur: ['#c9d3cf', '#3f7f96', '#2c4657'], sol: ['#a89a86', '#9b8d7a'], hall: [11, 16, 4, 19], grands: ['conteneur', 'barque'],
-    V: [[23, 1, 6, [3, 4]], [12, 18, 22, [19, 20]]], Z: [[12, 4, 9, []], [12, 26, 31, []]],
-    eau: [{ x: 1, y: 7, w: 34, h: 2, ponts: [6, 7, 17, 18, 28, 29] }, { x: 1, y: 16, w: 34, h: 2, ponts: [4, 5, 17, 18, 30, 31] }],
+  { nom: 'Le vieux port', style: 'dessin', genre: 'Dessin animé', consigne: 'L’eau bloque le passage, pas la vue.', nuit: 'rgba(6,30,50,.76)', mur: ['#c9d3cf', '#3f7f96', '#2c4657'], sol: ['#a89a86', '#9b8d7a'], hall: [11, 16, 4, 19], grands: ['conteneur', 'barque'],
+    V: [[23, 1, 6, [2, 3, 4, 5]], [12, 18, 22, [19, 20, 21]]], Z: [[12, 5, 7, []], [12, 28, 30, []]], densite: .68,
+    eau: [{ x: 1, y: 7, w: 34, h: 2, ponts: [3, 4, 5, 9, 10, 11, 16, 17, 18, 19, 25, 26, 27, 31, 32, 33] }, { x: 1, y: 16, w: 34, h: 2, ponts: [2, 3, 4, 8, 9, 10, 16, 17, 18, 19, 24, 25, 26, 31, 32, 33] }],
     salles: [
       { nom: 'La criée', x: 1, y: 1, w: 22, h: 6, sol: '#8c7a68', style: 'planches', obj: [18, 4, 11, 19] },
       { nom: 'Les filets', x: 24, y: 1, w: 11, h: 6, sol: '#7c6e62', style: 'planches', obj: [18, 16, 19] },
       { nom: 'Le bistrot', x: 1, y: 18, w: 11, h: 5, sol: '#9a5f4a', style: 'planches', obj: [0, 11, 2] },
       { nom: 'Le chantier naval', x: 13, y: 18, w: 22, h: 5, sol: '#7f7468', style: 'planches', obj: [17, 4, 16, 18] }],
     centre: { x: 1, y: 9, w: 34, h: 7, style: 'dalles' } },
+  { nom: 'La patinoire', style: 'neon', regle: 'glace', genre: 'Néon', consigne: 'Ça glisse. Freine avant le mur.', nuit: '', mur: ['#101a3a', '#2ad4c8', '#0a1024'], sol: ['#0a1230', '#0d1738'], hall: [11, 15, 9], grands: ['conteneur', 'stand'],
+    V: [[8, 5, 9, [7]], [27, 5, 9, [7]], [8, 14, 18, [16]], [27, 14, 18, [16]]], Z: [[5, 9, 15, [12]], [5, 20, 26, [23]], [18, 9, 15, [12]], [18, 20, 26, [23]]],
+    salles: [
+      { nom: 'Les vestiaires', x: 1, y: 1, w: 34, h: 4, sol: '#0a1230', obj: [4, 7, 0] },
+      { nom: 'La buvette', x: 1, y: 19, w: 34, h: 4, sol: '#0a1230', obj: [10, 11, 0] },
+      { nom: 'Les gradins', x: 1, y: 5, w: 7, h: 14, sol: '#0a1230', obj: [0, 9, 4] },
+      { nom: 'La sono', x: 28, y: 5, w: 7, h: 14, sol: '#0a1230', obj: [5, 1, 4] }],
+    centre: { x: 9, y: 6, w: 18, h: 12 } },
+  { nom: 'Le cahier', style: 'cahier', regle: 'encre', genre: 'Gribouillis', consigne: 'Tes pas laissent un trait d’encre. Efface-toi si tu peux.', nuit: '', mur: ['#fff', '#fff', '#fff'], sol: ['#fff', '#fff'], hall: [0, 4, 2], grands: ['armoire', 'biblio'],
+    V: [[7, 1, 6, [3, 4]], [14, 5, 9, [7]], [22, 1, 7, [2, 3]], [29, 5, 10, [8]], [6, 12, 18, [15]], [13, 16, 22, [19, 20]], [24, 13, 19, [16]], [30, 16, 22, [18]]],
+    Z: [[9, 1, 5, [3]], [6, 15, 21, [17]], [11, 25, 34, [27, 32]], [14, 8, 12, [10]], [18, 14, 23, [16, 21]], [13, 25, 28, []]],
+    salles: [
+      { nom: 'Mathématiques', x: 1, y: 1, w: 13, h: 9, sol: '#fff', obj: [0, 4, 3] },
+      { nom: 'Récré', x: 15, y: 1, w: 14, h: 9, sol: '#fff', obj: [9, 2, 11] },
+      { nom: 'Histoire', x: 1, y: 13, w: 12, h: 10, sol: '#fff', obj: [3, 11, 0] },
+      { nom: 'Cantine', x: 24, y: 13, w: 11, h: 10, sol: '#fff', obj: [11, 4, 2] }],
+    centre: { x: 14, y: 10, w: 9, h: 8 } },
+  { nom: 'Le supermarché', style: 'surveillance', regle: 'cameras', genre: 'Vidéosurveillance', consigne: 'Tu joues sur l’écran du vigile. La caméra saute sans prévenir.', nuit: '', mur: ['#e4e8e4', '#d8463f', '#7d8a86'], sol: ['#e9ece6', '#cfd6cf'], hall: [20, 21, 22, 4], grands: ['rayon', 'frigo'],
+    V: [[12, 1, 4, []], [24, 1, 4, []], [12, 19, 22, []], [24, 19, 22, []]], Z: [],
+    salles: [
+      { nom: 'Fruits', x: 1, y: 1, w: 11, h: 11, sol: '#9fb89a', style: 'dalles', obj: [22, 22, 2, 21] },
+      { nom: 'Conserves', x: 13, y: 1, w: 11, h: 9, sol: '#b3aa98', style: 'dalles', obj: [20, 20, 4, 21] },
+      { nom: 'Surgelés', x: 25, y: 1, w: 10, h: 11, sol: '#9db4bf', style: 'dalles', obj: [4, 21, 20] },
+      { nom: 'Jouets', x: 1, y: 12, w: 11, h: 11, sol: '#bfa58e', style: 'dalles', obj: [6, 9, 4] },
+      { nom: 'Jardinage', x: 25, y: 12, w: 10, h: 11, sol: '#a3ad8c', style: 'dalles', obj: [2, 2, 22, 1] }],
+    centre: { x: 13, y: 10, w: 11, h: 13 } },
+  { nom: 'Le rêve', style: 'reve', regle: 'reve', genre: 'Rêve', consigne: 'À chaque cloche, la règle du monde change.', nuit: '', mur: ['#f6c9b8', '#ef8f7e', '#fbe7d4'], sol: ['#f9d9c0', '#8fd0c4'], hall: [23, 24, 6, 7], grands: ['gateau', 'horlogette'],
+    V: [[10, 3, 9, [6]], [25, 3, 9, [6]], [10, 14, 20, [17]], [25, 14, 20, [17]]], Z: [[4, 14, 21, [17, 18]], [19, 14, 21, [17, 18]], [12, 3, 6, []], [12, 29, 32, []]],
+    salles: [
+      { nom: 'Le goûter', x: 1, y: 1, w: 9, h: 11, sol: '#f3b7a4', obj: [23, 24, 0] },
+      { nom: 'La sieste', x: 26, y: 1, w: 9, h: 11, sol: '#9fd6c8', obj: [6, 1, 24] },
+      { nom: 'La chute', x: 1, y: 13, w: 9, h: 10, sol: '#f7dd9a', obj: [7, 8, 23] },
+      { nom: 'Le retard', x: 26, y: 13, w: 9, h: 10, sol: '#f0a9a0', obj: [5, 8, 9] }],
+    centre: { x: 11, y: 1, w: 14, h: 22 } },
+  { nom: 'Le bal des mannequins', style: 'noir', regle: 'mannequins', genre: 'Film noir', consigne: 'Ils n’avancent que quand personne ne les regarde.', nuit: '', mur: ['#efeae0', '#a3161f', '#15131a'], sol: ['#e9e3d6', '#1d1a22'], hall: [12, 15, 3, 5], grands: ['colonnes', 'paravent'],
+    V: [[9, 1, 7, [3, 4]], [26, 1, 7, [3, 4]], [9, 16, 22, [19, 20]], [26, 16, 22, [19, 20]]], Z: [[8, 1, 9, [5, 6]], [8, 26, 34, [29, 30]], [15, 1, 9, [5, 6]], [15, 26, 34, [29, 30]], [5, 14, 21, [17, 18]]],
+    salles: [
+      { nom: 'Les loges', x: 1, y: 1, w: 8, h: 7, sol: '#5c1016', style: 'parquet', obj: [12, 1, 0] },
+      { nom: 'La scène', x: 14, y: 1, w: 8, h: 4, sol: '#8c1c22', style: 'planches', obj: [5, 12] },
+      { nom: 'Le fumoir', x: 27, y: 1, w: 8, h: 7, sol: '#5c1016', style: 'parquet', obj: [5, 0, 3] },
+      { nom: 'L’atelier', x: 1, y: 16, w: 8, h: 7, sol: '#5c1016', style: 'parquet', obj: [12, 12, 4] },
+      { nom: 'Le vestiaire', x: 27, y: 16, w: 8, h: 7, sol: '#5c1016', style: 'parquet', obj: [7, 0, 12] }],
+    centre: { x: 10, y: 6, w: 16, h: 17 } },
+  { nom: 'La maison de poupée', style: 'argile', regle: 'main', genre: 'Pâte à modeler', consigne: 'Une main géante range les meubles. Même toi, si tu es déguisé.', nuit: '', mur: ['#f3dcc0', '#d98c7a', '#fff3e0'], sol: ['#e8c99a', '#dbb47f'], hall: [28, 29, 0, 6], grands: ['armoire', 'biblio'],
+    V: [[12, 1, 10, [5, 6]], [23, 1, 10, [5, 6]], [12, 14, 22, [18, 19]], [23, 14, 22, [18, 19]]], Z: [[10, 1, 12, [6, 7]], [10, 23, 34, [28, 29]], [14, 1, 12, [6, 7]], [14, 23, 34, [28, 29]]],
+    salles: [
+      { nom: 'La cuisine', x: 1, y: 1, w: 11, h: 9, sol: '#a9cdb8', style: 'damier', obj: [23, 0, 3] },
+      { nom: 'La chambre', x: 24, y: 1, w: 11, h: 9, sol: '#e6a99b', style: 'parquet', obj: [6, 1, 29] },
+      { nom: 'Le grenier', x: 1, y: 15, w: 11, h: 8, sol: '#c99a6a', style: 'planches', obj: [28, 4, 29] },
+      { nom: 'Le salon', x: 24, y: 15, w: 11, h: 8, sol: '#d8b25f', style: 'parquet', obj: [0, 5, 2] }],
+    centre: { x: 13, y: 1, w: 10, h: 22 } },
+  { nom: 'La petite planète', style: 'planete', regle: 'satellite', genre: 'Science-fiction', consigne: 'Le sol est rond, et un satellite vous dénonce tous régulièrement.', nuit: '', mur: ['#f0a35e', '#c4562f', '#ffd08a'], sol: ['#e29a5b', '#e29a5b'], hall: [25, 26, 27, 11], grands: ['fusee', 'rocher'],
+    V: [[10, 3, 7, []], [25, 3, 7, []], [10, 16, 20, []], [25, 16, 20, []], [4, 9, 14, [11, 12]], [31, 9, 14, [11, 12]]], Z: [[5, 14, 21, [17, 18]], [18, 14, 21, [17, 18]]],
+    salles: [
+      { nom: 'Mer calme', x: 1, y: 1, w: 9, h: 8, sol: '#d8804a', style: 'gravier', obj: [27, 27, 26] },
+      { nom: 'Base Nord', x: 26, y: 1, w: 9, h: 8, sol: '#c96f45', style: 'gravier', obj: [25, 11, 4] },
+      { nom: 'Grand cratère', x: 1, y: 15, w: 9, h: 8, sol: '#c96f45', style: 'gravier', obj: [26, 27, 25] },
+      { nom: 'Le parking', x: 26, y: 15, w: 9, h: 8, sol: '#d8804a', style: 'gravier', obj: [26, 26, 11] }],
+    centre: { x: 5, y: 6, w: 26, h: 12, style: 'gravier' } },
+  { nom: 'Le film muet', style: 'muet', regle: 'muet', genre: 'Cinéma, 1923', consigne: 'Aucun son. Les bruits s’écrivent à l’écran.', nuit: '', mur: ['#d8d2c4', '#6f685c', '#efe9dc'], sol: ['#b9b2a4', '#a8a193'], hall: [30, 31, 32, 11], grands: ['voiture', 'piano'],
+    V: [[11, 1, 6, [3, 4]], [24, 1, 6, [3, 4]], [11, 17, 22, [19, 20]], [24, 17, 22, [19, 20]]], Z: [[7, 1, 8, [4, 5]], [7, 27, 34, [30, 31]], [16, 1, 8, [4, 5]], [16, 27, 34, [30, 31]]],
+    salles: [
+      { nom: 'La gare', x: 1, y: 1, w: 10, h: 6, sol: '#a39c8e', style: 'dalles', obj: [32, 32, 31] },
+      { nom: 'Le théâtre', x: 25, y: 1, w: 10, h: 6, sol: '#8f887a', style: 'planches', obj: [5, 0, 7] },
+      { nom: 'La boulangerie', x: 1, y: 17, w: 10, h: 6, sol: '#b0a898', style: 'damier', obj: [4, 11, 22] },
+      { nom: 'La banque', x: 25, y: 17, w: 10, h: 6, sol: '#9a9384', style: 'dalles', obj: [32, 3, 12] }],
+    centre: { x: 1, y: 8, w: 34, h: 8, style: 'dalles' } },
+  { nom: 'La borne', style: 'arcade', regle: 'turbo', genre: 'Jeu d’arcade', consigne: 'Pouvoirs rechargés en 4 secondes. Bon courage.', nuit: '', mur: ['#e8793a', '#7a2f1c', '#ffb45c'], sol: ['#233a2e', '#1b2d26'], hall: [11, 4, 2, 9], grands: ['borne', 'stand'],
+    V: [[6, 3, 8, []], [11, 5, 10, [7]], [24, 5, 10, [7]], [29, 3, 8, []], [6, 15, 20, []], [11, 13, 18, [16]], [24, 13, 18, [16]], [29, 15, 20, []]],
+    Z: [[3, 14, 21, [17, 18]], [20, 14, 21, [17, 18]], [7, 15, 20, []], [16, 15, 20, []]],
+    salles: [
+      { nom: 'Niveau 1', x: 1, y: 1, w: 9, h: 10, sol: '#2c2f52', obj: [4, 11, 2] },
+      { nom: 'Niveau 2', x: 26, y: 1, w: 9, h: 10, sol: '#4a2b3a', obj: [11, 9, 3] },
+      { nom: 'Niveau 3', x: 1, y: 13, w: 9, h: 10, sol: '#4a3a24', obj: [3, 4, 11] },
+      { nom: 'Le boss', x: 26, y: 13, w: 9, h: 10, sol: '#38224a', obj: [2, 11, 4] }],
+    centre: { x: 11, y: 1, w: 14, h: 22 } },
 ];
 
 export function hasard(graine) {
@@ -75,7 +153,7 @@ export function faireMonde(graine) {
   const zone = ZONES[graine % ZONES.length], r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
   const occ = mur.map((v, i) => v | eau[i]);
   // vue : arrête le regard. bloc : arrête les pieds. occ : évité par les robots.
-  const m = { graine, zone, mur, eau, vue: mur.slice(), bloc: occ.slice(), occ, petit: new Int16Array(W * H).fill(-1), objets: [] };
+  const m = { graine, zone, mur, eau, porte, vue: mur.slice(), bloc: occ.slice(), occ, petit: new Int16Array(W * H).fill(-1), objets: [] };
   // La grande horloge, au centre de chaque zone.
   for (const [x, y] of [[17, 12], [18, 12]]) m.occ[idx(x, y)] = m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1;
   m.objets.push({ t: 'horloge', x: 18 * T, y: 13 * T, haut: true });
@@ -98,7 +176,7 @@ export function faireMonde(graine) {
     m.objets.push(objet); return true;
   };
   for (const s of [...zone.salles, { ...zone.centre, obj: zone.hall }]) {
-    const aire = s.w * s.h; let grands = Math.round(aire / 32), petits = Math.round(aire / 9.5);
+    const aire = s.w * s.h * (zone.densite || 1); let grands = Math.round(aire / 32), petits = Math.round(aire / 9.5);
     for (let e = 0; e < 60 && grands; e++) {
       const x = s.x + 1 + Math.floor(r() * (s.w - 3)), y = s.y + 1 + Math.floor(r() * (s.h - 2));
       if (poser([[x, y], [x + 1, y]], { t: zone.grands[r() < .5 ? 0 : 1], x: (x + 1) * T, y: (y + 1) * T, haut: true })) grands--;
@@ -112,6 +190,10 @@ export function faireMonde(graine) {
   return m;
 }
 
+// Change un petit meuble de case. Une case d'arrivée doit être dégagée tout autour : aucun passage ne se bouche.
+export function bougerMeuble(m, i, cx, cy) { const o = m.objets[i]; if (!o || o.haut || cx < 1 || cy < 1 || cx > W - 2 || cy > H - 2) return; const a = idx(Math.floor(o.x / T), Math.floor(o.y / T)), b = idx(cx, cy); m.petit[b] = m.petit[a]; m.petit[a] = -1; m.occ[a] = 0; m.occ[b] = 1; o.x = (cx + .5) * T; o.y = (cy + .5) * T; }
+export function caseDegagee(m, r) { for (let e = 0; e < 200; e++) { const x = 1 + Math.floor(r() * (W - 2)), y = 1 + Math.floor(r() * (H - 2)); let ok = !m.porte[idx(x, y)]; for (let b = -1; b <= 1 && ok; b++) for (let a = -1; a <= 1; a++) if (m.occ[idx(x + a, y + b)]) ok = false; if (ok) return [x, y]; } return null; }
+
 // Distances en cases depuis (cx, cy). -1 : inaccessible.
 export function champ(m, cx, cy) {
   const d = new Int16Array(W * H).fill(-1), file = [idx(cx, cy)];
@@ -123,7 +205,8 @@ export function champ(m, cx, cy) {
   return d;
 }
 
-export const RAYON = 13;
+// Largeur d'un personnage et d'un petit meuble. modeles.js ramène les meubles à cette taille : ce qu'on voit est ce qu'on touche.
+export const RAYON = 13, MEUBLE = 14.5;
 const hors = (x, y) => x < 0 || y < 0 || x >= W || y >= H;
 const dur = (m, x, y) => hors(x, y) || m.vue[idx(x, y)], ferme = (m, x, y) => hors(x, y) || m.bloc[idx(x, y)];
 
@@ -137,7 +220,7 @@ export function deplacer(m, x, y, dx, dy) {
       for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
         let px, py, r = RAYON;
         if (ferme(m, i, j)) { px = Math.max(i * T, Math.min(x, (i + 1) * T)); py = Math.max(j * T, Math.min(y, (j + 1) * T)); }
-        else if (m.petit[idx(i, j)] >= 0) { px = (i + .5) * T; py = (j + .5) * T; r = RAYON + 9; }
+        else if (m.petit[idx(i, j)] >= 0) { px = (i + .5) * T; py = (j + .5) * T; r = RAYON + MEUBLE; }
         else continue;
         const ex = x - px, ey = y - py, d = Math.hypot(ex, ey);
         if (d < r && d > 1e-6) { x = px + ex / d * r; y = py + ey / d * r; }
