@@ -1,0 +1,64 @@
+@font-face{font-family:Ranchers;src:url(polices/ranchers-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cabin;font-weight:500;src:url(polices/cabin-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cabin;font-weight:700;src:url(polices/cabin-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--nuit:#0c2224;--vert:#123f41;--creme:#f7ecce;--encre:#1d1a1c;--rouge:#e2503f;--menthe:#5fcdb4;--ocre:#e8b93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--nuit);color:var(--creme);font:500 17px/1.45 Cabin,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#toile{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2{font-family:Ranchers,Impact,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(58px,min(17vw,17vh),124px);color:var(--creme);text-shadow:0 4px 0 var(--rouge),0 9px 0 var(--encre);transform:rotate(-2deg)}
+h2{font-size:34px}
+.ecran{position:fixed;inset:0;overflow:auto;display:flex}
+#accueil{align-items:flex-end;justify-content:center;padding:20px 20px max(20px,env(safe-area-inset-bottom))}
+.bloc{width:min(400px,100%);display:grid;gap:10px;text-align:center}
+.accroche{margin:4px 0 6px;font-size:19px;line-height:1.3;text-shadow:0 2px 6px #000a;text-wrap:balance}
+@media(max-aspect-ratio:105/100){#accueil{padding-top:24px}#accueil .bloc{min-height:100%;grid-template-rows:auto 1fr repeat(4,auto)}}
+@media(min-aspect-ratio:105/100){#accueil{align-items:center;justify-content:flex-start;padding-left:max(6vw,24px)}.bloc{width:min(380px,40vw)}}
+button{font:700 18px/1.15 Cabin,system-ui,sans-serif;color:var(--encre);background:var(--creme);border:3px solid var(--encre);border-radius:14px;padding:12px 16px;min-height:50px;box-shadow:0 5px 0 var(--encre);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--encre)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--menthe);outline-offset:3px}
+button:disabled{opacity:.45}
+.gros{background:var(--rouge);color:#fff;font:400 27px/1 Ranchers,Impact,sans-serif;min-height:62px}
+.petit{font-size:16px;min-height:44px;padding:8px 12px;background:#cdbf9b}
+.rang claude-share{display:block}
+.rang{display:flex;gap:10px}.rang>*{flex:1}
+.son[aria-pressed=false]{text-decoration:line-through;opacity:.6}
+.panneau{background:#0c2224d9;padding:16px;z-index:5}
+.carte{margin:auto;width:min(520px,100%);background:var(--vert);border:3px solid var(--encre);border-radius:22px;padding:22px;display:grid;gap:12px;box-shadow:0 8px 0 var(--encre)}
+.carte p{margin:0}.carte ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}.note{font-size:15px;opacity:.85}
+label{font-weight:700;margin-bottom:-6px}
+input{font:700 20px Cabin,sans-serif;color:var(--encre);background:#fff8e4;border:3px solid var(--encre);border-radius:12px;padding:10px 12px;width:100%;min-height:50px;user-select:text;-webkit-user-select:text}
+#code{text-transform:uppercase;letter-spacing:.2em}
+#avis:empty{display:none}#avis{background:var(--encre);border-radius:12px;padding:10px 12px;font-size:16px}
+#choix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#choix button{padding:4px 0 8px;background:#1c5a5b;color:var(--creme);display:grid;justify-items:center;font-size:15px}
+#choix button[aria-pressed=true]{background:var(--ocre);color:var(--encre)}#choix canvas{width:100%;max-width:92px}
+.fiche{min-height:176px}#devise{font-size:19px;margin-bottom:8px}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px}dt{font-weight:700;color:var(--menthe)}dt:nth-of-type(2){color:#ff9484}dd{margin:0}
+#leCode{color:var(--ocre);letter-spacing:.12em;font-size:46px;user-select:text;-webkit-user-select:text}
+#gens li,#finScores li{display:flex;justify-content:space-between;gap:10px;background:#0c2224;border-radius:10px;padding:9px 13px}
+#podium{width:min(360px,100%);justify-self:center}
+#jeu{position:fixed;inset:0;touch-action:none}
+#haut{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:0;right:0;display:grid;justify-items:center;gap:3px;pointer-events:none;text-shadow:0 2px 0 var(--encre),0 0 6px #000}
+#role{font:400 25px/1 Ranchers,Impact,sans-serif;padding:7px 16px 6px;border-radius:12px;border:3px solid var(--encre);color:var(--encre);text-shadow:none;background:var(--menthe)}
+#role.chasse{background:var(--rouge);color:#fff}
+#temps{display:flex;align-items:center;gap:8px;background:#0c2224d9;border:3px solid var(--encre);border-radius:12px;padding:3px 12px;font-size:14px;font-weight:700;text-shadow:none}
+#chrono{font:400 34px/1 Ranchers,Impact,sans-serif;min-width:1.1em;text-align:center}#chrono.vite{color:#ff9484}
+#fige{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:var(--ocre);color:var(--encre);border:3px solid var(--encre);border-radius:12px;padding:6px 14px;font-weight:700;pointer-events:none}
+#scores{font-size:15px;font-weight:700;padding:0 90px;text-align:center}
+#pause{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;font-size:15px;min-height:44px;padding:6px 12px;background:#cdbf9b}
+#stick{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;border:3px solid #f7ecce88;background:#0c222466;pointer-events:none;left:96px;top:calc(100% - 112px)}
+#stick::before{content:"";position:absolute;inset:22px;border-radius:50%;border:2px dashed #f7ecce66}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--creme);border:3px solid var(--encre)}
+.action{position:absolute;border-radius:50%;width:112px;height:112px;padding:6px;overflow:hidden;touch-action:none}
+#attraper{right:20px;bottom:max(26px,env(safe-area-inset-bottom));background:var(--rouge);color:#fff;font:400 24px/1 Ranchers,Impact,sans-serif}
+#pouvoir{right:128px;bottom:max(104px,calc(env(safe-area-inset-bottom) + 78px));background:var(--ocre);width:98px;height:98px;font-size:14px}
+#jeu.proie #attraper{display:none}#jeu.proie #pouvoir{right:24px;bottom:max(34px,env(safe-area-inset-bottom));width:116px;height:116px;font-size:16px}
+#jeu #pouvoir.long{font-size:14px}#jeu.chasse #pouvoir.long{font-size:12.5px}
+#pouvoir span{position:absolute;inset:auto 0 0;background:#1d1a1caa;height:0}#pouvoir b{position:relative}
+#yeux{position:absolute;inset:0;background:#081416;display:grid;place-items:center;text-align:center;pointer-events:none}
+#yeux strong{font:400 120px/1 Ranchers,Impact,sans-serif;color:var(--rouge)}#yeux p{margin:8px}
+#annonce{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 clamp(34px,9vw,68px)/1.02 Ranchers,Impact,sans-serif;text-shadow:0 4px 0 var(--encre),0 0 14px #000;padding:0 16px;pointer-events:none;opacity:0;text-wrap:balance}
+#annonce.la{animation:pop 2.4s both}
+@keyframes pop{0%{opacity:0;transform:scale(1.7)}9%,78%{opacity:1;transform:none}100%{opacity:0}}
+@media(max-height:480px){.carte{padding:14px;gap:8px}h2{font-size:26px}.bloc{gap:7px}.accroche{font-size:16px;margin:0}.gros{min-height:50px}.bloc button{min-height:42px;padding:6px 10px}#role{font-size:19px;padding:4px 12px}#chrono{font-size:26px}#temps{padding:1px 10px;font-size:13px}.fiche{min-height:110px}#yeux strong{font-size:70px}}
