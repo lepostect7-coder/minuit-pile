@@ -76,7 +76,7 @@ export const ZONES = [
       { nom: 'Jouets', x: 1, y: 12, w: 11, h: 11, sol: '#bfa58e', style: 'dalles', obj: [6, 9, 4] },
       { nom: 'Jardinage', x: 25, y: 12, w: 10, h: 11, sol: '#a3ad8c', style: 'dalles', obj: [2, 2, 22, 1] }],
     centre: { x: 13, y: 10, w: 11, h: 13 } },
-  { nom: 'Le rêve', style: 'reve', regle: 'reve', genre: 'Rêve', consigne: 'À chaque cloche, la règle du monde change.', nuit: '', mur: ['#f6c9b8', '#ef8f7e', '#fbe7d4'], sol: ['#f9d9c0', '#8fd0c4'], hall: [23, 24, 6, 7], grands: ['gateau', 'horlogette'],
+  { nom: 'Le rêve', style: 'reve', regle: 'reve', genre: 'Rêve', consigne: 'Toutes les 20 secondes, la règle du monde change.', nuit: '', mur: ['#f6c9b8', '#ef8f7e', '#fbe7d4'], sol: ['#f9d9c0', '#8fd0c4'], hall: [23, 24, 6, 7], grands: ['gateau', 'horlogette'],
     V: [[10, 3, 9, [6]], [25, 3, 9, [6]], [10, 14, 20, [17]], [25, 14, 20, [17]]], Z: [[4, 14, 21, [17, 18]], [19, 14, 21, [17, 18]], [12, 3, 6, []], [12, 29, 32, []]],
     salles: [
       { nom: 'Le goûter', x: 1, y: 1, w: 9, h: 11, sol: '#f3b7a4', obj: [23, 24, 0] },

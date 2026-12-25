@@ -1,7 +1,7 @@
 // Les règles du jeu. Seul l'hôte fait tourner cette partie ; les autres reçoivent une « photo ».
 import { T, W, H, OBJETS, ZONES, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
-export const CACHE = 12, CLOCHES = [35, 28, 22, 18, 15, 12], RECHARGE = 14, MAX_JOUEURS = 6;
+export const CACHE = 12, CHASSE = 60, RECHARGE = 14, MAX_JOUEURS = 6;
 
 export const PERSOS = [
   { nom: 'Filou', espece: 'raton laveur', mot: 'Vole tout, sauf la vedette.', proie: ['deguise', 'Déguisement', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
@@ -40,7 +40,7 @@ export function enfume(choses, a, b) {
 export function elan(o, vx, vy, dt, glace) {
   if (!glace) return [vx, vy]; const k = 1 - Math.exp(-dt * 1.7); return [(o.vx || 0) + (vx * 1.15 - (o.vx || 0)) * k, (o.vy || 0) + (vy * 1.15 - (o.vy || 0)) * k];
 }
-// Le rêve : une de ces règles, tirée au sort à chaque cloche.
+// Le rêve : une de ces règles, tirée au sort toutes les 20 secondes.
 export const REVES = { glace: 'Le sol est en savon', envers: 'Le monde est à l’envers', nains: 'Vous êtes minuscules', geants: 'Vous êtes géants', turbo: 'Vos pouvoirs s’affolent' };
 // Quand une zone revient, elle a une surprise en plus de sa règle.
 export const SURPRISES = { glace: 'Le sol est gelé', gardien: 'Le gardien du muséum s’est échappé', mannequins: 'Les mannequins sont de sortie', satellite: 'Un satellite vous dénonce', turbo: 'Pouvoirs rechargés en 4 secondes', nains: 'Vous êtes minuscules', geants: 'Vous êtes géants', courant: 'Un vent violent vous pousse', portails: 'Des cadres magiques sont apparus' };
@@ -58,7 +58,7 @@ const nombre = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 export class Partie {
   constructor(graine = Date.now()) {
     this.r = hasard(graine); this.joueurs = []; this.manche = 0; this.tour = 0;
-    this.phase = 'attente'; this.reste = 0; this.cloche = 0; this.eqChasse = 0;
+    this.phase = 'attente'; this.reste = 0; this.eqChasse = 0;
     this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1;
     this.monde = faireMonde(1);
   }
@@ -97,7 +97,7 @@ export class Partie {
     this.zone = this.force ?? this.suivante ?? this.tirer(); this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
     const z = ZONES[this.zone], passe = this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
     this.monde = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.zone);
-    this.phase = 'cache'; this.reste = CACHE; this.cloche = 0; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
+    this.phase = 'cache'; this.reste = CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
       Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0 });
@@ -217,15 +217,15 @@ export class Partie {
       return;
     }
     if (this.reste <= 0) {
-      if (this.phase === 'cache') { this.phase = 'chasse'; this.reste = CLOCHES[0]; if (this.a('gardien')) { const [x, y] = this.caseLoin(this.joueurs, 380); this.gardien = { x, y, dir: 0, repos: 2, colere: 0, pense: 0, but: null, pas: 0 }; } if (this.a('mannequins')) for (let i = 0; i < 4; i++) { const [x, y] = this.caseLoin([...this.joueurs, ...this.mannequins], 220); this.mannequins.push({ x, y, dir: this.r() * 6, repos: 4 + i * 3, pas: 0, bouge: 0 }); } this.dire('ouverture', 0, 0); }
-      else if (++this.cloche >= CLOCHES.length) return this.finir(-1);
-      else this.sonner();
+      if (this.phase === 'cache') { this.phase = 'chasse'; this.reste = CHASSE; if (this.a('gardien')) { const [x, y] = this.caseLoin(this.joueurs, 380); this.gardien = { x, y, dir: 0, repos: 2, colere: 0, pense: 0, but: null, pas: 0 }; } if (this.a('mannequins')) for (let i = 0; i < 4; i++) { const [x, y] = this.caseLoin([...this.joueurs, ...this.mannequins], 220); this.mannequins.push({ x, y, dir: this.r() * 6, repos: 4 + i * 3, pas: 0, bouge: 0 }); } this.dire('ouverture', 0, 0); }
+      else return this.finir(-1); // Minuit pile : la minute est passée.
     }
     for (const j of this.joueurs) if (j.vivant) this.bouger(j, entrees.get(j.id), dt);
     this.gererChoses(dt);
     if ((this.courantT -= dt) <= 0) { this.courantT = 5 + this.r() * 4; this.courant = Math.round(this.r() * 628) / 100; if (this.a('courant')) this.dire('courant', 0, 0, this.courant); }
     if (this.regle === 'frisson' && (this.frisson -= dt) <= 0) { this.frisson = 1 + this.r() * 2.6; const p = this.monde.objets.filter(o => !o.haut), o = p[Math.floor(this.r() * p.length)]; this.dire('frisson', o.x, o.y); }
     if (this.phase !== 'chasse') return;
+    if (this.monde.zone.regle === 'reve' && Math.ceil(this.reste / 20) !== Math.ceil((this.reste + dt) / 20) && this.reste < CHASSE - 1) { const l = CLES_REVES.filter(k => k !== this.reve); this.reve = l[Math.floor(this.r() * l.length)]; this.dire('reve', 0, 0, this.reve); }
     if (this.regle === 'main' && (this.special -= dt) <= 0) { this.special = 2.6 + this.r() * 2; this.mainGeante(); }
     if (this.a('satellite') && (this.special -= dt) <= 0) { this.special = 9; this.dire('satellite', 18 * T, 12 * T); for (const q of this.joueurs) if (q.vivant && q.eff !== 'carapace') this.dire('echo', q.x, q.y, 1 - q.eq); }
     if (this.gardien) this.bougerGardien(dt); if (this.mannequins.length) this.bougerMannequins(dt);
@@ -246,21 +246,15 @@ export class Partie {
   arreter() { this.phase = 'match'; this.leurres = []; this.choses = []; this.gardien = null; this.joueurs.forEach(j => { j.stop = 0; j.eff = ''; }); this.dire('victoire', 0, 0); }
   get votes() { const h = this.joueurs.filter(j => !j.bot); return [h.filter(j => j.stop).length, Math.floor(h.length / 2) + 1]; }
   voter(entrees) { for (const j of this.joueurs) if (!j.bot) j.stop = entrees.get(j.id)?.s ? 1 : 0; const [a, b] = this.votes; if (a >= b) this.arreter(); }
-  // Un seul chasseur à la fois. La cloche en désigne un nouveau parmi les cachés ; l'ancien court se cacher.
+  // Un seul chasseur par manche, à tour de rôle. S'il quitte la partie, un caché prend sa lampe.
   designer() {
     const c = this.joueurs.filter(j => j.eq === 1 && j.vivant), neuf = c[Math.floor(this.r() * c.length)]; if (!neuf) return;
-    for (const j of this.joueurs) if (j.eq === 0) j.eq = 1; neuf.eq = 0;
-  }
-  sonner() {
-    this.designer(); this.reste = CLOCHES[this.cloche]; this.leurres = []; this.choses = this.choses.filter(c => ['boite', 'attente', 'portail'].includes(c.t));
-    for (const j of this.joueurs) { j.eff = ''; j.effR = 0; j.vite = j.lent = 0; j.cd = 1; j.coup = 0; j.fige = this.chasse(j) ? 2 : 0; }
-    this.dire('cloche', 18 * T, 13 * T);
-    if (this.monde.zone.regle === 'reve') { const l = CLES_REVES.filter(k => k !== this.reve); this.reve = l[Math.floor(this.r() * l.length)]; this.dire('reve', 0, 0, this.reve); }
+    for (const j of this.joueurs) if (j.eq === 0) j.eq = 1; neuf.eq = 0; neuf.eff = ''; neuf.effR = 0; neuf.fige = 2;
   }
   finir(equipe) {
     this.phase = 'fin'; this.reste = 9; this.suivante = this.force ?? this.tirer(); this.gagnant = equipe; this.leurres = [];
-    // Un point par capture (voir attraper). À l'aube, chaque survivant caché gagne aussi un point.
-    for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && this.joueurs.length > 2 && j.eq === 1 && j.vivant) { j.score++; j.gain++; } }
+    // Un point par capture (voir attraper). Au bout de la minute, chaque joueur pas attrapé gagne aussi un point.
+    for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && j.eq === 1 && j.vivant) { j.score++; j.gain++; } }
     this.dire('fin', 0, 0, equipe);
   }
   bouger(j, e, dt) {
@@ -353,7 +347,7 @@ export class Partie {
   photo() {
     const a = v => Math.round(v * 10) / 10, c = v => Math.round(v * 100) / 100;
     return {
-      ph: this.phase, re: c(this.reste), cl: this.cloche, ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant,
+      ph: this.phase, re: c(this.reste), ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant,
       jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0]),
       dm: this.bouges,
       to: this.total, su: this.suivante ?? -1, rg: this.regle || '', sp: this.surprise, co: this.courant, vo: this.votes,
@@ -370,7 +364,7 @@ export function lire(p) {
   if (!p || !Array.isArray(p.jo)) return null;
   const n = nombre, s = (v, l) => String(v ?? '').slice(0, l);
   return {
-    phase: s(p.ph, 10), reste: n(p.re), cloche: n(p.cl), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga),
+    phase: s(p.ph, 10), reste: n(p.re), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga),
     joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21] })),
     bouges: (Array.isArray(p.dm) ? p.dm : []).slice(0, 120).map(q => [n(q[0]) | 0, n(q[1]) | 0]),
     total: n(p.to), suivante: ZONES[p.su] ? p.su : -1, regle: s(p.rg, 12), surprise: Object.hasOwn(SURPRISES, p.sp) ? p.sp : '', courant: n(p.co), votes: Array.isArray(p.vo) ? [n(p.vo[0]), n(p.vo[1])] : [0, 1],
