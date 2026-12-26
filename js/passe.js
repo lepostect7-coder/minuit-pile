@@ -1,7 +1,14 @@
 // Le Pass des Nuits : 100 niveaux, cinq par page. Rangée du bas : gratuite. Rangée du haut : pour les Gongs, fermée tant qu'on ne peut pas en acheter.
 export const NIVEAUX_MAX = 100, PAR_PAGE = 5, XP_NIVEAU = 50;
 export const XP = { manche: 10, survie: 10, prise: 5, partie: 20 };
-// Les gros lots, un tous les dix niveaux. T : tenue pour tous les skins, e : emote, s : skin. Tout le reste : des pièces (P).
-const LOTS = { 10: 'e6', 20: 'T5', 30: 'e8', 40: 'T12', 50: 's8', 60: 'e2', 70: 'T9', 80: 'e4', 90: 'T10', 100: 's12' };
-export const lot = n => LOTS[n] || (n % 5 ? 'P5' : 'P10');
+// Rangée du bas, gratuite : des tenues de la boutique et des pièces. Rangée du haut, pour les Gongs : des tenues et des skins introuvables ailleurs.
+// T : tenue pour tous les skins, s : skin, P : pièces.
+const BAS = { 10: 'T5', 20: 'T8', 30: 'T12', 40: 'T1', 50: 'T9', 60: 'T13', 70: 'T4', 80: 'T10', 90: 'T11', 100: 'T14' };
+const HAUT = { 10: 'T16', 20: 'T17', 30: 'T18', 40: 'T19', 50: 's14', 60: 'T20', 70: 'T21', 80: 'T22', 90: 'T23', 100: 's15' };
+export const lot = (n, or = false) => (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
+// Le skin reçu tout de suite avec le Pass des Gongs. Son prix n'est pas décidé, et les Gongs ne sont pas en vente.
+export const SKIN_ACHAT = 13;
 export const niveauDe = xp => Math.min(NIVEAUX_MAX, Math.floor(xp / XP_NIVEAU));
+// L'après-pass : une variante du skin de fin tous les 100 XP, une fois les 100 niveaux passés.
+export const APRES = { skin: 15, xp: 100, premiere: 24, nombre: 10 };
+export const xpApres = xp => Math.max(0, xp - NIVEAUX_MAX * XP_NIVEAU);

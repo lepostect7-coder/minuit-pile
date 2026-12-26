@@ -19,6 +19,12 @@ export const PERSOS = [
   { nom: 'Moka', espece: 'paresseuse', mot: 'Elle arrive. Demain.', proie: ['flemme', 'Grosse flemme', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['bailler', 'Bâillement', 'Ceux que tu vois de près s’endorment une seconde.', 0] },
   { nom: 'Colette', espece: 'escargote', mot: 'Elle colle. Au sens propre.', proie: ['trainee', 'Traînée', 'Pendant 3 secondes, tu laisses de la colle derrière toi.', 3], chasse: ['crache', 'Gros crachat', 'De la colle tombe sous les pieds du caché le plus proche que tu vois.', 0] },
   { nom: 'Barnabé', espece: 'ours', mot: 'Gentil. Tant qu’on ne le réveille pas.', proie: ['grogne', 'Grognement', 'Les adversaires tout proches reculent et restent sonnés.', 0], chasse: ['charge', 'Charge', 'Pendant 3 secondes, tu cours un tiers plus vite.', 3] },
+  // Du Pass des Nuits et de la boutique : des pouvoirs déjà dans le jeu, pour que payer ne rende jamais plus fort.
+  { nom: 'Nox', espece: 'chauve-souris', mot: 'Dort le jour. Et la nuit aussi, un peu.', proie: ['envol', 'Envol', 'Tu sautes par-dessus les murs et les meubles.', 0], chasse: ['sonar', 'Ultrasons', "L'écho montre où sont les cachés proches.", 0] },
+  { nom: 'Lulu', espece: 'luciole', mot: 'Pour se cacher, c’est compliqué.', proie: ['leurre', 'Feu follet', 'Une fausse toi part en courant à ta place.', 1.2], chasse: ['rayons', 'Pleins phares', 'Tu vois les cachés à travers les murs 3 secondes.', 3] },
+  { nom: 'Séléné', espece: 'louve de lune', mot: 'Elle ne hurle pas. Elle chante.', proie: ['galop', 'Course de lune', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
+  { nom: 'Pépin', espece: 'hérisson', mot: 'Câlins interdits.', proie: ['carapace', 'En boule', 'Roulé en boule 5 secondes. Celui qui te tape est sonné.', 5], chasse: ['tapette', 'Piquant', 'Pose un piège. Celui qui marche dessus reste coincé.', 0] },
+  { nom: 'Bulle', espece: 'axolotl', mot: 'Sourit même quand elle perd.', proie: ['encrier', 'Bain moussant', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['froid', 'Eau glacée', 'Les cachés proches marchent au ralenti 3 secondes.', 0] },
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -37,7 +43,8 @@ export const GADGETS = {
   ressort: ['Ressort', 'saute par-dessus tout', 'Tu bondis par-dessus un mur ou un meuble.'],
 };
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
-export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon'];
+export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon', 'Ninja', 'Fée', 'Disco', 'Samouraï', 'Pompier', 'Licorne', 'Démon', 'Roi de minuit',
+  'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée']; // Les dix dernières : les variantes de Séléné.
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.
