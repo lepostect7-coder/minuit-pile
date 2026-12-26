@@ -215,7 +215,7 @@ function construire(m) {
   } else for (const s of [...Z.salles, Z.centre]) { const X = (s.x + s.w / 2) * T, Y = (s.y + s.h / 2) * T; if (s === Z.centre) continue; bulbe(X, 98, Y, horreur ? '#ff3a1c' : '#ffe08a', horreur ? 2.4 : 6); const fil = new THREE.Mesh(new THREE.CylinderGeometry(3, 11, 8, 10).translate(X, 104, Y), noir); fil.jetable = true; g.add(fil); }
   if (boules.length) { const bg = new THREE.SphereGeometry(1, 8, 6), bm = new THREE.MeshBasicMaterial({ fog: false }), b = new THREE.InstancedMesh(bg, bm, boules.length); boules.forEach(([x, y, z, k, t], i) => { mt.makeScale(t, t, t); mt.setPosition(x, y, z); b.setMatrixAt(i, mt); b.setColorAt(i, new THREE.Color(k)); }); b.frustumCulled = false; g.add(b); jeter.push(bg, bm);
     const hp = new THREE.BufferGeometry(); hp.setAttribute('position', new THREE.Float32BufferAttribute(halos.flatMap(e => e.slice(0, 3)), 3)); hp.setAttribute('color', new THREE.Float32BufferAttribute(halos.flatMap(e => new THREE.Color(e[3]).toArray()), 3)); const ht = halo(); const hm = new THREE.PointsMaterial({ size: 62, map: ht, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: false }); g.add(new THREE.Points(hp, hm)); jeter.push(hp, hm); }
-  const anim = []; let vueHaut = false; anim.push((t, n, o, menu) => { if (!!menu === vueHaut) return; vueHaut = !!menu; if (toit) { toit.visible = !vueHaut; dessusMurs.visible = vueHaut; } if (vueHaut) { sc.fog.near = 2500; sc.fog.far = 6000; } });
+  const anim = []; let vueHaut = false; anim.push((t, n, o, menu) => { if (!!menu === vueHaut) return; vueHaut = !!menu; if (toit) { toit.visible = !vueHaut; dessusMurs.visible = vueHaut; } if (vueHaut) { sc.fog.near = 9000; sc.fog.far = 14000; } });
   if (Z.style === 'mer') { // Des bulles qui montent, et des poissons qui tournent en rond.
     const n = 260, po = new Float32Array(n * 3), ph = []; for (let i = 0; i < n; i++) ph.push([r() * LARG, r() * 240, r() * HAUT, 14 + r() * 26]); const bg = new THREE.BufferGeometry(), at = new THREE.BufferAttribute(po, 3); bg.setAttribute('position', at); const bm = new THREE.PointsMaterial({ color: '#d8fbff', size: 5, transparent: true, opacity: .6, depthWrite: false }); const pts = new THREE.Points(bg, bm); pts.frustumCulled = false; g.add(pts); jeter.push(bg, bm); anim.push(t => { ph.forEach(([x, y, z, v], i) => { po[i * 3] = x + Math.sin(t + i) * 6; po[i * 3 + 1] = (y + t * v) % 240; po[i * 3 + 2] = z; }); at.needsUpdate = true; });
     const pm = new Moule(); pm.boule(5, 7, 14, '#ffb45c', 0, 0, 0); pm.boite(1.4, 11, 9, '#e8836b', 0, -5.5, -15); pm.boite(1, 6, 9, '#e8836b', 0, 5, 0); for (const s of [-1, 1]) pm.boule(1.4, 1.6, 1.6, '#1d1a1c', s * 4, 1.6, 9); const geo = pm.fin(); jeter.push(geo); for (let i = 0; i < 16; i++) { const p = doubler(geo), a = i * 2.4, cx = LARG * (.2 + .6 * r()), cz = HAUT * (.2 + .6 * r()), ra = 90 + r() * 170, h = 74 + r() * 60, v = .25 + r() * .3; p.castShadow = false; p.scale.setScalar(.7 + r() * .6); g.add(p); anim.push(t => { const w = a + t * v; p.position.set(cx + Math.cos(w) * ra, h + Math.sin(t * 1.3 + i) * 8, cz + Math.sin(w) * ra); p.rotation.y = -w + Math.sin(t * 7 + i) * .12; }); }
@@ -319,7 +319,7 @@ let fovBase = 60, renverse = 0; const vigie = { x: -1, z: -1, a: -1.2 };
 export const angleVigie = () => vigie.a;
 let image = 0; const camera = { d: 125, h: 0, x: 0, y: 0, z: 0 };
 export function dessiner3D(c, dpr, s, dt) {
-  const { m, t, gens, oeil, vise, effets, traces } = s; quitterStudio(); if (s.menu) decaler(...s.menu); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
+  const { m, t, gens, oeil, vise, effets, traces } = s; quitterStudio(); const loinVu = s.menu ? 9000 : 2600; if (cam.far !== loinVu) { cam.far = loinVu; cam.near = s.menu ? 30 : 4; cam.updateProjectionMatrix(); } if (s.menu) decaler(...s.menu); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
   for (const a of carte.anim) a(t, s.tunnel, s.recre, s.menu); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 
@@ -350,7 +350,11 @@ export function dessiner3D(c, dpr, s, dt) {
     cam.position.set(vigie.px, 330, vigie.pz); cam.lookAt(vigie.vx, 0, vigie.vz); vigie.a = Math.atan2(vigie.vz - vigie.pz, vigie.vx - vigie.px);
   }
   // Derrière le menu : la map entière vue d'en haut, la caméra tourne doucement autour de l'action.
-  if (s.menu) { const a = s.angle, d = s.recul; cam.position.set(X - Math.cos(a) * d, d * .95, Z - Math.sin(a) * d); cam.lookAt(X, 0, Z); }
+  if (s.menu) {
+    const a = s.angle, large = LL > HH * 1.05; let d = s.recul, h = .95; // entier : on recule jusqu'à voir toute la map.
+    if (s.entier) { const v = Math.tan(cam.fov * PI / 360), D = Math.max(LARG * 1.24 / (2 * v * cam.aspect * (large ? .5 : 1)), HAUT * 1.05 / (2 * v * (large ? .8 : .42))); h = 1.7; d = D / Math.hypot(1, h); }
+    cam.position.set(X - Math.cos(a) * d, d * h, Z - Math.sin(a) * d); cam.lookAt(X, 0, Z);
+  }
   // Dans le rêve, le monde tangue, et parfois se retourne pour de bon.
   renverse += ((s.regle === 'envers' && !s.tout ? 1 : 0) - renverse) * (1 - Math.exp(-dt * 2.4)); if (styleActuel === 'reve') cam.rotateZ(renverse * PI + Math.sin(t * .6) * .035);
   if (styleActuel === 'train' && !s.tout) { cam.position.y += Math.sin(t * 13) * .5 + Math.max(0, Math.sin(t * 2.1) - .93) * 22; cam.rotateZ(Math.sin(t * 1.1) * .012); }
@@ -382,9 +386,10 @@ export function dessiner3D(c, dpr, s, dt) {
     const gresille = Math.sin(t * 31) * Math.sin(t * 7.3) > .86 - s.peur * .75 ? .25 : 1; lampe.intensity = (s.chasse ? 9 : 5.5) * gresille; lampe.position.set(X - sa * 7, 36, Z + ca * 7); lampe.target.position.set(X + ca * 150, 30 - Math.tan(vise.haut - .3) * 130, Z + sa * 150); }
   if (styleActuel === 'noir' && lampe.intensity && chef?.moi) { lampe.color.set('#ffffff'); lampe.intensity = s.chasse ? 6.5 : 4.6; lampe.position.set(X - sa * 10 + ca * 8, 40, Z + ca * 10 + sa * 8); lampe.target.position.set(X + ca * 160, 24, Z + sa * 160); }
   moiLum.position.set(X - Math.cos(vise.a) * 22, 74, Z - Math.sin(vise.a) * 22); moiLum.intensity = s.tout ? 1.1 : styleActuel === 'horreur' ? .07 : s.chasse ? .55 : 1.35; ambiance.intensity = LUMIERES[m.zone.nom][3] * (s.tout ? 1.7 : s.chasse ? .8 : 1.12) * (s.tunnel ? .05 : 1); soleil.visible = !s.tunnel; if (s.tunnel) { moiLum.intensity = .12; if (!s.chasse) lampe.intensity *= .5; } carte.g.children.forEach(o => { if (o.isPoints && o.material.map) o.visible = !s.tunnel; });
+  if (s.menu) ambiance.intensity = Math.max(ambiance.intensity, { horreur: 7, thermique: 1.5, train: 3 }[styleActuel] || 1.1);
   if (LL) rendre(t, s.peur);
   calque(c, dpr, s);
-  if (styleActuel === 'surveillance') { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '700 15px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'left'; c.fillStyle = '#e9fff0'; c.shadowColor = '#000'; c.shadowBlur = 4; const n = String(vigie.x + vigie.z * 3 + 1).padStart(2, '0'), q = Math.floor(t * 1); c.fillText('CAM ' + n + '  00:' + String(Math.floor(q / 60) % 60).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'), 14, 132); if (q % 2) { c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(20, 149, 5, 0, 7); c.fill(); } c.fillStyle = '#e9fff0'; c.fillText('REC', 32, 154); c.shadowBlur = 0; }
+  if (styleActuel === 'surveillance' && !s.menu) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '700 15px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'left'; c.fillStyle = '#e9fff0'; c.shadowColor = '#000'; c.shadowBlur = 4; const n = String(vigie.x + vigie.z * 3 + 1).padStart(2, '0'), q = Math.floor(t * 1); c.fillText('CAM ' + n + '  00:' + String(Math.floor(q / 60) % 60).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'), 14, 132); if (q % 2) { c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(20, 149, 5, 0, 7); c.fill(); } c.fillStyle = '#e9fff0'; c.fillText('REC', 32, 154); c.shadowBlur = 0; }
 }
 
 // --- Le gardien du muséum.
@@ -424,12 +429,12 @@ const objets = new Map(), colonne = new THREE.CylinderGeometry(13, 13, 92, 14, 1
 function poserChoses(s, t) {
   const vus = new Set();
   for (const c of s.choses) {
-    vus.add(c.id); let o = objets.get(c.id);
+    const cle = (s.m?.graine ?? 0) + c.t + c.id; vus.add(cle); let o = objets.get(cle); // Le type et la map comptent : deux maps numérotent pareil.
     if (!o) {
       if (c.t === 'fumee') { fumeeM ??= new THREE.MeshLambertMaterial({ color: '#e9e4dc', transparent: true, opacity: .93 }); o = new THREE.Group(); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = i ? 24 + (i * 37 % 62) : 0, b = new THREE.Mesh(ballon, fumeeM); b.position.set(Math.cos(a) * r, 22 + (i * 23 % 42), Math.sin(a) * r); b.position.multiplyScalar(1.3); b.r = 36 + (i * 13 % 18); o.add(b); } }
       else if (c.t === 'portail') { o = doubler(meuble3D('portail')); const k = ['#5fcdb4', '#ff8f5a', '#ffd45e'][c.eq % 3], v = new THREE.Mesh(new THREE.PlaneGeometry(37, 66).translate(0, 40, 0), new THREE.MeshBasicMaterial({ color: k, transparent: true, opacity: .8, side: THREE.DoubleSide, fog: false })); o.add(v); o.voile = v; }
       else { o = doubler(meuble3D(c.t)); if (c.t === 'boite') { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: '#ffd45e', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); h.scale.setScalar(74); h.position.y = 16; o.add(h); colonneM ??= new THREE.MeshBasicMaterial({ color: '#ffd45e', transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }); o.add(new THREE.Mesh(colonne, colonneM)); } }
-      objets.set(c.id, o); sc.add(o);
+      objets.set(cle, o); sc.add(o);
     }
     o.position.set(c.x, 0, c.y);
     if (c.t === 'boite') { o.position.y = 5 + Math.sin(t * 2.6 + c.id) * 3; o.rotation.y = t * .9 + c.id; }

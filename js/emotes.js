@@ -3,13 +3,15 @@
 export const GAIN = 20, MANCHES_MINI = 3, DUREE = 3.2;
 export const EMOTES = [
   { nom: 'Coucou', prix: 0, texte: 'Un grand signe de la main. Offert.' },
-  { nom: 'Sautille', prix: 40, texte: 'Trop content pour rester au sol.' },
-  { nom: 'Toupie', prix: 60, texte: 'Ça tourne. Beaucoup.' },
-  { nom: 'Gelée', prix: 80, texte: 'Plus un seul os.' },
-  { nom: 'Samedi soir', prix: 100, texte: 'Un doigt en l’air, un doigt en bas.' },
-  { nom: 'Automate', prix: 120, texte: 'Bip. Bip. Pas de sentiments.' },
-  { nom: 'Poirier', prix: 160, texte: 'Le monde est mieux à l’envers.' },
-  { nom: 'Fusée', prix: 200, texte: 'Décollage immédiat, atterrissage discutable.' }];
+  { nom: 'Sautille', prix: 50, texte: 'Trop content pour rester au sol.' },
+  { nom: 'Toupie', prix: 70, texte: 'Ça tourne. Beaucoup.' },
+  { nom: 'Gelée', prix: 90, texte: 'Plus un seul os.' },
+  { nom: 'Samedi soir', prix: 110, texte: 'Un doigt en l’air, un doigt en bas.' },
+  { nom: 'Automate', prix: 130, texte: 'Bip. Bip. Pas de sentiments.' },
+  { nom: 'Poirier', prix: 170, texte: 'Le monde est mieux à l’envers.' },
+  { nom: 'Fusée', prix: 210, texte: 'Décollage immédiat, atterrissage discutable.' }];
+// Les tenues, dans l'ordre de TENUES (regles.js). 0 : gratuite pour tout le monde.
+export const PRIX_TENUES = [0, 90, 0, 0, 140, 40, 190, 0];
 const { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
 // Chaque geste règle bras (b), jambes (j), et le corps entier (g : hauteur y, tours ry et rz, taille h et l). k : secondes écoulées.
 const GESTES = [

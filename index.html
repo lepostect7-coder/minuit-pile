@@ -9,6 +9,16 @@
 <meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans dix-huit zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet, fonds marins, vision thermique, train de nuit, peinture à l'huile, grande école. Tenues et gadgets. Partie sans fin avec classement. Un chasseur, une minute : les joueurs pas attrapés marquent un point et on change de zone. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" sizes="48x48" href="images/icone-48.png">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c2224">
+<meta property="og:title" content="Minuit Pile">
+<meta property="og:description" content="Un cache-cache à pouvoirs, de 2 à 6 joueurs, gratuit et sans rien installer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lepostect7-coder.github.io/minuit-pile/">
+<meta property="og:image" content="https://lepostect7-coder.github.io/minuit-pile/images/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="piece" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="18" fill="#8a5a12"/><circle cx="20" cy="19" r="18" fill="#e8b93c" stroke="#1d1a1c" stroke-width="2.5"/><circle cx="20" cy="19" r="12.5" fill="#ffd95e" stroke="#b98420" stroke-width="2"/><path d="M20 19V10M20 19l-3.2-5.6" stroke="#1d1a1c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="2.2" fill="#e2503f"/></symbol></svg>
@@ -18,15 +28,16 @@
 <section id="accueil" class="ecran">
   <button class="coin gauche" data-onglet="Test">Test</button>
   <button class="coin droite" data-onglet="Reglages" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3a8 8 0 0 1 2 .9l2.7-1.6 2.8 2.8-1.6 2.6a8 8 0 0 1 .9 2.1l3 .7v3.9l-3 .7a8 8 0 0 1-.9 2l1.6 2.7-2.8 2.8-2.6-1.6a8 8 0 0 1-2.1.9L14 23h-4l-.6-3a8 8 0 0 1-2-.9l-2.7 1.6-2.8-2.8 1.6-2.6a8 8 0 0 1-.9-2.1L-.4 13V9.5l3-.6a8 8 0 0 1 .9-2L1.9 4.2 4.7 1.4 7.300 3a8 8 0 0 1 2.1-.9zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
+  <div class="bourse" aria-label="Tes pièces"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b></div>
   <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Un cache-cache qui change de jeu à chaque manche.</p></div>
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
-      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div>
+      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div></div>
       <button class="gros" id="jouer">Jouer<small>Contre des robots</small></button>
       <div class="rang"><button id="inviterAmis">Inviter des amis<small>Tu crées la partie</small></button><button data-va="enligne">Rejoindre<small>Tu as un code</small></button></div>
       <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
-    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div class="tete"><h3>Tes emotes</h3><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div><div class="rang glisse" id="mesEmotes"></div><div id="vestiaire">
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><div id="vestiaire">
     <div id="choix"></div>
     <h3>Sa tenue</h3>
     <div id="tenues"></div>
@@ -41,18 +52,22 @@
       <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     </div>
     <div class="onglet boite" id="ongletTest" role="tabpanel" hidden>
-      <h2>Tester une map</h2>
-      <p>Touche une map pour la lancer tout de suite.</p>
+      <h2 id="mapVue"></h2>
+      <p id="mapRegle"></p>
+      <button class="gros" id="lancerMap">Lancer cette map</button>
+      <div id="listeMaps"></div>
       <div class="ligne"><span>Ton rôle</span><div class="rang choix2" id="essaiRole"><button class="petit" data-v="1">Caché</button><button class="petit" data-v="0">Chasseur</button></div></div>
       <div class="reglage"><span>Robots</span><div class="rang nbRobots"></div></div>
       <div class="reglage"><span>Difficulté</span><div class="rang niveaux"></div></div>
       <label class="map"><span>Surprise</span><select id="essaiSurprise"><option value="">Aucune</option></select></label>
-      <div id="listeMaps"></div>
     </div>
     <div class="onglet boite" id="ongletBoutique" role="tabpanel" hidden>
-      <div class="tete"><h2>Boutique</h2><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div>
+      <div class="tete"><h2>Boutique</h2></div>
       <p id="bqTexte" aria-live="polite"></p>
       <button class="gros" id="acheter"></button>
+      <h3>Tenues</h3>
+      <div id="rayonTenues"></div>
+      <h3>Emotes</h3>
       <div id="rayon"></div>
       <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 20 pièces. Il faut avoir joué au moins 3 manches.</p>
     </div>
@@ -115,7 +130,6 @@
     <div id="reglesHote"><div class="rang"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div><div class="reglage"><span>Difficulté des robots</span><div class="rang niveaux"></div></div></div>
     <button id="inviter" hidden>Envoyer le lien</button>
     <button class="petit" data-va="perso">Changer de personnage</button>
-    <div id="reglesMap"><label class="map"><span>Map</span><select class="choixMap"></select></label></div>
     <div class="manches" id="manchesSalon"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     <button class="gros" id="lancer">Lancer la partie</button>
     <button class="petit" id="partir">Quitter</button>

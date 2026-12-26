@@ -14,9 +14,22 @@ export function reveiller() {
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
 }
-export function appliquer() { if (!ac) return; mus.gain.setTargetAtTime(reglages.musique ? .5 : 0, ac.currentTime, .08); bruit.gain.setTargetAtTime(reglages.sons ? .9 : 0, ac.currentTime, .03); }
+export function appliquer() { if (!ac) return; mus.gain.setTargetAtTime(reglages.musique ? .5 * (1 - .8 * peur) : 0, ac.currentTime, .25); bruit.gain.setTargetAtTime(reglages.sons ? .9 : 0, ac.currentTime, .03); }
 export function musique(p) { if (p !== piste) { piste = p; temps = 0; } }
 export function tendre(v) { tension = v; }
+// Le chasseur approche : la musique s'efface, un bourdon monte, des cordes grincent et le cœur bat de plus en plus vite. k : 0 (loin) à 1 (juste à côté).
+let peur = 0, nappe = null, battement = 0;
+export function danger(k) {
+  if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (ambiance === 'muet' || !reglages.musique) k = 0; if (!k && !peur) return;
+  if (!nappe) {
+    const G = v => { const g = ac.createGain(); g.gain.value = v; return g; }, O = (f, type, dest) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(dest); o.start(); return o; }, F = (type, f, q, dest) => { const x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.connect(dest); return x; };
+    const grave = G(0), aigu = G(0), trem = G(.6), lp = F('lowpass', 260, 2, grave), bp = F('bandpass', 1500, .8, trem), vib = G(.4); grave.connect(sortie); trem.connect(aigu); aigu.connect(sortie);
+    for (const f of [55, 58.3, 82.4]) O(f, 'sawtooth', lp); for (const f of [987.8, 1046.5, 1396.9]) O(f, 'sawtooth', bp); vib.connect(trem.gain); const lfo = O(8.5, 'sine', vib); nappe = { grave, aigu, lp, lfo };
+  }
+  if (Math.abs(k - peur) > .02 || (!k && peur)) { peur = k; appliquer(); nappe.grave.gain.setTargetAtTime(k * (.09 + k * .1), t, .3); nappe.aigu.gain.setTargetAtTime(k * k * .13, t, .35); nappe.lp.frequency.setTargetAtTime(180 + k * 420, t, .3); nappe.lfo.frequency.setTargetAtTime(6 + k * 7, t, .4); }
+  if (k > .08 && t > battement) { battement = t + 1.15 - k * .72; const v = .2 + k * .4; note(62, t + .02, .14, v, 'sine', sortie, .6); note(54, t + .21, .16, v * .8, 'sine', sortie, .6); }
+}
+export const niveauDanger = () => peur;
 
 function note(f, t, d, v, type = 'triangle', dest = mus, glisse = 0, pan = 0) {
   const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (glisse) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * glisse), t + d);
