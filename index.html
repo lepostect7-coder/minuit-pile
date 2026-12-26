@@ -69,6 +69,8 @@
       <div class="ligne"><span>Ton rôle</span><div class="rang choix2" id="essaiRole"><button class="petit" data-v="1">Caché</button><button class="petit" data-v="0">Chasseur</button></div></div>
       <div class="reglage"><span>Robots</span><div class="rang nbRobots"></div></div>
       <div class="reglage"><span>Difficulté</span><div class="rang niveaux"></div></div>
+      <label class="map"><span>Skin</span><select id="essaiPerso"></select></label>
+      <label class="map"><span>Tenue</span><select id="essaiTenue"></select></label>
       <label class="map"><span>Surprise</span><select id="essaiSurprise"><option value="">Aucune</option></select></label>
     </div>
     <div class="onglet boite" id="ongletBoutique" role="tabpanel" hidden>
@@ -123,7 +125,7 @@
   <div id="tableau"><button class="fleche" id="pageAvant" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="rangees"><div class="rangee haut" id="rangHaut"></div><div id="numeros"></div><div class="rangee bas" id="rangBas"></div></div>
     <button class="fleche" id="pageApres" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div id="pied"><button class="petit" id="passeOr">Rangée des Gongs</button><p id="pageNum"></p><button class="petit" id="versApres">Après-pass</button></div>
+  <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="versApres">Après-pass</button></div>
   <div id="lotInfo"><canvas id="lotImage" width="144" height="162" hidden></canvas><p id="lotTexte" aria-live="polite"></p></div>
 </section>
 <section id="enligne" class="ecran panneau" hidden>
@@ -191,7 +193,11 @@
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>
-<dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><h2 id="orTitre">La rangée des Gongs</h2><div id="orSkins"></div><p>Trois skins, huit tenues qu'on ne trouve nulle part ailleurs, et des pièces. Elle ouvrira quand les Gongs seront en vente. Pas avant.</p><div><button class="petit" id="orOk">D'accord</button></div></dialog>
+<dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
+  <div id="offres">
+    <section class="offre"><h3>Abonnement normal</h3><div class="orSkins" id="orSkins"></div><ul><li>Toute la rangée des Gongs</li><li>Nox, la chauve-souris, tout de suite</li><li>8 tenues introuvables ailleurs</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
+    <section class="offre premium"><h3>Abonnement premium</h3><div class="orSkins" id="orPremium"></div><ul><li>Tout l'abonnement normal</li><li>Séléné, la vedette du Pass, sans attendre le niveau 100</li><li>2 tenues offertes pour un skin tiré au hasard</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
+  </div><div><button class="petit" id="orOk">Fermer</button></div></dialog>
 <dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button></div></dialog>
 </body>
 </html>
