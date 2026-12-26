@@ -55,7 +55,7 @@ input{font:700 20px Cabin,sans-serif;color:var(--encre);background:#fff8e4;borde
 #scores{font-size:15px;font-weight:700;padding:0 90px;text-align:center}
 #pause{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;font-size:15px;min-height:44px;padding:6px 12px;background:#cdbf9b}
 #stick{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;border:3px solid #f7ecce88;background:#0c222466;pointer-events:none;left:96px;top:calc(100% - 112px)}
-#stick::before{content:"";position:absolute;inset:22px;border-radius:50%;border:2px dashed #f7ecce66}
+#stick::before{content:"";position:absolute;inset:33px;border-radius:50%;border:2px dashed #f7ecce66}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--creme);border:3px solid var(--encre)}
 .action{position:absolute;border-radius:50%;width:112px;height:112px;padding:6px;overflow:hidden;touch-action:none}
 #attraper{right:20px;bottom:max(26px,env(safe-area-inset-bottom));background:var(--rouge);color:#fff;font:400 24px/1 Ranchers,Impact,sans-serif}

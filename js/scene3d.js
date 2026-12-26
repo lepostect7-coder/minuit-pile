@@ -268,8 +268,9 @@ export function dessiner3D(c, dpr, s, dt) {
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 
   // Caméra : derrière la cible, et jamais dans un mur.
-  const X = s.cible.x, Z = s.cible.y, cp = Math.cos(vise.haut), sp = Math.sin(vise.haut), veut = 128 * cp; let d = veut; for (const e of [-.16, 0, .16]) d = Math.min(d, Math.max(14, rayon(m, X, Z, vise.a + PI + e, veut + 14) - 12));
-  if (s.saute) camera.d = d; camera.d = d < camera.d ? d : camera.d + (d - camera.d) * (1 - Math.exp(-dt * 5)); const serre = 1 - camera.d / veut;
+  const X = s.cible.x, Z = s.cible.y, cp = Math.cos(vise.haut), sp = Math.sin(vise.haut), veut = 128 * cp; let d = veut, mur = veut; for (const e of [-.16, 0, .16]) { const q = Math.max(14, rayon(m, X, Z, vise.a + PI + e, veut + 14) - 12); d = Math.min(d, q); if (!e) mur = Math.min(mur, q); }
+  if (s.saute) camera.d = d; camera.d = Math.min(mur, camera.d + (d - camera.d) * (1 - Math.exp(-dt * (d < camera.d ? 15 : 6)))); // Elle s'approche en glissant, mais ne traverse jamais le mur.
+  const serre = 1 - camera.d / veut;
   const hc = Math.min(DEHORS[m.zone.nom] ? 170 : MUR - 9, 44 + 128 * sp * (1 - serre) + serre * 20); cam.position.set(X - Math.cos(vise.a) * camera.d, Math.max(16, hc), Z - Math.sin(vise.a) * camera.d); // Coincée contre un mur, la caméra passe au-dessus de l'épaule et continue de regarder devant.
   const loin = 46 + serre * 150; cam.lookAt(X + Math.cos(vise.a) * loin, 40 - sp * 8 * (1 + serre * 3), Z + Math.sin(vise.a) * loin); cam.updateMatrixWorld();
 
@@ -303,7 +304,7 @@ export function dessiner3D(c, dpr, s, dt) {
   // Personnages.
   let chef = null; for (const p of gens) {
     let a = acteurs.get(p.id); if (!a || a.n !== p.perso || a.tenue !== (p.tenue || 0)) { if (a) sc.remove(a.g); a = acteur(p.perso, p.tenue || 0); acteurs.set(p.id, a); } a.vu = image; const g = a.g, mini = (p.eff === 'rikiki' ? .4 : 1) * (p.echelle || 1); a.taille += (mini - a.taille) * (1 - Math.exp(-dt * 12)); g.scale.setScalar(a.taille); g.visible = !(yeux && p.moi); g.position.set(p.x, 0, p.y);
-    const but = PI / 2 - p.dir; a.dir = a.dir === null ? but : a.dir + Math.atan2(Math.sin(but - a.dir), Math.cos(but - a.dir)) * (1 - Math.exp(-dt * 14)); g.rotation.y = a.dir;
+    const but = PI / 2 - p.dir; a.dir = a.dir === null ? but : a.dir + Math.atan2(Math.sin(but - a.dir), Math.cos(but - a.dir)) * (1 - Math.exp(-dt * 20)); g.rotation.y = a.dir;
     if (p.envol !== undefined) { const k = p.envol; g.position.y = 20 + Math.sin(k * 1.7) * 150; g.rotation.y = t * 17; g.rotation.z = k * 2; g.scale.setScalar(Math.max(.01, 1.15 - k * 1.1)); } else g.rotation.z = 0;
     if (p.bulle) { a.bulle ??= (() => { const q = new THREE.Mesh(ballon, bulleM ??= new THREE.MeshLambertMaterial({ color: '#8fe3f5', transparent: true, opacity: .34, depthWrite: false })); q.scale.setScalar(36); q.position.y = 28; g.add(q); return q; })(); a.bulle.visible = true; a.bulle.scale.set(35 + Math.sin(t * 4) * 1.6, 35 - Math.sin(t * 4) * 1.6, 35); } else if (a.bulle) a.bulle.visible = false;
     // En vision thermique, un corps brille selon ce qu'il a couru.

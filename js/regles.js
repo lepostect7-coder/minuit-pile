@@ -47,7 +47,7 @@ export const SURPRISES = { glace: 'Le sol est gelé', gardien: 'Le gardien du mu
 const CLES_REVES = Object.keys(REVES);
 
 // Tous les cachés courent à la même vitesse. Le chasseur court 5 % plus vite.
-const VITESSE = 164, AVANTAGE = 1.05;
+const VITESSE = 176, AVANTAGE = 1.05;
 export function vitesse(chasse, eff, force, allure = 1) {
   if (force < .08) return 0;
   return Math.min(1, force) * VITESSE * (chasse ? AVANTAGE : 1) * (eff === 'deguise' ? .42 : eff === 'carapace' ? 0 : 1) * allure;

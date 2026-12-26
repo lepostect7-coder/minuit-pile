@@ -9,8 +9,8 @@ import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
 
 const $ = i => document.getElementById(i), toile = $('toile'), ctx = toile.getContext('2d');
-const moi = { nom: '', perso: 0, tenue: 0 };
-try { const g = JSON.parse(localStorage.getItem('minuitpile') || '{}'); moi.nom = String(g.nom || '').slice(0, 10); moi.tenue = Math.max(0, Math.min(TENUES.length - 1, g.tenue | 0)); moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; } catch { }
+const moi = { nom: '', perso: 0, tenue: 0, cam: 1 };
+try { const g = JSON.parse(localStorage.getItem('minuitpile') || '{}'); moi.nom = String(g.nom || '').slice(0, 10); moi.cam = [0, 1, 2].includes(g.cam) ? g.cam : 1; moi.tenue = Math.max(0, Math.min(TENUES.length - 1, g.tenue | 0)); moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; } catch { }
 const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({ ...moi, ...son.reglages })); } catch { } };
 
 // --- Écrans -------------------------------------------------------------
@@ -45,22 +45,36 @@ $('nom').value = moi.nom; $('nom').addEventListener('input', () => { moi.nom = $
 // --- Commandes ----------------------------------------------------------
 // sx, sy : le joystick. mx, my : la direction dans la zone, selon la caméra. a : là où je regarde.
 const cmd = { mx: 0, my: 0, f: 0, p: 0, g: 0, h: 0, s: 0, a: 0, sx: 0, sy: 0 }, vise = { a: 0, haut: .3, main: 0 }; let doigtCam = null, camX = 0, camY = 0;
+// La caméra : précise quand le pouce va lentement, rapide quand il va vite, et elle finit sa course en douceur.
+const ALLURES = [['lente', .65], ['normale', 1], ['rapide', 1.5]], STICK = 44, elanCam = { v: 0, t: 0, x0: 0, y0: 0, t0: 0, tape: 0, tour: 0, seule: 0 };
+const demiTour = () => { elanCam.tour = Math.PI; elanCam.v = 0; vise.main = performance.now(); };
+function reglerCam(n) { moi.cam = n; $('allureCam').textContent = 'Caméra ' + ALLURES[n][0]; }
+$('allureCam').addEventListener('click', () => { reglerCam((moi.cam + 1) % 3); garder(); }); reglerCam(moi.cam);
 const touches = new Set(); let doigt = null, base = [96, 0];
 const stick = $('stick'), bouton = stick.firstElementChild;
 $('jeu').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault();
   // À gauche le joystick, partout ailleurs on tourne la caméra. Un nouvel appui reprend toujours la main.
-  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { doigtCam = e.pointerId; camX = e.clientX; camY = e.clientY; return; }
+  if (e.pointerType === 'mouse' || e.clientX > innerWidth * .45) { doigtCam = e.pointerId; camX = e.clientX; camY = e.clientY; Object.assign(elanCam, { v: 0, t: e.timeStamp, x0: camX, y0: camY, t0: e.timeStamp }); return; }
   lacherStick(); doigt = e.pointerId; base = [e.clientX, e.clientY]; stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; });
 addEventListener('pointermove', e => {
-  if (e.pointerId === doigtCam) { vise.a += (e.clientX - camX) * .0068 * (vue?.regle === 'envers' ? -1 : 1); vise.haut = Math.max(.02, Math.min(.85, vise.haut + (e.clientY - camY) * .004)); camX = e.clientX; camY = e.clientY; vise.main = performance.now(); return; }
-  if (e.pointerId !== doigt) return; const x = e.clientX - base[0], y = e.clientY - base[1], d = Math.hypot(x, y), f = Math.min(1, d / 54); cmd.sx = d ? x / d * f : 0; cmd.sy = d ? y / d * f : 0; bouton.style.transform = `translate(${cmd.sx * 54}px,${cmd.sy * 54}px)`; });
+  if (e.pointerId === doigtCam) {
+    const x = e.clientX - camX, y = e.clientY - camY, dt = Math.max(4, Math.min(60, e.timeStamp - elanCam.t)), vif = 1 + Math.min(.7, Math.max(0, Math.hypot(x, y) / dt - .25) * .6), k = ALLURES[moi.cam][1] * vif, da = x * .0075 * k * (vue?.regle === 'envers' ? -1 : 1);
+    vise.a += da; vise.haut = Math.max(.02, Math.min(.85, vise.haut + y * .0045 * k)); elanCam.v += (da / dt * 1000 - elanCam.v) * Math.min(1, dt / 40); elanCam.t = e.timeStamp; camX = e.clientX; camY = e.clientY; vise.main = performance.now(); return; }
+  if (e.pointerId !== doigt) return; const x = e.clientX - base[0], y = e.clientY - base[1], d = Math.hypot(x, y), f = d < 5 ? 0 : Math.min(1, (d - 5) / (STICK - 5)); cmd.sx = d ? x / d * f : 0; cmd.sy = d ? y / d * f : 0; bouton.style.transform = `translate(${cmd.sx * STICK}px,${cmd.sy * STICK}px)`;
+  // Le joystick suit le pouce qui s'éloigne : changer de direction reste toujours un petit geste.
+  if (d > STICK * 1.1) { const k = 1 - STICK * 1.1 / d; base[0] += x * k; base[1] += y * k; stick.style.left = base[0] + 'px'; stick.style.top = base[1] + 'px'; } });
 function lacherStick() { doigt = null; cmd.sx = cmd.sy = 0; bouton.style.transform = ''; stick.style.left = stick.style.top = ''; }
 function lacher(e) { if (!e || e.pointerId === doigtCam) doigtCam = null; if (!e || e.pointerId === doigt) lacherStick(); }
-addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
+addEventListener('pointerup', e => {
+  if (e.pointerId === doigtCam && e.pointerType !== 'mouse') { // Deux petites tapes à droite : demi-tour.
+    const c = elanCam; if (e.timeStamp - c.t > 70) c.v = 0; c.v = Math.max(-5, Math.min(5, c.v));
+    if (e.timeStamp - c.t0 < 230 && Math.hypot(e.clientX - c.x0, e.clientY - c.y0) < 14) { c.v = 0; if (e.timeStamp - c.tape < 340) { c.tape = 0; demiTour(); } else c.tape = e.timeStamp; } else c.tape = 0;
+  } else if (e.pointerId === doigtCam) elanCam.v = 0;
+  lacher(e); }); addEventListener('pointercancel', lacher);
 // Filet de sécurité : plus aucun doigt sur l'écran, donc plus de joystick.
 for (const n of ['touchend', 'touchcancel']) document.addEventListener(n, e => { if (!e.touches.length) lacher(); });
 const appui = (id, k) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); cmd[k]++; envoi = 0; }); appui('attraper', 'f'); appui('pouvoir', 'p'); appui('gadget0', 'g'); appui('gadget1', 'h');
-addEventListener('keydown', e => { if (ecran !== 'jeu' || e.repeat) return; if (e.code === 'Space') { cmd.f++; e.preventDefault(); } if (e.code === 'KeyE') cmd.p++; if (e.code === 'KeyR') cmd.g++; if (e.code === 'KeyT') cmd.h++; touches.add(e.code); });
+addEventListener('keydown', e => { if (ecran !== 'jeu' || e.repeat) return; if (e.code === 'Space') { cmd.f++; e.preventDefault(); } if (e.code === 'KeyE') cmd.p++; if (e.code === 'KeyF') demiTour(); if (e.code === 'KeyR') cmd.g++; if (e.code === 'KeyT') cmd.h++; touches.add(e.code); });
 addEventListener('keyup', e => touches.delete(e.code)); addEventListener('blur', () => { touches.clear(); lacher(); });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
 $('jeu').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
@@ -70,10 +84,13 @@ function lireCommandes(dt) {
   if (doigt === null && !window.__pilote) { const a = (...k) => k.some(c => touches.has(c)); const x = a('ArrowRight', 'KeyD') - a('ArrowLeft', 'KeyA'), y = a('ArrowDown', 'KeyS') - a('ArrowUp', 'KeyW'), d = Math.hypot(x, y) || 1, f = a('ShiftLeft', 'ShiftRight') ? .5 : 1; cmd.sx = x / d * f; cmd.sy = y / d * f; }
   // Caméra fixe : le joystick suit l'écran. Au supermarché, il garde son sens tant qu'on ne le relâche pas, même si la caméra change.
   const st = vue && monde ? monde.zone.style : '', plat = st in FIXES;
-  if (plat) { if (FIXES[st]) vise.a = FIXES[st]; else if (Math.hypot(cmd.sx, cmd.sy) < .1) vise.a = angleVigie(); vise.main = performance.now(); }
+  if (plat) { if (FIXES[st]) vise.a = FIXES[st]; else if (Math.hypot(cmd.sx, cmd.sy) < .1) vise.a = angleVigie(); vise.main = performance.now(); elanCam.v = elanCam.tour = 0; }
   const envers = vue?.regle === 'envers' ? -1 : 1;
   // En marchant de côté, la caméra tourne doucement toute seule : on peut jouer à un pouce.
-  if (performance.now() - vise.main > 500 && doigtCam === null) vise.a += cmd.sx * dt * 1.5 * envers;
+  const libreCam = doigtCam === null && !plat, veutTourner = libreCam && performance.now() - vise.main > 350;
+  elanCam.seule += ((veutTourner ? cmd.sx * Math.sqrt(Math.abs(cmd.sx)) * (1 - .45 * Math.max(0, cmd.sy)) * 1.9 * envers : 0) - elanCam.seule) * (1 - Math.exp(-dt * 7)); if (libreCam) vise.a += elanCam.seule * dt;
+  if (libreCam && elanCam.v) { vise.a += elanCam.v * dt; elanCam.v *= Math.exp(-dt * 8); if (Math.abs(elanCam.v) < .03) elanCam.v = 0; }
+  if (elanCam.tour) { const k = elanCam.tour < .02 ? elanCam.tour : elanCam.tour * (1 - Math.exp(-dt * 16)); vise.a += k; elanCam.tour -= k; }
   vise.a = Math.atan2(Math.sin(vise.a), Math.cos(vise.a)); const c = Math.cos(vise.a), s = Math.sin(vise.a); const sx = cmd.sx * envers; cmd.mx = -s * sx - c * cmd.sy; cmd.my = c * sx - s * cmd.sy; cmd.a = plat ? null : vise.a;
 }
 
@@ -259,7 +276,7 @@ function dessinerPartie(t, dt) {
   for (const j of vue.joueurs) {
     let v = vis.get(j.id); if (!v || Math.hypot(v.x - j.x, v.y - j.y) > 130) { v = { x: j.x, y: j.y, dir: j.dir, pas: v?.pas || 0, tr: 0, mv: 0 }; vis.set(j.id, v); }
     const ax = v.x, ay = v.y;
-    if (mode !== 'invite') { v.x = j.x; v.y = j.y; v.dir = j.dir; v.mv = j.mv; }
+    if (mode !== 'invite') { const q = partie.joueurs.find(p => p.id === j.id) || j, k = q.ax === undefined || Math.hypot(q.x - q.ax, q.y - q.ay) > 30 ? 1 : reste * 60; v.x = k === 1 ? q.x : q.ax + (q.x - q.ax) * k; v.y = k === 1 ? q.y : q.ay + (q.y - q.ay) * k; v.dir = j.dir; v.mv = j.mv; }
     else if (j.id === monId && j.vivant && peut && j.fige <= 0 && !['bond', 'glissade', 'glisse'].includes(j.eff)) {
       // Mon personnage répond tout de suite, puis se recale doucement sur l'hôte.
       const f = Math.min(1, Math.hypot(cmd.mx, cmd.my)), vit = vitesse(chasse, j.eff, f, j.allure) * 1, glace = regle('glace'), x0 = v.x, y0 = v.y; [v.vx, v.vy] = elan(v, vit ? cmd.mx / f * vit : 0, vit ? cmd.my / f * vit : 0, dt, glace); if (Math.hypot(v.vx, v.vy) > 3) { [v.x, v.y] = marcher(monde, v.x, v.y, v.vx * dt, v.vy * dt); if (glace && dt) { v.vx = (v.x - x0) / dt; v.vy = (v.y - y0) / dt; } } if (vit && (!chasse || cmd.a === null)) v.dir = Math.atan2(cmd.my, cmd.mx); if (chasse && cmd.a !== null) v.dir = vise.a; v.mv = vit ? f : 0;
@@ -277,8 +294,8 @@ function dessinerPartie(t, dt) {
   son.changerAmbiance(monde.zone.style); tableau(je, chasse); evenements(je);
   const jv = je && vis.get(je.id), tout = !je || !je.vivant || vue.phase === 'fin', oeil = jv ? { x: jv.x, y: jv.y, dir: jv.dir } : null;
   const suivi = je?.vivant ? jv : vis.get((vue.joueurs.find(j => j.vivant && j.eq === je?.eq) || vue.joueurs.find(j => j.vivant) || {}).id) || cible, saute = estChasseur !== vue.graine;
-  if (saute) { estChasseur = vue.graine; vise.a = je ? je.dir : 0; vise.haut = .3; }
-  if (saute || Math.hypot(suivi.x - cible.x, suivi.y - cible.y) > 260) { cible.x = suivi.x; cible.y = suivi.y; } else { const k = 1 - Math.exp(-dt * 16); cible.x += (suivi.x - cible.x) * k; cible.y += (suivi.y - cible.y) * k; }
+  if (saute) { elanCam.v = elanCam.tour = 0; estChasseur = vue.graine; vise.a = je ? je.dir : 0; vise.haut = .3; }
+  if (saute || Math.hypot(suivi.x - cible.x, suivi.y - cible.y) > 260) { cible.x = suivi.x; cible.y = suivi.y; } else { const k = 1 - Math.exp(-dt * 24); cible.x += (suivi.x - cible.x) * k; cible.y += (suivi.y - cible.y) * k; }
   const gens = [], silhouettes = [];
   const montre = (j, v, leurre) => {
     const ami = !!je && j.eq === je.eq, c = j.eq === vue.eqChasse, deg = j.eff === 'deguise', net = tout || ami || (j.eff !== 'invisible' && dansLaVue(monde, oeil, chasse, v.x, v.y)), vu = tout || ami || deg || (['arcade', 'argile', 'muet'].includes(monde.zone.style) ? net : j.eff !== 'invisible');
@@ -323,7 +340,7 @@ function boucle(ms) {
   requestAnimationFrame(boucle); const brut = (ms - avantT) / 1000 || 0, dt = Math.min(.1, brut), t = ms / 1000; avantT = ms; lireCommandes(dt);
   if (partie) {
     entrees.set(monId, cmd); reste += dt;
-    while (reste >= 1 / 60) { reste -= 1 / 60; for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); partie.avancer(1 / 60, entrees); }
+    while (reste >= 1 / 60) { reste -= 1 / 60; for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); for (const j of partie.joueurs) { j.ax = j.x; j.ay = j.y; } partie.avancer(1 / 60, entrees); }
     if (mode === 'hote') tenirHote(ms); if (!partie) return; vue = lire(partie.photo());
   } else if (mode === 'invite') tenirInvite(ms);
   if (ecran === 'salon' || (ecran === 'perso' && avant === 'salon')) { if (ecran === 'salon') salonAJour(); if (vue && vue.phase !== 'attente' && vue.phase !== 'match') { va('jeu'); son.musique('partie'); } }

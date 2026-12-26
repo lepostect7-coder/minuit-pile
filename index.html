@@ -46,7 +46,7 @@
     <p><b>Un point par personne attrapée</b>, un point si tu n'es pas attrapé au bout d'une minute. Ensuite, on change de zone et de chasseur. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
     <p class="note">Le muséum et le bal font peur : cris et image soudaine. Coupe-les avec le bouton « Sursauts ».</p>
     <button class="gros" data-va="retour">Compris</button>
-    <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, R et T pour les gadgets.</p></details>
+    <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Tape deux fois à droite pour un demi-tour. Vitesse de la caméra : dans le menu de la partie. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, F pour le demi-tour, R et T pour les gadgets.</p></details>
     <details><summary>Pouvoirs et gadgets</summary><p>Chaque personnage a deux pouvoirs, un pour se cacher et un pour chasser. Passe sur un paquet rouge pour prendre un gadget, puis touche son bouton. Tu en gardes deux, même d'une manche à l'autre :</p><ul id="listeGadgets"></ul></details>
     <details><summary>Conseils de chasseur</summary><p>Ta lampe éclaire là où tu regardes. Ne frappe pas n'importe quel meuble : te tromper te bloque un instant.</p></details>
   </div>
@@ -118,6 +118,7 @@
   <div class="carte"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
   <button class="gros" id="reprendre">Reprendre</button>
   <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
+  <button class="petit" id="allureCam">Caméra normale</button>
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>
