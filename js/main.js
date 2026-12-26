@@ -11,7 +11,7 @@ import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
 
 const $ = i => document.getElementById(i), toile = $('toile'), ctx = toile.getContext('2d');
-const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1 };
+const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, cadeau: 0 };
 const aMoiSkin = i => !PRIX_SKINS[i] || moi.skins.includes(i);
 // Une tenue s'achète pour un seul skin. Son numéro : skin * 16 + tenue. `portees` retient la tenue de chaque skin.
 const aMoiTenue = (i, p = moi.perso) => !PRIX_TENUES[i] || moi.habits.includes(p * 16 + i);
@@ -21,7 +21,7 @@ try { const g = JSON.parse(localStorage.getItem('minuitpile') || '{}'); moi.nom 
   // Les anciennes emotes et les anciens bruits n'existent plus : leurs pièces sont rendues, une seule fois.
   const rendre = (l, prix) => Array.isArray(l) ? prix.reduce((n, p, i) => n + (l.includes(i) ? p : 0), 0) : 0; if (!Array.isArray(g.danses)) moi.pieces += rendre(g.emotes, [0, 50, 70, 90, 110, 130, 170, 210]) + rendre(g.cris, [0, 30, 40, 50, 60, 70, 80, 100, 120]);
   moi.bots = [1, 2, 3, 4, 5].includes(g.bots) ? g.bots : 3; { const tous = PERSOS.flatMap((q, p) => PRIX_TENUES.flatMap((c, t) => c ? [p * 16 + t] : [])), ancien = !Array.isArray(g.habits) && Array.isArray(g.tenues) ? g.tenues : []; moi.habits = tous.filter(k => g.habits?.includes?.(k) || ancien.includes(k % 16)); } // Les tenues achetées avant ce changement restent valables pour tous les skins.
-  const lire1 = (l, prix) => Array.isArray(l) ? prix.map((p, i) => i).filter(i => prix[i] && l.includes(i)) : []; moi.skins = lire1(g.skins, PRIX_SKINS); moi.bruits = lire1(g.bruits, CRIS.map(c => c.prix)); moi.cri = mesBruits().includes(g.cri) ? g.cri : mesBruits()[0] ?? -1; son.reglages.cris = g.cris2 !== false; moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); if (!aMoiSkin(moi.perso)) moi.perso = 0; moi.portees = PERSOS.map((q, p) => { const t = Array.isArray(g.portees) ? g.portees[p] | 0 : p === moi.perso ? g.tenue | 0 : 0; return t > 0 && t < TENUES.length && aMoiTenue(t, p) ? t : 0; }); moi.tenue = moi.portees[moi.perso]; son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; } catch { }
+  const lire1 = (l, prix) => Array.isArray(l) ? prix.map((p, i) => i).filter(i => prix[i] && l.includes(i)) : []; moi.skins = lire1(g.skins, PRIX_SKINS); moi.bruits = lire1(g.bruits, CRIS.map(c => c.prix)); moi.cri = mesBruits().includes(g.cri) ? g.cri : mesBruits()[0] ?? -1; son.reglages.cris = g.cris2 !== false; moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); if (!aMoiSkin(moi.perso)) moi.perso = 0; moi.portees = PERSOS.map((q, p) => { const t = Array.isArray(g.portees) ? g.portees[p] | 0 : p === moi.perso ? g.tenue | 0 : 0; return t > 0 && t < TENUES.length && aMoiTenue(t, p) ? t : 0; }); moi.tenue = moi.portees[moi.perso]; son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; moi.cadeau = g.cadeau ? 1 : 0; } catch { }
 const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({ ...son.reglages, ...moi, cris2: son.reglages.cris })); } catch { } };
 
 // --- Écrans -------------------------------------------------------------
@@ -187,6 +187,8 @@ function montrerPieces() {
 }
 // --- La boutique. Un article : une lettre (t tenue, s skin, e emote, c cri, p pack) et son numéro.
 const RAYONS = { Packs: 'p', Skins: 's', Tenues: 't', Emotes: 'e', Bruits: 'c' }, LISTES = { t: 'habits', s: 'skins', e: 'danses', c: 'bruits' }; let rayon = 'Packs', vu = '', devant = 0; // devant : le skin affiché en premier dans les tenues
+// Cadeau d'Iwan : 10 000 pièces, une seule fois, et seulement sur la page de test privée de Claude. Jamais sur le site public.
+const offrir = () => { if (moi.cadeau || !surClaude()) return; moi.cadeau = 1; moi.pieces = Math.min(99999, moi.pieces + 10000); garder(); montrerPieces(); }; offrir(); setTimeout(offrir, 1500);
 const dansPack = i => PACKS[i].dans;
 const infos = k => {
   const i = +k.slice(1), a = moi[LISTES[k[0]]]?.includes(i);

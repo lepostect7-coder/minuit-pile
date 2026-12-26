@@ -31,6 +31,7 @@ export class Moule {
 // --- Personnages : tête et corps, puis bras, jambes et queue à part pour l'animation.
 const NOIR = '#1d1a1c', BLANC = '#fffdf4';
 function yeux(m, e, y, z, r, k, fente) {
+  m.oeil = [e, y, z, r]; // Gardé pour les emotes : paupières, masque de plongée.
   for (const s of [-1, 1]) { m.boule(r, r, r * .5, k, s * e, y, z); m.boule(r * (fente ? .34 : .55), r * (fente ? .85 : .55), r * .3, NOIR, s * e * .96, y, z + r * .42); m.boule(r * .2, r * .2, r * .15, BLANC, s * e * .96 + r * .2, y + r * .3, z + r * .7); }
 }
 const FAIRE = [
@@ -138,7 +139,7 @@ export function personnage(i, tenue = 0) {
   const cle = i + '/' + tenue; if (faits.has(cle)) return faits.get(cle);
   const r = FAIRE[i](), b = new Moule(), j = new Moule(), gros = i === 3 ? 1.25 : 1; TENUES[tenue]?.(r.corps, HAUT_TETE[i]);
   b.boule(3.7, 7, 3.9, tenue === 4 ? '#eef3f4' : r.bras, 0, -5.5, 0); b.boule(3.2, 3.2, 3.2, r.main, 0, -12, 1); j.cyl(3.4, 3.4, 6, r.pied, 0, -6, 0, 0, 0, 0, 8); j.boule(4.4 * gros, 2.8, 6.4 * gros, tenue === 7 ? NOIR : r.pied, 0, -6.4, 2.4);
-  const p = { corps: teindre(r.corps, tenue).fin(), queue: r.queue && teindre(r.queue, tenue).fin(), qy: r.qy, bras: teindre(b, tenue).fin(), jambe: teindre(j, tenue).fin(), large: r.large || [13, 11.5, 13.5, 15.5][i] }; faits.set(cle, p); return p;
+  const p = { oeil: r.corps.oeil, corps: teindre(r.corps, tenue).fin(), queue: r.queue && teindre(r.queue, tenue).fin(), qy: r.qy, bras: teindre(b, tenue).fin(), jambe: teindre(j, tenue).fin(), large: r.large || [13, 11.5, 13.5, 15.5][i] }; faits.set(cle, p); return p;
 }
 export function lanterne() { const m = new Moule(); m.cyl(3.6, 4.2, 2, '#6b4a3a', 0, -5, 0, 0, 0, 0, 8); m.cyl(3, 3, 7, '#ffe9a0', 0, -3, 0, 0, 0, 0, 8); m.cyl(1.4, 4.2, 3, '#6b4a3a', 0, 4, 0, 0, 0, 0, 8); m.anneau(2.4, .7, '#6b4a3a', 0, 8.4, 0); return m.fin(); }
 

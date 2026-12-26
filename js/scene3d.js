@@ -3,7 +3,7 @@
 import * as THREE from '../libs/three.module.min.js';
 import { faireMonde, cadrer, ZONES, T, W, H, LARG, HAUT, OBJETS, VUE, rayon, hasard, voit } from './monde.js';
 import { personnage, NB_PERSOS, main3D, lanterne, meuble3D, gardien3D, dame3D, mannequin3D, Moule } from './modeles.js';
-import { poser } from './emotes.js';
+import { poser, DUREE } from './emotes.js';
 import { solDe, etoile } from './dessin.js';
 const PI = Math.PI, MUR = 118, PORTE = 92;
 // La petite planète : le monde se courbe avec la distance. La courbure voyage dans une case inutilisée de la caméra,
@@ -253,7 +253,7 @@ function acteur(n, tenue = 0) {
   buste.add(mk(p.corps)); let queue = null; if (p.queue) { queue = mk(p.queue); queue.position.set(0, p.qy, -9); buste.add(queue); }
   const bras = [-1, 1].map(s => { const b = mk(p.bras); b.position.set(s * p.large, 24, 0); buste.add(b); return b; }), jambes = [-1, 1].map(s => { const j = mk(p.jambe); j.position.set(s * 5.6, 9, 0); g.add(j); return j; });
   const lan = doubler(lanterne()); lan.position.set(0, -14, 3); bras[1].add(lan); pieces.push(lan); const lu = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: '#ffcf70', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .8, fog: false })); lu.scale.setScalar(46); lan.add(lu);
-  const ob = doubler(meuble3D('chaise')); ob.visible = false; g.add(buste, ob); const r = new THREE.Mesh(ronde, rondeM); r.position.y = .6; g.add(r); sc.add(g); return dernier = { g, buste, queue, bras, jambes, lan, ob, pieces, n, dir: null, vu: 0, taille: 1, tenue };
+  const ob = doubler(meuble3D('chaise')); ob.visible = false; g.add(buste, ob); const r = new THREE.Mesh(ronde, rondeM); r.position.y = .6; g.add(r); sc.add(g); return dernier = { oeil: p.oeil, g, buste, queue, bras, jambes, lan, ob, pieces, n, dir: null, vu: 0, taille: 1, tenue };
 }
 const ronde = new THREE.CircleGeometry(14, 18).rotateX(-PI / 2), rondeM = new THREE.MeshBasicMaterial({ color: '#0a0608', transparent: true, opacity: .32, depthWrite: false });
 
@@ -299,13 +299,37 @@ function entrer(nom, t) {
   appliquer('dessin'); courbure = 0; sc.background = new THREE.Color(DECORS[nom][1]); sc.fog.near = 3000; sc.fog.far = 5000; ambiance.color.set('#fff1d8'); ambiance.groundColor.set('#a87850'); ambiance.intensity = 1.35; soleil.visible = true; soleil.intensity = .3;
   if (!scenes[nom]) { scenes[nom] = new THREE.Group(); DECORS[nom][0](scenes[nom]); } sc.add(scenes[nom]); plateau = nom;
 }
-function quitterStudio() { if (!plateau) return; sc.remove(scenes[plateau]); plateau = null; for (const a of poseurs.values()) sc.remove(a.g); poseurs.clear(); }
-const vedette = (id, perso, tenue, t) => { let a = poseurs.get(id); if (!a || a.n !== perso || a.tenue !== tenue) { if (a) sc.remove(a.g); a = acteur(perso, tenue); a.tour = t; poseurs.set(id, a); } a.vu = t; return a; };
-const menage = t => { for (const [id, a] of poseurs) if (a.vu !== t) { sc.remove(a.g); poseurs.delete(id); } };
+function quitterStudio() { if (!plateau) return; sc.remove(scenes[plateau]); plateau = null; for (const a of poseurs.values()) oter(a); poseurs.clear(); }
+// Ce qui accompagne les emotes : larmes, flaque, bulles, masque, mots qui sautent. Chaque objet est gardé et resservi.
+const oter = a => { sc.remove(a.g); if (a.fx) sc.remove(a.fx); }, affiches = new Map(), plat = (k, o = {}) => new THREE.MeshBasicMaterial({ color: k, fog: false, ...o });
+const affiche = (nom, l, h, f) => { if (!affiches.has(nom)) affiches.set(nom, toileDe(l, h, f)); return affiches.get(nom); };
+const mot = m => affiche(m, 40 + m.length * 66, 128, c => { c.font = '400 104px Ranchers, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const x = c.canvas.width / 2; c.lineWidth = 20; c.strokeStyle = '#17131c'; c.strokeText(m, x, 68); c.fillStyle = { 6: '#ff8f7a', 7: '#8fe6d2', Z: '#bfe0ff', OUIN: '#8fd3ff' }[m] || '#ffd45e'; c.fillText(m, x, 68); });
+const etiquette = (tex, ombre) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); o.rapport = tex.image.width / tex.image.height; o.renderOrder = ombre; return o; };
+// Les yeux fermés : une paupière de la couleur du pelage, et un trait courbé. sens 1 : il dort ou pleure ; -1 : il rit.
+const PELAGE = ['#4d4a55', '#2f2b38', '#e9cf9a', '#7fae5c', '#f1e2cd', '#e8e2d6', '#e8813a', '#8fb573', '#8a5cb8', '#efe0cc'];
+const paupieres = (a, sens) => { const m = new Moule(), [e, y, z, r] = a.oeil, k = a.tenue === 6 ? '#e0a92e' : a.tenue === 5 ? '#eef3f4' : PELAGE[a.n], noir = [0, 1].includes(a.n) && a.tenue !== 6 && a.tenue !== 5 ? '#f7ecce' : '#17131c'; for (const s of [-1, 1]) { m.boule(r * 1.12, r * 1.12, r * .98, k, s * e, y, z); m.mettre(new THREE.TorusGeometry(r * .72, r * .17, 6, 12, PI), noir, s * e, y + sens * r * .25, z + r * .95, 0, 0, sens > 0 ? PI : 0); } return new THREE.Mesh(m.fin(), toon); };
+const formes = {
+  larme: () => { const o = new THREE.Mesh(formes.boule ??= new THREE.SphereGeometry(1, 12, 9), formes.eau ??= plat('#58bdf5')), b = new THREE.Mesh(formes.boule, formes.bord ??= plat('#123a5e', { side: THREE.BackSide })), r = new THREE.Mesh(formes.boule, formes.blanc ??= plat('#f2fbff')); b.scale.setScalar(1.3); r.scale.setScalar(.34); r.position.set(-.35, .4, .85); o.add(b, r); return o; },
+  bulle: () => { const o = new THREE.Mesh(formes.boule ??= new THREE.SphereGeometry(1, 12, 9), plat('#bfe9ff', { transparent: true, opacity: .55, depthWrite: false })), b = new THREE.Mesh(formes.boule, formes.bord ??= plat('#123a5e', { side: THREE.BackSide })), r = new THREE.Mesh(formes.boule, formes.blanc ??= plat('#f2fbff')); b.scale.setScalar(1.12); r.scale.setScalar(.24); r.position.set(-.4, .45, .75); o.add(b, r); return o; },
+  flaque: () => { const o = new THREE.Group(), d = (q, k, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 36).rotateX(-PI / 2), plat(k)); m.position.y = y; o.add(m); }; d(1, '#123a5e', 0); d(.94, '#58bdf5', .012); d(.62, '#8fd8fb', .024); return o; },
+  dort: a => paupieres(a, 1), rit: a => paupieres(a, -1),
+  masque: a => { const m = new Moule(); m.boite(27, 13, 3, '#ff7a3c', 0, 32.6, 13.4); m.boite(11, 9, 1.6, '#aee6f7', -6.6, 34.6, 16); m.boite(11, 9, 1.6, '#aee6f7', 6.6, 34.6, 16); for (const s of [-1, 1]) { m.boite(2, 5, 16, '#2c2a33', s * 13.6, 36, 5); m.boite(3, 1.6, .6, '#ffffff', s * 6.6 - 2, 40.6, 17); } m.cyl(1.9, 1.9, 34, '#ff7a3c', 16.4, 28, 9, 0, 0, 0, 10); m.cyl(2.2, 2.2, 6, '#f7ecce', 16.4, 60, 9, 0, 0, 0, 10); const o = new THREE.Group(), q = doubler(m.fin()); q.position.set(0, a.oeil[1] - 40, Math.max(-1, a.oeil[2] - 11)); o.add(q); return o; },
+  eclat: () => etiquette(affiche('*', 128, 128, c => { c.translate(64, 64); c.lineCap = 'round'; for (const [l, k] of [[15, '#17131c'], [8, '#ffe07a']]) { c.lineWidth = l; c.strokeStyle = k; for (let i = 0; i < 8; i++) { const q = i * PI / 4; c.beginPath(); c.moveTo(Math.cos(q) * 26, Math.sin(q) * 26); c.lineTo(Math.cos(q) * (i % 2 ? 42 : 53), Math.sin(q) * (i % 2 ? 42 : 53)); c.stroke(); } } }), 6),
+  pouf: () => etiquette(affiche('pouf', 64, 64, c => { for (const [p, k] of [[3.5, '#17131c'], [0, '#e9dfcb']]) { c.fillStyle = k; for (const [x, y, q] of [[24, 34, 14], [38, 28, 14], [42, 40, 11]]) { c.beginPath(); c.arc(x, y, q + p, 0, 7); c.fill(); } } }), 5) };
+function sortir(a, racine, liste) {
+  const pris = new Map(); racine.stock ??= new Map(); for (const [quoi, x, y, z, taille, tour = 0, opacite = 1] of liste) {
+    const n = pris.get(quoi) || 0, l = racine.stock.get(quoi) || racine.stock.set(quoi, []).get(quoi); pris.set(quoi, n + 1); if (!l[n]) racine.add(l[n] = quoi[0] === ':' ? etiquette(mot(quoi.slice(1)), 7) : formes[quoi](a));
+    const o = l[n]; o.visible = taille > .02 && opacite > .02; o.position.set(x, y, z); if (o.isSprite) { o.scale.set(Math.max(.01, taille) * o.rapport, Math.max(.01, taille), 1); o.material.rotation = tour; o.material.opacity = Math.max(0, opacite); } else o.scale.setScalar(Math.max(.01, taille));
+  }
+  for (const [q, l] of racine.stock) for (let i = pris.get(q) || 0; i < l.length; i++) l[i].visible = false;
+}
+function jouer3D(a, x, z, t, emote, ry) { const r = poser(a, x, z, t, emote, ry); if (a.effets.length || a.fx) { if (!a.fx) sc.add(a.fx = new THREE.Group()); a.fx.position.set(x, 0, z); sortir(a, a.fx, a.effets); } if (a.effetsB.length || a.fxB) { if (!a.fxB) a.buste.add(a.fxB = new THREE.Group()); sortir(a, a.fxB, a.effetsB); } return r; }
+const vedette = (id, perso, tenue, t) => { let a = poseurs.get(id); if (!a || a.n !== perso || a.tenue !== tenue) { if (a) oter(a); a = acteur(perso, tenue); a.tour = t; poseurs.set(id, a); } a.vu = t; return a; };
+const menage = t => { for (const [id, a] of poseurs) if (a.vu !== t) { oter(a); poseurs.delete(id); } };
 // Mon personnage tout seul : casier, ou fond bleu de la boutique.
 export function casier3D(t, perso, tenue = 0, emote = null, bleu = false) {
   if (!rendu || !LL) return; entrer(bleu ? 'boutique' : 'casier', t);
-  const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = poser(a, 0, 0, t, emote || (bleu ? null : { e: 0, t: t - t % 6 }), Math.sin(t * .8) * (emote && t - emote.t < 3.2 ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
+  const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = jouer3D(a, 0, 0, t, emote && t - emote.t < DUREE ? emote : bleu ? null : { e: 0, t: t - t % 9, muet: true }, Math.sin(t * .8) * (emote && t - emote.t < DUREE ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
   const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
   lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
 }
@@ -313,7 +337,7 @@ export function casier3D(t, perso, tenue = 0, emote = null, bleu = false) {
 export function victoire3D(t, gens, chasseur) {
   if (!rendu || !LL) return; entrer(chasseur ? 'chasseur' : 'caches', t); scenes[plateau].anim(t);
   const dev = gens.filter(p => p.devant), der = gens.filter(p => !p.devant), large = LL > HH * 1.05, pas = 62; let l = 1;
-  for (const [r, z] of [[dev, 30], [der, dev.length ? -46 : 30]]) { l = Math.max(l, r.length + (r === der && dev.length % 2 === der.length % 2 ? .6 : 0)); r.forEach((p, i) => { const x = (i - (r.length - 1) / 2) * pas + (r === der && dev.length && dev.length % 2 === der.length % 2 ? pas / 2 : 0); poser(vedette(p.id, p.perso, p.tenue, t), x, z, t, p.emote, -x * .0022); }); } menage(t);
+  for (const [r, z] of [[dev, 30], [der, dev.length ? -46 : 30]]) { l = Math.max(l, r.length + (r === der && dev.length % 2 === der.length % 2 ? .6 : 0)); r.forEach((p, i) => { const x = (i - (r.length - 1) / 2) * pas + (r === der && dev.length && dev.length % 2 === der.length % 2 ? pas / 2 : 0); jouer3D(vedette(p.id, p.perso, p.tenue, t), x, z, t, p.emote, -x * .0022); }); } menage(t);
   if (cam.fov !== fovBase) cam.fov = fovBase; decaler(0, large ? -.03 : -.04); const d = large ? 165 + Math.max(0, l - 3) * 30 : 122 + l * 50; cam.position.set(Math.sin(t * .3) * 14, 78, d); cam.lookAt(0, 40, 0); cam.updateMatrixWorld();
   lampe.color.set('#fff0d0'); lampe.intensity = 4.6; lampe.position.set(-110, 210, 250); lampe.target.position.set(0, 20, 0); moiLum.position.set(90, 110, 150); moiLum.intensity = 1.5; rendre(t);
 }
