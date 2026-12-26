@@ -19,12 +19,21 @@ export const PERSOS = [
   { nom: 'Moka', espece: 'paresseuse', mot: 'Elle arrive. Demain.', proie: ['flemme', 'Grosse flemme', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['bailler', 'Bâillement', 'Ceux que tu vois de près s’endorment une seconde.', 0] },
   { nom: 'Colette', espece: 'escargote', mot: 'Elle colle. Au sens propre.', proie: ['trainee', 'Traînée', 'Pendant 3 secondes, tu laisses de la colle derrière toi.', 3], chasse: ['crache', 'Gros crachat', 'De la colle tombe sous les pieds du caché le plus proche que tu vois.', 0] },
   { nom: 'Barnabé', espece: 'ours', mot: 'Gentil. Tant qu’on ne le réveille pas.', proie: ['grogne', 'Grognement', 'Les adversaires tout proches reculent et restent sonnés.', 0], chasse: ['charge', 'Charge', 'Pendant 3 secondes, tu cours un tiers plus vite.', 3] },
-  // Du Pass des Nuits et de la boutique : des pouvoirs déjà dans le jeu, pour que payer ne rende jamais plus fort.
-  { nom: 'Nox', espece: 'chauve-souris', mot: 'Dort le jour. Et la nuit aussi, un peu.', proie: ['envol', 'Envol', 'Tu sautes par-dessus les murs et les meubles.', 0], chasse: ['sonar', 'Ultrasons', "L'écho montre où sont les cachés proches.", 0] },
-  { nom: 'Lulu', espece: 'luciole', mot: 'Pour se cacher, c’est compliqué.', proie: ['leurre', 'Feu follet', 'Une fausse toi part en courant à ta place.', 1.2], chasse: ['rayons', 'Pleins phares', 'Tu vois les cachés à travers les murs 3 secondes.', 3] },
-  { nom: 'Séléné', espece: 'louve de lune', mot: 'Elle ne hurle pas. Elle chante.', proie: ['galop', 'Course de lune', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
-  { nom: 'Pépin', espece: 'hérisson', mot: 'Câlins interdits.', proie: ['carapace', 'En boule', 'Roulé en boule 5 secondes. Celui qui te tape est sonné.', 5], chasse: ['tapette', 'Piquant', 'Pose un piège. Celui qui marche dessus reste coincé.', 0] },
-  { nom: 'Bulle', espece: 'axolotl', mot: 'Sourit même quand elle perd.', proie: ['encrier', 'Bain moussant', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['froid', 'Eau glacée', 'Les cachés proches marchent au ralenti 3 secondes.', 0] },
+  // Du Pass des Nuits et de la boutique : des pouvoirs à eux, réglés à la même hauteur que les autres. Payer ne rend pas plus fort.
+  { nom: 'Nox', espece: 'chauve-souris', mot: 'Dort le jour. Et la nuit aussi, un peu.', proie: ['feutre', 'Vol de nuit', 'Pendant 4 secondes, tu vas un peu plus vite et sans aucun bruit.', 4], chasse: ['ultrasons', 'Ultrasons', 'Les cachés proches se dévoilent et ralentissent une seconde.', 0] },
+  { nom: 'Lulu', espece: 'luciole', mot: 'Pour se cacher, c’est compliqué.', proie: ['eblouit', 'Plein phare', 'Les adversaires proches qui te voient sont éblouis 2 secondes.', 0], chasse: ['lueur', 'Lueur collante', 'Le caché le plus proche que tu vois brille : tu le suis à la trace 5 secondes.', 0] },
+  { nom: 'Séléné', espece: 'louve de lune', mot: 'Elle ne hurle pas. Elle chante.', proie: ['retour', 'Demi-lune', 'Tu reviens d’un coup là où tu étais il y a 4 secondes, invisible un instant.', 0], chasse: ['chant', 'Chant de lune', 'Les cachés proches qui sont en train de courir s’arrêtent net.', 0] },
+  { nom: 'Pépin', espece: 'hérisson', mot: 'Câlins interdits.', proie: ['semis', 'Pelures', 'Deux peaux glissantes tombent derrière toi, et tu files une seconde.', 0], chasse: ['roule', 'Roulé-boulé', 'Tu roules très vite pendant une seconde et demie.', 1.5] },
+  { nom: 'Bulle', espece: 'axolotl', mot: 'Sourit même quand elle perd.', proie: ['bouclier', 'Grosse bulle', 'Pendant 4 secondes, la première attaque éclate la bulle au lieu de t’attraper.', 0], chasse: ['savon', 'Eau savonneuse', 'Ceux que tu vois de près glissent et tombent.', 0] },
+  // Les skins de la rotation : des paires inédites de pouvoirs déjà connus.
+  { nom: 'Koda', espece: 'koala', mot: 'Réveillé quatre heures par jour. Pas celles-ci.', proie: ['rikiki', 'Petit roupillon', 'Tu deviens minuscule et silencieux pendant 6 secondes.', 6], chasse: ['bailler', 'Bâillement', 'Ceux que tu vois de près s’endorment une seconde.', 0] },
+  { nom: 'Pâquerette', espece: 'vache', mot: 'Elle rumine sa vengeance.', proie: ['grogne', 'Gros meuh', 'Les adversaires tout proches reculent et restent sonnés.', 0], chasse: ['seisme', 'Coup de sabot', 'Tout tremble : les déguisés et les invisibles se dévoilent.', 0] },
+  { nom: 'Zoé', espece: 'zèbre', mot: 'Blanche à rayures noires. Ou l’inverse.', proie: ['invisible', 'Illusion', 'Invisible 4 secondes. Tes pas s’entendent encore.', 4], chasse: ['charge', 'Grand trot', 'Pendant 3 secondes, tu cours un tiers plus vite.', 3] },
+  { nom: 'Bao', espece: 'panda', mot: 'Ne partage pas son riz.', proie: ['flemme', 'Digestion', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['aspire', 'Gros câlin', 'Tous les cachés que tu vois de près sont tirés vers toi.', 0] },
+  { nom: 'Tango', espece: 'toucan', mot: 'Un bec pareil, ça ne se cache pas.', proie: ['envol', 'Envol', 'Tu sautes par-dessus les murs et les meubles.', 0], chasse: ['oreilles', 'Radio perchoir', 'Pendant 4 secondes, tu entends où sont tous ceux qui bougent.', 4] },
+  { nom: 'Marcel', espece: 'crocodile', mot: 'Sourit tout le temps. C’est ça, le problème.', proie: ['glissade', 'Glissade', 'Tu files sur le ventre, très vite, tout droit.', .6], chasse: ['lasso', 'Grande mâchoire', 'Vise un caché devant toi et tire-le jusqu’à toi.', 0] },
+  { nom: 'Dentifrice', espece: 'requin', mot: 'Trois cents dents. Toutes brossées.', proie: ['terrier', 'Plongeon', 'Tu disparais et tu ressors loin du chasseur.', 0], chasse: ['flair', 'Nez de requin', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
+  { nom: 'Braise', espece: 'dragonne', mot: 'Interdite de barbecue.', proie: ['encrier', 'Rideau de fumée', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['crache', 'Lave collante', 'De la lave froide tombe sous les pieds du caché le plus proche que tu vois.', 0] },
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -119,7 +128,7 @@ export class Partie {
     this.phase = 'cache'; this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
-      Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0 });
+      Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [] });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
       [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
       j.dir = a;
@@ -320,8 +329,8 @@ export class Partie {
     if (this.a('courant') && !['deguise', 'carapace'].includes(j.eff)) [j.x, j.y] = deplacer(this.monde, j.x, j.y, Math.cos(this.courant) * COURANT * dt, Math.sin(this.courant) * COURANT * dt);
     j.mv = v ? f : 0;
     // Le couloir de l'école : y courir se remarque, sauf pendant la sonnerie.
-    if (f > .62 && v && !chasse && this.phase === 'chasse' && !this.recre && this.a('couloir') && !['deguise', 'rikiki', 'invisible'].includes(j.eff) && !(j.cri > this.temps) && this.auCouloir(j)) { j.cri = this.temps + 1.6; this.dire('couloir', j.x, j.y, j.id); }
-    if (f > .62 && v && j.eff !== 'deguise' && j.eff !== 'rikiki' && !this.recre) { j.pas -= dt; if (j.pas <= 0) { j.pas = .3; this.dire('pas', j.x, j.y, j.id); } } else j.pas = Math.min(j.pas, .12);
+    if (f > .62 && v && !chasse && this.phase === 'chasse' && !this.recre && this.a('couloir') && !['deguise', 'rikiki', 'invisible', 'feutre'].includes(j.eff) && !(j.cri > this.temps) && this.auCouloir(j)) { j.cri = this.temps + 1.6; this.dire('couloir', j.x, j.y, j.id); }
+    if (f > .62 && v && !['deguise', 'rikiki', 'feutre'].includes(j.eff) && !this.recre) { j.pas -= dt; if (j.pas <= 0) { j.pas = .3; this.dire('pas', j.x, j.y, j.id); } } else j.pas = Math.min(j.pas, .12);
     if (veutG) this.gadget(j, 0); else if (veutH) this.gadget(j, 1);
     if (veutP) this.pouvoir(j, chasse);
     if (veutF && chasse && this.phase === 'chasse' && j.coup <= 0) this.frapper(j);
@@ -331,13 +340,16 @@ export class Partie {
   auCouloir(j) { const c = this.monde.zone.centre; return j.x > c.x * T && j.x < (c.x + c.w) * T && j.y > c.y * T && j.y < (c.y + c.h) * T; }
   // Radar et grandes oreilles : un écho régulier sur les adversaires.
   ecouter(j, dt) {
+    // Le chemin des quatre dernières secondes, pour la Demi-lune de Séléné. Et la lueur de Lulu, qui trahit celui qui la porte.
+    j.chemin ??= []; if (this.temps >= (j.cheminT || 0) || j.cheminT > this.temps + 1) { j.cheminT = this.temps + .5; j.chemin.push([j.x, j.y]); if (j.chemin.length > 8) j.chemin.shift(); }
+    if (j.marque > 0) { j.marque -= dt; if ((j.marqueT -= dt) <= 0) { j.marqueT = .6; this.dire('echo', j.x, j.y, j.marquePar); } }
     if (j.eff === 'trainee' && this.temps > (j.bave || 0)) { j.bave = this.temps + .45; this.poser('colle', j.x, j.y, 5, j.eq); }
     j.radar = Math.max(0, (j.radar || 0) - dt); const o = j.eff === 'oreilles'; if (!j.radar && !o) { j.echoT = 0; return; } if ((j.echoT = (j.echoT || 0) - dt) > 0) return; j.echoT = o ? .6 : 1;
     for (const q of this.joueurs) if (q.vivant && q.eq !== j.eq && (!o || j.radar || q.mv > .2)) this.dire('echo', q.x, q.y, j.eq);
   }
   // Crier son son : tout le monde l'entend, donc tout le monde sait où tu es.
   crier(j, e) { const v = nombre(e?.c); if (j.vuC === undefined || j.vuC === null) { j.vuC = v; return; } if (v <= j.vuC) return; j.vuC = v; if (!CRIS.length || this.phase !== 'chasse' || j.criR > this.temps) return; j.criR = this.temps + REPOS_CRI; this.dire('cri', j.x, j.y, j.id, borne(v % 16, 0, CRIS.length - 1)); }
-  allure(j) { return (j.eff === 'galop' ? 1.8 : j.eff === 'charge' ? 1.33 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
+  allure(j) { return (j.eff === 'galop' ? 1.8 : j.eff === 'charge' ? 1.33 : j.eff === 'roule' ? 1.6 : j.eff === 'feutre' ? 1.2 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
   cible(j, portee, angle) {
     let mieux = null, dm = portee;
     for (const q of [...this.joueurs, ...this.leurres]) {
@@ -378,6 +390,15 @@ export class Partie {
     if (cle === 'tapette') { const x = j.x + Math.cos(j.dir) * 24, y = j.y + Math.sin(j.dir) * 24, ok = libre(this.monde, x, y); this.poser('tapette', ok ? x : j.x, ok ? y : j.y, 60, j.eq); }
     if (cle === 'encrier') { this.poser('fumee', j.x, j.y, 5); for (const q of pres(210)) { q.aveugle = this.temps + 2; q.fige = Math.max(q.fige, .5); this.dire('aveugle', q.x, q.y, q.id); } }
     if (cle === 'aspire') for (const q of pres(270)) if (voit(this.monde, j.x, j.y, q.x, q.y)) { for (let k = 0; k < 16 && Math.hypot(q.x - j.x, q.y - j.y) > 60; k++) { const a = Math.atan2(j.y - q.y, j.x - q.x); [q.x, q.y] = marcher(this.monde, q.x, q.y, Math.cos(a) * 7, Math.sin(a) * 7); } q.fige = Math.max(q.fige, .35); }
+    if (cle === 'ultrasons') for (const q of pres(400)) { this.dire('echo', q.x, q.y, j.eq); q.lent = Math.max(q.lent, 1); }
+    if (cle === 'eblouit') for (const q of pres(280)) if (voit(this.monde, j.x, j.y, q.x, q.y)) { q.aveugle = this.temps + 2; q.fige = Math.max(q.fige, .5); this.dire('aveugle', q.x, q.y, q.id); }
+    if (cle === 'lueur') { const q = pres(340).filter(q => voit(this.monde, j.x, j.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (q) Object.assign(q, { marque: 5, marqueT: 0, marquePar: j.eq }); else j.cd = 3; }
+    if (cle === 'retour' && j.chemin?.length) { this.dire('pouf', j.x, j.y); [j.x, j.y] = j.chemin[0]; j.vx = j.vy = 0; j.chemin = []; j.eff = 'invisible'; j.effR = 1.8; this.dire('pouf', j.x, j.y); }
+    if (cle === 'chant') for (const q of pres(330)) if (q.mv > .62) { q.fige = Math.max(q.fige, .9); this.dire('echo', q.x, q.y, j.eq); }
+    if (cle === 'semis') j.vite = Math.max(j.vite, 1.2);
+    if (cle === 'semis') for (const [d, c] of [[26, .5], [46, -.35]]) { const x = j.x - Math.cos(j.dir + c) * d, y = j.y - Math.sin(j.dir + c) * d, ok = libre(this.monde, x, y); this.poser('banane', ok ? x : j.x, ok ? y : j.y, 12, j.eq); }
+    if (cle === 'bouclier') j.bulle = Math.max(j.bulle, 4);
+    if (cle === 'savon') for (const q of pres(240)) if (voit(this.monde, j.x, j.y, q.x, q.y) && q.eff !== 'carapace') { q.eff = 'glisse'; q.effR = .5; this.dire('zip', q.x, q.y, q.id); }
     if (cle === 'flemme') for (const q of pres(280)) q.lent = 3;
     if (cle === 'bailler') for (const q of pres(230)) if (voit(this.monde, j.x, j.y, q.x, q.y)) q.fige = Math.max(q.fige, 1);
     if (cle === 'crache') { const q = pres(380).filter(q => voit(this.monde, j.x, j.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (q) this.poser('colle', q.x, q.y, 10, j.eq); else j.cd = 3; }

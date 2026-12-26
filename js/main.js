@@ -4,7 +4,7 @@ import { Partie, PERSOS, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADG
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI } from './emotes.js';
 import { NIVEAUX_MAX, PAR_PAGE, XP_NIVEAU, XP, lot, niveauDe, SKIN_ACHAT, APRES, xpApres } from './passe.js';
-import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, packsDuJour, jourDe } from './boutique.js';
+import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, packsDuJour, skinsDuJour, jourDe } from './boutique.js';
 import { refaireSol } from './dessin.js';
 import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, casier3D, victoire3D, dessus, angleVigie, flecheCourant } from './scene3d.js';
 import { ouvrir, nouveauCode, direct, surClaude } from './reseau.js';
@@ -206,7 +206,7 @@ function montrerPieces() {
 }
 // --- La boutique. Un article : une lettre (t tenue, s skin, e emote, c cri, p pack) et son numéro.
 const RAYONS = { Packs: 'p', Skins: 's', Tenues: 't', Emotes: 'e', Bruits: 'c' }, LISTES = { t: 'habits', s: 'skins', e: 'danses', c: 'bruits' }; let rayon = 'Packs', vu = '', devant = 0; // devant : le skin affiché en premier dans les tenues
-let aPayer = '', jour = jourDe(), PACKS = packsDuJour(jour, EMOTES.map(e => e.prix));
+let aPayer = '', jour = jourDe(), PACKS = packsDuJour(jour, EMOTES.map(e => e.prix)), SKINS = skinsDuJour(jour);
 const dansPack = i => PACKS[i].dans;
 const infos = k => {
   const i = +k.slice(1), a = moi[LISTES[k[0]]]?.includes(i);
@@ -218,7 +218,7 @@ const infos = k => {
   const l = dansPack(i), prixDe = q => q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] : infos(q).prix, somme = l.reduce((n, q) => n + prixDe(q), 0); return { nom: PACKS[i].nom, prix: somme / 2, aToi: l.every(q => infos(q).aToi), texte: `${PACKS[i].texte} ${l.map(q => `${infos(q).nom} ${prixDe(q)}${infos(q).aToi ? ' (déjà à toi)' : ''}`).join(' + ')} = ${somme}, divisé par 2.` };
 };
 const ARTICLES = { s: PRIX_SKINS, e: EMOTES.map(e => e.prix), c: CRIS.map(c => c.prix) };
-const contenu = l => l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => infos(a).prix - infos(b).prix) : l === 't' ? PERSOS.map((q, p) => p).filter(p => PRIX_SKINS[p] !== null || aMoiSkin(p)).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).filter(t => PRIX_TENUES[t] !== null).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 64 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
+const contenu = l => l === 's' ? SKINS.map(i => 's' + i) : l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => infos(a).prix - infos(b).prix) : l === 't' ? PERSOS.map((q, p) => p).filter(p => aMoiSkin(p) || SKINS.includes(p)).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).filter(t => PRIX_TENUES[t] !== null).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 64 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
 const dansK = (k, l) => { const c = k[0] === 'p' ? dansPack(+k.slice(1)) : [k], T = c.find(q => q[0] === 'T'); return l === 't' && T ? 't' + (+(c.find(q => q[0] === 's') || 's' + moi.perso).slice(1) * 64 + +T.slice(1)) : c.find(q => q[0] === l); }, dansVu = l => dansK(vu, l);
 // Premier appui : on essaye. Deuxième appui : on achète, ou on enfile ce qui est déjà à soi.
 function essayer(k) {
@@ -229,9 +229,9 @@ function essayer(k) {
 const vignettes = new Map(), regard = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { regard.unobserve(e.target); const [p, t] = e.target.quoi; e.target.getContext('2d').drawImage(portrait(p, false, t), 0, 0, 144, 162); } }, { root: $('ongletBoutique'), rootMargin: '200px' });
 const vignette = (p, t) => { const k = p * 64 + t; if (!vignettes.has(k)) { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.quoi = [p, t]; vignettes.set(k, c); regard.observe(c); } return vignettes.get(k); };
 // À minuit, de nouveaux packs arrivent, même si le jeu est resté ouvert.
-const nouveauJour = () => { if (jourDe() === jour) return false; jour = jourDe(); PACKS = packsDuJour(jour, EMOTES.map(e => e.prix)); if (vu[0] === 'p') vu = ''; if (aPayer[0] === 'p') { aPayer = ''; $('achat').close(); } return true; };
+const nouveauJour = () => { if (jourDe() === jour) return false; jour = jourDe(); PACKS = packsDuJour(jour, EMOTES.map(e => e.prix)); SKINS = skinsDuJour(jour); if ('ps'.includes(vu[0] || '-')) vu = ''; if ('ps'.includes(aPayer[0] || '-')) { aPayer = ''; $('achat').close(); } return true; };
 const avantMinuit = () => { const d = new Date(), n = Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 6e4), h = Math.floor(n / 60); return h ? `${h}\u00a0h\u00a0${String(n % 60).padStart(2, '0')}` : `${n} min`; };
-setInterval(() => { if (nouveauJour() || (rayon === 'Packs' && !vu)) montrerRayon(); }, 30000);
+setInterval(() => { if (nouveauJour() || (['Packs', 'Skins'].includes(rayon) && !vu)) montrerRayon(); }, 30000);
 function montrerRayon() {
   nouveauJour();
   $('rayons').replaceChildren(...Object.keys(RAYONS).map(n => { const b = touche(n, () => { rayon = n; devant = moi.perso; vu = ''; apercu = null; montrerRayon(); $('ongletBoutique').scrollTop = 0; }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === rayon); return b; }));
@@ -239,7 +239,7 @@ function montrerRayon() {
     const q = infos(k), i = +k.slice(1), mis = k[0] === 't' ? i >> 6 === moi.perso && (i & 63) === moi.tenue : k === 's' + moi.perso, b = touche(q.nom, () => essayer(k), q.aToi ? mis ? 'Sur toi' : 'À toi' : q.prix ? q.prix + ' pièces' : 'Gratuite'), s = dansK(k, 's'), t = dansK(k, 't');
     if (s || t) b.prepend(s ? vignette(+s.slice(1), t ? t.slice(1) & 63 : 0) : vignette(+t.slice(1) >> 6, t.slice(1) & 63)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-pressed', k === vu);
     if (k[0] !== 't' || (n && +l0[n - 1].slice(1) >> 6 === i >> 6)) return [b]; const h = document.createElement('h3'); h.textContent = PERSOS[+k.slice(1) >> 6].nom + (q.manque ? ' (pas encore à toi)' : ''); return [h, b]; }));
-  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Packs' ? `Moitié prix, et ça change à minuit pile. Encore ${avantMinuit()}.` : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche une case pour essayer. Touche encore pour acheter.';
+  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Packs' ? `Moitié prix, et ça change à minuit pile. Encore ${avantMinuit()}.` : rayon === 'Skins' ? `Cinq skins par jour, tirés au hasard. Les prochains dans ${avantMinuit()}.` : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche une case pour essayer. Touche encore pour acheter.';
 }
 // La question avant de payer. Rien n'est dépensé sans « Confirmer ».
 function demander(k) {

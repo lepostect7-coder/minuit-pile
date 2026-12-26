@@ -176,12 +176,63 @@ const FAIRE = [
     for (const [x, y] of [[-3, 46], [3.4, 46.6], [.4, 44.4]]) c.boule(1.2, 1.2, .7, G, x, y, 7.4 - (y - 44) * 1.1, -.7); yeux(c, 8, 38.8, 9.2, 2.9, '#ffffff'); c.mettre(new THREE.TorusGeometry(4.6, .65, 6, 14, PI), '#8f2f50', 0, 35.8, 12.2, .1, 0, PI);
     const q = new Moule(); q.boule(2.4, 7.4, 10, F, 0, 1, -9, .2); q.boule(1.2, 9.4, 8.4, '#f07fa2', 0, 2.4, -11, .2); return { corps: c, queue: q, qy: 9, bras: F, main: V, pied: G, large: 11.6 };
   },
+  // --- Les skins de la rotation.
+  () => { // Koda, koala en pyjama
+    const c = new Moule(), F = '#9aa3b0', V = '#e9edf2', P = '#5f86c9';
+    c.tour([[0, 5], [12.6, 5], [13.2, 10], [10.8, 21], [7.6, 28], [0, 28]], P); for (const [x, y] of [[-6, 20], [5, 22], [0, 14], [-8, 10], [8, 11], [2, 7.4]]) c.boule(1.5, 1.5, .8, '#ffe28a', x, y, Math.sqrt(168 - x * x) - (y - 6) * .2); c.anneau(7.8, 2, V, 0, 27.2, 0, PI / 2);
+    c.boule(13.4, 11.2, 11.8, F, 0, 38, 0); for (const s of [-1, 1]) { c.boule(7.6, 7.6, 4, F, s * 14, 45, -1.4); c.boule(5.4, 5.4, 2.6, '#f2c3cf', s * 14, 45, 1.4); for (const i of [0, 1, 2]) c.boule(2.4, 2.4, 1.8, V, s * (18.6 - i * .6), 41.6 + i * 3.6, 1.6); }
+    c.boule(3.6, 5, 3.4, '#2a2a33', 0, 37, 11.6); c.boule(5.6, 3, 3.4, V, 0, 32, 9.4); yeux(c, 6, 40, 10.6, 2.8, '#ffffff'); return { corps: c, queue: null, qy: 0, bras: P, main: F, pied: F, large: 12.4 };
+  },
+  () => { // Pâquerette, vache et sa cloche
+    const c = new Moule(), F = '#fbf6ec', N1 = '#3a3236', R = '#f0a9ae', O = '#e8b93c';
+    c.tour([[0, 5], [12.8, 5], [13.6, 11], [11.2, 21], [8, 28], [0, 28]], F); for (const [x, y, a, b] of [[-7, 19, 4.6, 4], [7.4, 11, 4.4, 5], [-6, 8, 3.4, 2.6]]) c.boule(a, b, 1.6, N1, x, y, Math.sqrt(Math.max(9, 176 - x * x)) - (y - 6) * .16); c.anneau(8.4, 1.8, '#b8433a', 0, 27, 0, PI / 2); c.cyl(2, 3.8, 5.6, O, 0, 18.6, 11.4); c.boule(1.4, 1.4, 1.4, '#8a5a12', 0, 18, 11.6);
+    c.boule(12.8, 11.2, 11.6, F, 0, 38.4, 0); c.boule(6.2, 6.4, 3.4, N1, 6.4, 42, 7.2, 0, .4); c.boule(8.8, 5.4, 6, R, 0, 33.4, 8.4); for (const s of [-1, 1]) { c.boule(1.1, 1.5, .8, '#b8636c', s * 3.2, 34.4, 14); c.boule(6, 3, 2.4, s > 0 ? N1 : F, s * 15, 43, -1, 0, 0, s * -.3); c.cyl(0, 2.3, 7.6, '#e8d2b0', s * 7, 47, 0, 0, 0, -s * .35, 7); } yeux(c, 5.4, 41, 10.4, 3.2, '#ffffff');
+    for (let i = 0; i < 6; i++) { const a = i * PI / 3; c.boule(1.7, 1.7, .9, '#ffffff', -8 + Math.cos(a) * 2.6, 49 + Math.sin(a) * 2.6, 5.4); } c.boule(1.6, 1.6, 1.2, O, -8, 49, 5.8); const q = new Moule(); q.cyl(.9, 1.1, 14, F, 0, -10, -7, .5); q.boule(2.8, 3.4, 2.8, N1, 0, -10, -10); return { corps: c, queue: q, qy: 14, bras: F, main: N1, pied: N1, large: 12.6 };
+  },
+  () => { // Zoé, zèbre en baskets rouges
+    const c = new Moule(), F = '#f7f4ee', N1 = '#26232b';
+    c.tour([[0, 5], [11.4, 5], [12.4, 11], [10.2, 21], [7.6, 28], [0, 28]], F); for (const [y, q] of [[7, 12.4], [12.4, 12.7], [17.8, 11.5], [23, 9.9]]) c.cyl(q - .3, q + .1, 2, N1, 0, y, 0, 0, 0, 0, 16);
+    c.boule(12.2, 11.4, 11.4, F, 0, 38.6, 0); c.boule(7.4, 5.4, 6.4, '#4a4650', 0, 33.4, 9.2); for (const s of [-1, 1]) { c.boule(1, 1.4, .8, F, s * 2.8, 34.6, 15.2); for (const [y, a] of [[43.6, .5], [39.6, .2], [35.8, -.1]]) c.boule(4.4, 1.1, 1.2, N1, s * 10.6, y, 4.8, 0, s * .9, s * a); c.boule(2.8, 6.6, 2, F, s * 8, 51.6, -1, 0, 0, -s * .3); c.boule(1.6, 4.6, 1.2, N1, s * 8, 51.6, .6, 0, 0, -s * .3); } for (const y of [45.6, 48.4]) c.boule(3.4 - (y - 45) * .4, .9, 1, N1, 0, y, 9 - (y - 45) * .9, -.6);
+    for (let i = 0; i < 7; i++) { const a = -.3 + i * .36; c.boite(2.6, 7, 4.4, i % 2 ? F : N1, 0, 40 + Math.cos(a) * 9.6, -Math.sin(a) * 11.6, -a); } yeux(c, 5.4, 40.2, 10.2, 3.4, '#ffffff'); const q = new Moule(); q.cyl(.9, 1.1, 12, F, 0, -8, -7, .5); q.boule(2.6, 4, 2.6, N1, 0, -8, -10); return { corps: c, queue: q, qy: 14, bras: F, main: N1, pied: '#d8463f', large: 11.4 };
+  },
+  () => { // Bao, panda au bol de riz
+    const c = new Moule(), F = '#fbf8f0', N1 = '#2c2a33', G = '#6fae5a';
+    c.tour([[0, 5], [14.4, 5], [15.2, 11], [12.6, 21], [8.4, 28], [0, 28]], F); c.tour([[13.2, 18.6], [12.9, 20], [8.8, 28.4], [0, 28.8]], N1); c.boule(6.6, 4.4, 5, '#d8463f', 0, 12.4, 14.4); c.boule(5.8, 3.4, 4.4, '#ffffff', 0, 16, 14.4); c.boite(.8, 11, .8, '#a87c45', 3, 17, 15, .3, 0, -.4); c.boite(.8, 11, .8, '#a87c45', 4.8, 17, 14, .3, 0, -.4);
+    c.boule(14.6, 11.8, 12.4, F, 0, 38, 0); for (const s of [-1, 1]) { c.boule(5, 5, 3.2, N1, s * 10.6, 47.8, -1); c.boule(4.8, 4.2, 2.6, N1, s * 6.2, 38.8, 10.2, 0, s * .4, s * .5); c.boule(2.8, 1.8, 1, '#f2b3b8', s * 10.6, 33.8, 8.8, 0, s * .6); } yeux(c, 5.8, 39.6, 11.6, 2.8, '#ffffff'); c.boule(2.4, 1.7, 1.6, N1, 0, 35, 13); c.mettre(new THREE.TorusGeometry(2.4, .5, 6, 12, PI), N1, 0, 33.4, 12.6, 0, 0, PI); c.boule(1.8, 4.6, 1, G, 5, 50, 3, 0, 0, -.7); c.boule(1.8, 4.4, 1, G, 1.6, 50.6, 3, 0, 0, .5);
+    const q = new Moule(); q.boule(4.4, 4.4, 4, F, 0, 1, -5); return { corps: c, queue: q, qy: 11, bras: N1, main: N1, pied: N1, large: 13.6 };
+  },
+  () => { // Tango, toucan au grand bec
+    const c = new Moule(), F = '#2b2f45', V = '#fff6df', B = '#ff9a3c';
+    c.tour([[0, 5], [11.4, 5], [13, 11], [10.6, 21], [8, 28], [0, 28]], F); c.boule(8.6, 10.4, 5.2, V, 0, 17, 7.6); c.boule(8, 2.6, 4, '#d8463f', 0, 8.6, 9.4);
+    c.boule(12.6, 11.4, 11.4, F, 0, 38.6, 0); c.boule(10.6, 8.8, 5, V, 0, 37.4, 7.8); for (const s of [-1, 1]) { c.boule(5, 5, 1.6, '#5fcdb4', s * 5.6, 40.6, 10.4); for (const k of [0, 1, 2]) c.boule(2.4, 6.6 - k, 1.4, ['#3f9fd8', '#5fcdb4', '#ffd95e'][k], s * (14.4 + k * .8), 18 - k * 3, -4 + k * 1.4, 0, 0, s * .2); }
+    c.boule(5.6, 5, 7, B, 0, 35.6, 14.6); c.boule(5, 4.4, 6.4, '#ffd95e', 0, 35, 20.4, .22); c.boule(3.8, 3.4, 4.6, '#e2503f', 0, 33.2, 25.4, .5); c.boule(2.4, 2.4, 2.6, '#26232b', 0, 31, 28.6, .8); c.boite(9.6, .7, 12, '#26232b', 0, 34, 16.6, .1); yeux(c, 5.6, 40.8, 11.4, 3, '#ffffff'); for (const [x, a] of [[-2, .4], [0, 0], [2, -.4]]) c.boule(1.4, 4.4, 1.4, F, x * 1.6, 51.4, -1, -.3, 0, a);
+    const q = new Moule(); for (const [x, k] of [[-3, '#3f9fd8'], [0, '#d8463f'], [3, '#3f9fd8']]) q.boule(2, 1.4, 8, k, x, -2, -10, -.3, x * -.08); return { corps: c, queue: q, qy: 10, bras: F, main: F, pied: '#3f9fd8', large: 11.6 };
+  },
+  () => { // Marcel, crocodile en nœud papillon
+    const c = new Moule(), F = '#4f8f5a', V = '#d9e3a4', D = '#2f6440', R = '#e2503f';
+    c.tour([[0, 5], [12.6, 5], [13.8, 11], [11.4, 21], [8, 28], [0, 28]], F); c.tour([[0, 6], [9, 6], [9.6, 11], [8, 21], [5, 27], [0, 27]], V, 0, 0, 4.4); for (const y of [10, 14.4, 18.8]) c.boite(13 - (y - 10) * .4, .9, .9, '#aebd72', 0, y, 13.8 - (y - 10) * .16); for (const s of [-1, 1]) c.boule(4.6, 3.2, 2, R, s * 4.4, 25.4, 11, 0, 0, s * .4); c.boule(2, 2, 2, '#a82a22', 0, 25.4, 12);
+    c.boule(12.8, 9.6, 11.2, F, 0, 39, 0); c.boule(8, 4.2, 11, F, 0, 36.4, 13); c.boule(7.6, 3, 10.4, V, 0, 32.8, 12); for (const s of [-1, 1]) { c.boule(4.6, 4.6, 4.4, F, s * 6.2, 46, 4); c.boule(1.4, 1.2, 1.2, D, s * 2.8, 40, 21.6); for (let i = 0; i < 4; i++) c.cyl(1.2, 0, 2.6, '#ffffff', s * (7.2 - i * .7), 32.8, 10 + i * 3.4, 0, 0, 0, 4); } yeux(c, 6.2, 46.6, 6.4, 3, '#ffe28a', true); for (let i = 0; i < 5; i++) c.cyl(0, 2.6, 5, D, 0, 45 - i * 7.6, -9.6 - (i === 0 ? -1 : i * .7), -1.1, 0, 0, 4);
+    const q = new Moule(); for (let i = 0; i < 6; i++) { q.boule(6 - i * .85, 5 - i * .7, 5, F, 0, -1 - i * .5, -4 - i * 4.6); q.cyl(0, 1.8 - i * .15, 3.6, D, 0, 2.6 - i * 1.1, -4 - i * 4.6, -.2, 0, 0, 4); } return { corps: c, queue: q, qy: 9, bras: F, main: F, pied: D, large: 12.6 };
+  },
+  () => { // Dentifrice, requin très souriant
+    const c = new Moule(), F = '#6f8fb0', V = '#f3f7fa', D = '#4a6788';
+    c.tour([[0, 5], [12, 5], [13.2, 11], [11.2, 21], [9, 29], [0, 29]], F); c.tour([[0, 6], [8.6, 6], [9.2, 11], [8, 21], [6, 28], [0, 28]], V, 0, 0, 4.2); c.boule(12.8, 12.6, 12, F, 0, 39.4, 0); c.boule(5.4, 4.8, 6, F, 0, 44.6, 8.4, -.3); c.boule(10.4, 6.6, 5.6, V, 0, 33.8, 7.4);
+    c.boule(7.8, 4.2, 2.6, '#7a1f2b', 0, 33.4, 11.6); for (let i = -3; i <= 3; i++) { c.cyl(1.25, 0, 3, '#ffffff', i * 2, 34.6 - Math.abs(i) * .3, 13.6 - Math.abs(i) * .5, 0, 0, 0, 4); if (Math.abs(i) < 3) c.cyl(0, 1.2, 2.6, '#ffffff', i * 2, 30 + Math.abs(i) * .4, 13.4 - Math.abs(i) * .5, 0, 0, 0, 4); } for (const s of [-1, 1]) for (const k of [0, 1, 2]) c.boite(.9, 4.4, 2, D, s * 12.6, 33 - k * .6, 1 - k * 2.6, 0, 0, s * .1);
+    yeux(c, 7, 41.4, 9.2, 2.9, '#ffffff'); c.mettre(new THREE.ConeGeometry(6, 14, 4).scale(.28, 1, 1), D, 0, 52, -5, -.5); const q = new Moule(); q.boule(3, 4, 8, F, 0, 0, -6); q.mettre(new THREE.ConeGeometry(4.6, 14, 4).scale(.3, 1, 1), D, 0, 5, -15, -.7); q.mettre(new THREE.ConeGeometry(3.6, 9, 4).scale(.3, 1, 1), D, 0, -4, -14, -2.4); return { corps: c, queue: q, qy: 11, bras: F, main: F, pied: D, large: 12 };
+  },
+  () => { // Braise, petit dragon
+    const c = new Moule(), F = '#d9503a', V = '#ffd98a', D = '#7a1f2b', O = '#ffb14a';
+    c.tour([[0, 5], [12, 5], [13.4, 11], [11, 21], [7.8, 28], [0, 28]], F); c.tour([[0, 6], [8.8, 6], [9.6, 11], [7.8, 21], [5, 27], [0, 27]], V, 0, 0, 4); for (const y of [10, 14.4, 18.8]) c.boite(13 - (y - 10) * .44, .9, .9, '#e8a84e', 0, y, 13.4 - (y - 10) * .18);
+    for (const s of [-1, 1]) { c.cyl(1.1, 1.7, 20, D, s * 12.4, 24, -10, 0, 0, -s * .8, 6); for (const [x, y, q, t] of [[13, 26, 7.6, .5], [20, 27, 7, .2], [26, 30, 5.4, -.2]]) c.boule(q * .7, q * 1.2, 1.2, O, s * x, y, -11, 0, 0, s * t); c.cyl(0, 2.6, 11, '#f7ecce', s * 7.4, 46, -2, -.35, 0, -s * .3, 7); c.boule(4.8, 2.4, 1.8, F, s * 13.6, 41, -1, 0, 0, s * .5); c.boule(1.2, 1.2, 1, D, s * 2.8, 37, 16.6); c.cyl(.9, 0, 2.6, '#ffffff', s * 4, 30.6, 14, 0, 0, 0, 5); }
+    c.boule(12.8, 11, 11.6, F, 0, 38.6, 0); c.boule(7.4, 5, 7.4, F, 0, 34.6, 9.6); c.boule(6.4, 2.4, 6.4, V, 0, 32, 9.4); yeux(c, 5.8, 41, 10.2, 3.5, '#ffe45e', true); for (let i = 0; i < 6; i++) c.cyl(0, 2.7, 5.6, O, 0, 49 - i * 6.6 - (i > 1 ? 1 : 0), i ? -9.4 - Math.min(i, 3) * 1.4 : -3, -.5 - Math.min(i, 2) * .35, 0, 0, 4);
+    const q = new Moule(); for (let i = 0; i < 6; i++) q.boule(5.4 - i * .75, 4.8 - i * .7, 4.6, F, 0, -1 + i * i * .34, -4 - i * 4.4); q.mettre(new THREE.OctahedronGeometry(4.6), O, 0, 10.6, -29); return { corps: c, queue: q, qy: 9, bras: F, main: F, pied: D, large: 12 };
+  },
 ];
 // --- Tenues : des accessoires posés sur la tête et le corps, ou une nouvelle couleur pour tout le personnage.
-const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50, 58, 49, 49, 48, 50, 49, 48, 50, 49, 47];
+const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50, 58, 49, 49, 48, 50, 49, 48, 50, 49, 47, 49, 49, 50, 50, 50, 50, 52, 49];
 const abs1 = Math.abs;
 // Les plus ronds ont besoin d'un habit plus large, et Gaston d'un chapeau posé plus haut que ses yeux.
-const ROND = { 2: 1.12, 3: 1.32, 5: 1.26, 12: 1.06, 13: 1.02, 16: 1.06 };
+const ROND = { 2: 1.12, 3: 1.32, 5: 1.26, 12: 1.06, 13: 1.02, 16: 1.06, 19: 1.04, 21: 1.14, 23: 1.12, 24: 1.1, 25: 1.08 };
 const TENUES = [
   null,
   (m, h) => { m.cyl(9, 8.4, 6, '#f2c13c', 0, h - 1, 0, 0, 0, 0, 12); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.cyl(0, 2.6, 6, '#f2c13c', Math.sin(a) * 8, h + 4, Math.cos(a) * 8, 0, 0, 0, 5); m.boule(1.3, 1.3, 1.3, i % 2 ? '#d8463f' : '#2f8f83', Math.sin(a) * 9, h + 2, Math.cos(a) * 9); } m.boite(27, 25, 2.4, '#b3131f', 0, 3, -13.5, .12); m.boule(13, 3, 9, '#fbf6ea', 0, 27.5, -2); for (const x of [-8, 0, 8]) m.boule(1.1, 1.4, 1, NOIR, x, 27.4, 6.4 - Math.abs(x) * .3); },
@@ -215,7 +266,7 @@ const faits = new Map();
 export const NB_PERSOS = FAIRE.length;
 export function personnage(i, tenue = 0) {
   const cle = i + '/' + tenue; if (faits.has(cle)) return faits.get(cle);
-  const r = FAIRE[i](tenue), b = new Moule(), j = new Moule(), gros = i === 3 ? 1.25 : 1; TENUES[tenue]?.(r.corps, HAUT_TETE[i] + (i === 3 && tenue > 11 ? 5 : 0), ROND[i] || 1);
+  const r = FAIRE[i](tenue), b = new Moule(), j = new Moule(), gros = i === 3 ? 1.25 : 1; TENUES[tenue]?.(r.corps, HAUT_TETE[i] + ((i === 3 || i === 23) && tenue > 11 ? 5 : 0), ROND[i] || 1);
   b.boule(3.7, 7, 3.9, tenue === 4 ? '#eef3f4' : r.bras, 0, -5.5, 0); b.boule(3.2, 3.2, 3.2, r.main, 0, -12, 1); j.cyl(3.4, 3.4, 6, r.pied, 0, -6, 0, 0, 0, 0, 8); j.boule(4.4 * gros, 2.8, 6.4 * gros, tenue === 7 ? NOIR : r.pied, 0, -6.4, 2.4);
   const p = { oeil: r.corps.oeil, pelage: r.pelage, corps: teindre(r.corps, tenue).fin(), queue: r.queue && teindre(r.queue, tenue).fin(), qy: r.qy, bras: teindre(b, tenue).fin(), jambe: teindre(j, tenue).fin(), large: r.large || [13, 11.5, 13.5, 15.5][i] }; faits.set(cle, p); return p;
 }

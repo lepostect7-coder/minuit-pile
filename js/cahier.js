@@ -30,7 +30,7 @@ const DESSINS = {
 const dessin = (c, t, k, s) => { c.strokeStyle = GRIS; c.lineWidth = 2.2; c.lineCap = c.lineJoin = 'round'; (DESSINS[t] || DESSINS.caisse)(c, k, s); };
 
 // Des bonshommes d'enfant, reconnaissables à leurs oreilles.
-const COUL = ['#e0a800', '#54495f', '#2f8f83', '#6d9a3b', '#4f7fa8', '#2f3d52', '#dd7434', '#7fae5c', '#8a5cb8', '#4fa08f', '#a58a6b', '#d9b48a', '#7a5238', '#4a3f63', '#ffd95e', '#c9d4f2', '#6b4a35', '#f4a9c0'];
+const COUL = ['#e0a800', '#54495f', '#2f8f83', '#6d9a3b', '#4f7fa8', '#2f3d52', '#dd7434', '#7fae5c', '#8a5cb8', '#4fa08f', '#a58a6b', '#d9b48a', '#7a5238', '#4a3f63', '#ffd95e', '#c9d4f2', '#6b4a35', '#f4a9c0', '#9aa3b0', '#cfc7b8', '#8d8a94', '#5a5662', '#ff9a3c', '#4f8f5a', '#6f8fb0', '#d9503a'];
 function bonhomme(c, p, t) {
   const n = p.perso, k = n * 50, w = Math.sin(p.pas) * p.mv, gch = Math.cos(p.dir) < -.1 ? -1 : 1; c.strokeStyle = GRIS; c.lineWidth = 2.4; c.lineCap = 'round'; c.save(); if (p.envol !== undefined) { c.translate(0, -p.envol * 130); c.rotate(p.envol * 12); c.scale(1 - p.envol * .8, 1 - p.envol * .8); } c.scale(gch * (p.eff === 'rikiki' ? .5 : 1.15), p.eff === 'rikiki' ? .5 : 1.15); if (p.fige) c.rotate(Math.sin(t * 14) * .12); if (p.eff === 'glissade' || p.eff === 'glisse') { c.translate(0, -6); c.rotate(1.3); }
   if (p.eff === 'carapace') { crayon(c, 0, -10, 16, 12, k, '#8a5f3c'); rond(c, 0, -10, 17, 13, k); rond(c, 0, -10, 7, 5, k + 1); c.restore(); return; }

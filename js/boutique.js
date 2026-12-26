@@ -2,7 +2,7 @@
 // Les tenues et les skins suivent l'ordre de TENUES et PERSOS (regles.js).
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(18).fill(null)];
-export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 130, 170, 210, 250, 290, null, null, null, 330, 370];
+export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 130, 170, 210, 250, 290, null, null, null, 330, 370, 150, 190, 230, 270, 310, 350, 400, 450];
 // Les bruits : la catégorie est prête, la liste est vide en attendant ceux de Tim et Iwan.
 // Pour en ajouter un : { nom, prix, mot (affiché en jeu), texte } ici, et le son dans son.js sous le nom cri0, cri1… (16 au plus).
 export const REPOS_CRI = 8;
@@ -16,11 +16,20 @@ const THEMES = {
   13: ['Pack Enquête', 'Il a tout compris. Sauf où tu es.'], 14: ['Pack Armure', 'Très discret. À part le bruit.'], 15: ['Pack Pyramide', 'Trois mille ans, et toujours du style.'] };
 // Le numéro du jour, à l'heure de l'appareil : il change à minuit pile.
 export const jourDe = (d = new Date()) => Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 26)) / 864e5));
+// Le hasard du jour : tiré de la date, donc imprévisible d'un jour à l'autre, mais identique pour tous les joueurs.
+const hasardDuJour = graine => { let g = graine * 2654435761 >>> 0; return () => { g = g + 0x6d2b79f5 >>> 0; let x = Math.imul(g ^ g >>> 15, 1 | g); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+// Les cinq skins en boutique aujourd'hui, tirés au hasard. Aucun de la veille.
+export const SKINS_PAR_JOUR = 5;
+export function skinsDuJour(jour) {
+  const S = PRIX_SKINS.map((p, i) => i).filter(i => PRIX_SKINS[i]); let l = [];
+  for (let j = 0; j <= jour; j++) { const h = hasardDuJour(7919 * (j + 1)), hier = l; l = S.filter(i => !hier.includes(i)).map(i => [h(), i]).sort((a, b) => a[0] - b[0]).slice(0, SKINS_PAR_JOUR).map(q => q[1]); }
+  return l.sort((a, b) => PRIX_SKINS[a] - PRIX_SKINS[b]);
+}
 export function packsDuJour(jour, prixEmotes) {
   const payants = l => l.map((p, i) => i).filter(i => l[i]), T = payants(PRIX_TENUES), S = payants(PRIX_SKINS), E = payants(prixEmotes); let t = [], e = [], k = [];
   // On rejoue la suite depuis le premier jour : ce qui était là hier passe après le reste, donc les packs changent vraiment.
   for (let j = 0; j <= jour; j++) {
-    let g = (j + 1) * 2654435761 >>> 0; const r = () => { g = g + 0x6d2b79f5 >>> 0; let x = Math.imul(g ^ g >>> 15, 1 | g); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    const r = hasardDuJour(j + 1);
     const tirer = (l, hier, n) => { const m = l.map(i => [hier.includes(i) ? 1 : 0, r(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); return m.slice(0, n).map(q => q[2]); };
     t = tirer(T, t, 4); e = tirer(E, e, 5); k = tirer(S, k, 1);
   }
