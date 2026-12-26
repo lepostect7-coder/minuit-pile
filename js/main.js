@@ -33,7 +33,7 @@ const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({
 
 // --- Écrans -------------------------------------------------------------
 let ecran = 'accueil', avant = 'accueil';
-function va(e) { if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran; ecran = e; if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'fin', 'menuPause'].includes(e); if (e === 'accueil') son.musique('menu'); }
+function va(e) { if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran; ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'fin', 'menuPause'].includes(e); if (e === 'accueil') son.musique('menu'); }
 // La première fois, on passe par la règle du jeu avant de jouer.
 let vuAide = false; try { vuAide = !!localStorage.getItem('minuitpile-aide'); } catch { }
 document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => {
@@ -49,7 +49,8 @@ function montrerEspace() {
   liste('collection', [['Pièces', moi.pieces], ['Skins', `${base + moi.skins.length} sur ${PERSOS.length}`], ['Tenues', `${libres * (base + moi.skins.length) + moi.habits.filter(k => aMoiSkin(k >> 4)).length} sur ${TENUES.length * PERSOS.length}`], ['Emotes', `${moi.danses.length} sur ${EMOTES.length}`]]);
   liste('exploits', [['Parties finies', moi.stats.parties], ['Manches jouées', moi.stats.manches], ['Jamais trouvé', moi.stats.tenues], ['Joueurs attrapés', moi.stats.prises]]);
 }
-const compter = k => { moi.stats[k]++; garder(); };
+// Le mode Test ne sert qu'à essayer : ni pièces, ni statistiques.
+const compter = k => { if (essaiEnCours()) return; moi.stats[k]++; garder(); };
 const ouvrirOnglet = n => { if ((n === 'Test') !== (onglet === 'Test')) demo = null; onglet = n; $('accueil').dataset.onglet = n; if (!['Reglages', 'Test'].includes(n)) { if (n === 'Jeu' && fond !== 'Jeu') demo = null; apercu = null; $('accueil').dataset.fond = fond = n; } if (n === 'Espace') montrerEspace(); for (const o of ['Gongs', 'Jeu', 'Skins', 'Boutique', 'Espace', 'Reglages', 'Test']) $('onglet' + o).hidden = o !== n; document.querySelectorAll('button[data-onglet]').forEach(b => b.setAttribute('aria-selected', b.dataset.onglet === n)); $('onglet' + n).scrollTop = 0; };
 // Retoucher l'engrenage ou Test referme le panneau.
 document.querySelectorAll('button[data-onglet]').forEach(b => b.addEventListener('click', () => ouvrirOnglet(b.classList.contains('coin') && b.getAttribute('aria-selected') === 'true' ? fond : b.dataset.onglet))); ouvrirOnglet('Jeu');
@@ -70,9 +71,9 @@ function remplirMenus() {
 }
 // Les tenues : le personnage choisi, habillé de chaque façon.
 function montrerPerso() {
-  const p = PERSOS[moi.perso], c = $('tete').getContext('2d'); [...$('choix').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === moi.perso); b.hidden = !aMoiSkin(i); });
+  const p = PERSOS[moi.perso]; [...$('choix').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === moi.perso); b.hidden = !aMoiSkin(i); });
   $('tenues').replaceChildren(...TENUES.flatMap((n, i) => { if (!aMoiTenue(i)) return []; const b = document.createElement('button'), q = document.createElement('canvas'); q.width = 144; q.height = 162; q.getContext('2d').drawImage(portrait(moi.perso, false, i), 0, 0, 144, 162); b.append(q, n); b.setAttribute('aria-pressed', i === moi.tenue); b.addEventListener('click', () => { porter(moi.perso, i); montrerPerso(); garder(); direQui(); }); return [b]; }));
-  montrerRayon(); $('devise').textContent = `${p.nom}, ${p.espece}. ${p.mot}`; $('pvProie').textContent = `${p.proie[1]} : ${p.proie[2]}`; $('pvChasse').textContent = `${p.chasse[1]} : ${p.chasse[2]}`; $('nomPerso').textContent = p.nom + ' : '; $('pouvoirs').textContent = `${p.proie[1]} et ${p.chasse[1].toLowerCase()}`; c.clearRect(0, 0, 144, 144); c.drawImage(portrait(moi.perso, false, moi.tenue), 0, 0, 288, 288, 0, 0, 144, 144);
+  montrerRayon(); $('devise').textContent = `${p.nom}, ${p.espece}. ${p.mot}`; $('pvProie').textContent = `${p.proie[1]} : ${p.proie[2]}`; $('pvChasse').textContent = `${p.chasse[1]} : ${p.chasse[2]}`; 
 }
 const noms = [...document.querySelectorAll('.nom')]; for (const n of noms) { n.value = moi.nom; n.addEventListener('input', () => { moi.nom = n.value.trim().slice(0, 10); for (const q of noms) if (q !== n) q.value = moi.nom; garder(); }); n.addEventListener('keydown', e => { if (e.key === 'Enter') n.blur(); }); }
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') { $('code').blur(); $('rejoindre').click(); } });
@@ -182,7 +183,7 @@ $('plusRobot').addEventListener('click', () => { if (partie && partie.joueurs.le
 $('moinsRobot').addEventListener('click', () => { const r = robots.pop(); if (r) partie.retirer(r.id); });
 $('lancer').addEventListener('click', () => { if (partie?.joueurs.length > 1) { partie.total = manches; partie.nouveauMatch(); lancee = true; } });
 // Choisir une map : seulement depuis l'onglet Test. Partout ailleurs, c'est le hasard.
-let choixMap = -1, enTest = false; const listesMap = [...document.querySelectorAll('.choixMap')];
+let choixMap = -1, enTest = false; const essaiEnCours = () => enTest && mode === 'solo', listesMap = [...document.querySelectorAll('.choixMap')];
 for (const l of listesMap) { l.append(new Option('Au hasard', -1), ...ZONES.map((z, i) => new Option(`${z.nom} (${z.genre.toLowerCase()})`, i))); l.addEventListener('change', () => { reglerMap(+l.value); if (l.id === 'mapEnJeu') changerMap(); }); }
 function reglerMap(i) { choixMap = i; for (const l of listesMap) l.value = i; }
 function changerMap() { if (mode !== 'solo' || !partie) return; partie.choisir(choixMap); partie.nouvelleManche(); va('jeu'); }
@@ -244,6 +245,7 @@ function demander(k) {
   p.textContent = a.manque ? `Cette tenue est pour ${a.manque}. Le skin est dans l’onglet Skins.` : ok ? `${nom}, ${a.prix} pièces. Il t’en restera ${moi.pieces - a.prix}.` : `${nom} coûte ${a.prix} pièces. Tu en as ${moi.pieces}.`;
   $('confirmer').hidden = !ok; $('refuser').textContent = ok ? 'Refuser' : 'D’accord'; if (!d.open) d.showModal();
 }
+$('passe').addEventListener('click', () => $('passeInfo').showModal()); $('passeOk').addEventListener('click', () => $('passeInfo').close());
 $('refuser').addEventListener('click', () => $('achat').close());
 $('confirmer').addEventListener('click', () => {
   nouveauJour(); $('achat').close(); const k0 = aPayer; aPayer = ''; if (!k0) return; const a = infos(k0); if (a.aToi || a.manque || moi.pieces < a.prix) return; moi.pieces -= a.prix;
@@ -254,8 +256,8 @@ $('confirmer').addEventListener('click', () => {
 montrerPieces();
 // Une partie finie rapporte des pièces, à condition d'avoir vraiment joué.
 function payer() {
-  const ok = finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; moi.pieces += GAIN; garder(); montrerPieces(); setTimeout(() => son.jouer('point', 1), 500); }
-  p.classList.toggle('rien', !ok); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); p.children[1].textContent = ok ? `+${GAIN} pièces` : 'Pas de pièces'; p.children[2].textContent = ok ? `Tu en as ${moi.pieces}.` : `Joue au moins ${MANCHES_MINI} manches pour en gagner.`;
+  const essaie = essaiEnCours(), ok = !essaie && finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; moi.pieces += GAIN; garder(); montrerPieces(); setTimeout(() => son.jouer('point', 1), 500); }
+  p.classList.toggle('rien', !ok); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); p.children[1].textContent = ok ? `+${GAIN} pièces` : 'Pas de pièces'; p.children[2].textContent = essaie ? 'Le mode Test ne rapporte rien.' : ok ? `Tu en as ${moi.pieces}.` : `Joue au moins ${MANCHES_MINI} manches pour en gagner.`;
 }
 // Après chaque manche : qui a gagné, et les gagnants sur l'estrade.
 function montrerVictoire(je) {
@@ -363,7 +365,7 @@ function evenements(je) {
     else if (type === 'entendu') { son.jouer('entendu', Math.max(.16, loin), pan); if (d < 460) annoncer('Elle a entendu'); }
     else if (type === 'brouille') { if (moiMeme) { annoncer('Pouvoir brouillé !'); son.jouer('brouilleur', .8); } else if (d < 500) eff('mot', 1, 'Bzzzt'); }
     else if (type === 'emote') { if (b >= 0 && b < EMOTES.length) { gestes.set(a, { e: b | 0, t: performance.now() / 1000 }); } }
-    else if (type === 'fin') { finies++; if (je) { if (a < 0 && je.vivant && je.eq !== vue.eqChasse) moi.stats.tenues++; compter('manches'); } gestes.clear(); son.jouer(a < 0 ? 'cloche' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; annoncer(je?.vivant && je.eq !== vue.eqChasse ? 'Minuit pile ! Tu as tenu, +1 point' : 'Minuit pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : 'Minuit pile') : 'Tout le monde est trouvé'); }, 6800); }
+    else if (type === 'fin') { finies++; if (je) { if (a < 0 && je.vivant && je.eq !== vue.eqChasse) compter('tenues'); compter('manches'); } gestes.clear(); son.jouer(a < 0 ? 'cloche' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; annoncer(je?.vivant && je.eq !== vue.eqChasse ? 'Minuit pile ! Tu as tenu, +1 point' : 'Minuit pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : 'Minuit pile') : 'Tout le monde est trouvé'); }, 6800); }
     else if (type === 'victoire') son.jouer('victoire');
   }
 }
@@ -511,7 +513,7 @@ function boucle(ms) {
   if (ecran === 'salon' || (ecran === 'perso' && avant === 'salon')) { if (ecran === 'salon') salonAJour(); if (vue && vue.phase !== 'attente' && vue.phase !== 'match') { va('jeu'); son.musique('partie'); } }
   const enJeu = vue && vue.phase !== 'attente' && ['jeu', 'fin', 'menuPause'].includes(ecran);
   if (!enJeu) { son.danger(0); // Derrière un menu, le décor se contente de quelques images par seconde.
-    attenteMenu += dt; const casier = ecran === 'perso' || (onglet !== 'Test' && ['Skins', 'Boutique', 'Gongs', 'Espace'].includes(fond)); if (attenteMenu < (ecran === 'accueil' ? 1 / 45 : casier && ecran === 'perso' ? .05 : .25)) return; $('scene3d').style.visibility = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); if (casier) casier3D(t, fond === 'Boutique' && ecran !== 'perso' && dansVu('s') ? +dansVu('s').slice(1) : fond === 'Boutique' && ecran !== 'perso' && dansVu('t') ? +dansVu('t').slice(1) >> 4 : moi.perso, fond === 'Boutique' && ecran !== 'perso' && (dansVu('t') || dansVu('s')) ? (dansVu('t') || 't0').slice(1) & 15 : moi.tenue, apercu, fond === 'Boutique' && ecran !== 'perso'); else fondJeu(t, attenteMenu); attenteMenu = 0; return; }
+    if (ecran === 'accueil' && onglet === 'Gongs') return; attenteMenu += dt; const casier = ecran === 'perso' || (onglet !== 'Test' && ['Skins', 'Boutique', 'Espace'].includes(fond)); if (attenteMenu < (ecran === 'accueil' ? 1 / 45 : casier && ecran === 'perso' ? .05 : .25)) return; $('scene3d').style.visibility = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); if (casier) casier3D(t, fond === 'Boutique' && ecran !== 'perso' && dansVu('s') ? +dansVu('s').slice(1) : fond === 'Boutique' && ecran !== 'perso' && dansVu('t') ? +dansVu('t').slice(1) >> 4 : moi.perso, fond === 'Boutique' && ecran !== 'perso' && (dansVu('t') || dansVu('s')) ? (dansVu('t') || 't0').slice(1) & 15 : moi.tenue, apercu, fond === 'Boutique' && ecran !== 'perso', fond === 'Espace' && ecran !== 'perso' ? 'espace' : ''); else fondJeu(t, attenteMenu); attenteMenu = 0; return; }
   if (vue.phase === 'match' && ecran !== 'fin') finMatch(); if (vue.phase !== 'match' && ecran === 'fin') { va('jeu'); son.musique('partie'); }
   dessinerPartie(t, dt);
   // Si l'appareil peine, on dessine un peu moins fin plutôt que de saccader.

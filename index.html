@@ -21,18 +21,19 @@
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="piece" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="18" fill="#8a5a12"/><circle cx="20" cy="19" r="18" fill="#e8b93c" stroke="#1d1a1c" stroke-width="2.5"/><circle cx="20" cy="19" r="12.5" fill="#ffd95e" stroke="#b98420" stroke-width="2"/><path d="M20 19V10M20 19l-3.2-5.6" stroke="#1d1a1c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="2.2" fill="#e2503f"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gong" viewBox="0 0 200 200"><g stroke="#17131c" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"><path d="M14 66C4 88 4 116 14 138M186 66c10 22 10 50 0 72" fill="none" stroke-width="13"/><path d="M14 66C4 88 4 116 14 138M186 66c10 22 10 50 0 72" fill="none" stroke="#ffd45e" stroke-width="5"/><path d="M68 34C70 12 84 6 100 6s30 6 32 28" fill="none" stroke-width="15"/><path d="M68 34C70 12 84 6 100 6s30 6 32 28" fill="none" stroke="#f7ecce" stroke-width="5"/><circle cx="100" cy="112" r="76" fill="#4f2f96"/><circle cx="100" cy="105" r="76" fill="#8a5be0"/><circle cx="100" cy="106" r="58" fill="#a67af0" stroke-width="5"/><path d="M46 80a60 60 0 0 1 38-32" stroke="#e2d0ff" stroke-width="8" fill="none"/><ellipse cx="77" cy="98" rx="16" ry="18" fill="#fff"/><ellipse cx="123" cy="98" rx="16" ry="18" fill="#fff"/><circle cx="82" cy="101" r="7" fill="#17131c" stroke-width="0"/><circle cx="118" cy="101" r="7" fill="#17131c" stroke-width="0"/><path d="M56 76l34 12M144 76l-34 12" stroke-width="11"/><path d="M74 136c8-12 44-12 52 0 2 12-8 16-26 16s-28-4-26-16z" fill="#2a1450"/><path d="M82 131h36l-3 8H85z" fill="#fff" stroke-width="4"/></g></symbol><symbol id="piece" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="18" fill="#8a5a12"/><circle cx="20" cy="19" r="18" fill="#e8b93c" stroke="#1d1a1c" stroke-width="2.5"/><circle cx="20" cy="19" r="12.5" fill="#ffd95e" stroke="#b98420" stroke-width="2"/><path d="M20 19V10M20 19l-3.2-5.6" stroke="#1d1a1c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="2.2" fill="#e2503f"/></symbol></svg>
 <canvas id="scene3d"></canvas>
 <canvas id="toile"></canvas>
 
 <section id="accueil" class="ecran">
+  <div id="fondGong" aria-hidden="true"><i></i><i></i><i></i><svg><use href="#gong"/></svg></div>
   <button class="coin gauche" data-onglet="Test">Test</button>
   <button class="coin droite" data-onglet="Reglages" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3a8 8 0 0 1 2 .9l2.7-1.6 2.8 2.8-1.6 2.6a8 8 0 0 1 .9 2.1l3 .7v3.9l-3 .7a8 8 0 0 1-.9 2l1.6 2.7-2.8 2.8-2.6-1.6a8 8 0 0 1-2.1.9L14 23h-4l-.6-3a8 8 0 0 1-2-.9l-2.7 1.6-2.8-2.8 1.6-2.6a8 8 0 0 1-.9-2.1L-.4 13V9.5l3-.6a8 8 0 0 1 .9-2L1.9 4.2 4.7 1.4 7.300 3a8 8 0 0 1 2.1-.9zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
   <div class="bourse" aria-label="Tes pièces"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b></div>
   <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Un cache-cache qui change de jeu à chaque manche.</p></div>
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
-      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div></div>
+      <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small>De l'XP, des récompenses. Bientôt.</small></span></button>
       <button class="gros" id="jouer">Jouer<small>Contre des robots</small></button>
       <div class="rang"><button id="inviterAmis">Inviter des amis<small>Tu crées la partie</small></button><button data-va="enligne">Rejoindre<small>Tu as un code</small></button></div>
       <button class="petit" data-va="aide">Règles du jeu</button>
@@ -118,7 +119,7 @@
 <section id="enligne" class="ecran panneau" hidden>
   <div class="carte">
     <h2>Rejoindre une partie</h2>
-    <label for="nom">Ton nom</label><input id="nom" class="nom" maxlength="10" autocomplete="off" placeholder="Ton nom">
+    <p>Tu joueras sous le nom <b id="monNom"></b>. Tu peux le changer dans Mon espace.</p>
     <label for="code">Le code à 4 lettres</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
     <button class="gros" id="rejoindre">Rejoindre</button>
     <button id="creer">Je n'ai pas de code, je crée la partie</button>
@@ -180,6 +181,7 @@
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>
+<dialog id="passeInfo" aria-labelledby="passeTitre"><h2 id="passeTitre">Pass des Nuits</h2><p>Il arrive bientôt. Tu joues, tu gagnes de l'XP, et chaque nuit passée débloque une récompense.</p><div><button class="petit" id="passeOk">D'accord</button></div></dialog>
 <dialog id="achat" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button></div></dialog>
 </body>
 </html>

@@ -281,6 +281,7 @@ function decorCasier(g) {
   for (let i = -5; i <= 5; i++) { const o = doubler(meuble3D('casiers')); o.position.set(i * 80, 0, -74); g.add(o); } tapis(g, '#e2503f');
 }
 function tapis(g, k, r = 44) { const o = new THREE.Mesh(new THREE.CircleGeometry(r, 48), uni(k)); o.rotation.x = -PI / 2; o.position.y = .6; o.receiveShadow = true; const b = new THREE.Mesh(new THREE.RingGeometry(r * .82, r * .89, 48), uni('#f7ecce')); b.rotation.x = -PI / 2; b.position.y = .9; g.add(o, b); }
+function decorEspace(g) { const sol = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1400), uni('#c9574a')); sol.rotation.x = -PI / 2; sol.receiveShadow = true; g.add(sol); tapis(g, '#1f8f83'); }
 function decorBleu(g) { const sol = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1400), uni('#1f63d8')); sol.rotation.x = -PI / 2; sol.receiveShadow = true; g.add(sol); tapis(g, '#e8b93c'); }
 // La scène de victoire : estrade, grande horloge, guirlande et confettis. k : la couleur des gagnants.
 const decorVictoire = k => g => {
@@ -291,7 +292,7 @@ const decorVictoire = k => g => {
   const n = 170, cf = new THREE.InstancedMesh(new THREE.PlaneGeometry(6, 9), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), n), l = []; for (let i = 0; i < n; i++) { l.push([(Math.random() - .5) * 760, Math.random() * 420, (Math.random() - .7) * 260, 40 + Math.random() * 60, Math.random() * 6]); cf.setColorAt(i, new THREE.Color(c[i % 4])); } cf.frustumCulled = false; g.add(cf);
   const m = new THREE.Matrix4(), q = new THREE.Euler(); g.anim = t => { l.forEach(([x, y, z, v, a], i) => { q.set(t * 3 + a, t * 2 + a, a); m.makeRotationFromEuler(q); m.setPosition(x + Math.sin(t + a) * 20, 420 - (y + t * v) % 420, z); cf.setMatrixAt(i, m); }); cf.instanceMatrix.needsUpdate = true; };
 };
-const DECORS = { casier: [decorCasier, '#f2c46a'], boutique: [decorBleu, '#1f63d8'], caches: [decorVictoire('#2f9c86'), '#0c2224'], chasseur: [decorVictoire('#c23a2c'), '#1c1418'] };
+const DECORS = { casier: [decorCasier, '#f2c46a'], boutique: [decorBleu, '#1f63d8'], espace: [decorEspace, '#c9574a'], caches: [decorVictoire('#2f9c86'), '#0c2224'], chasseur: [decorVictoire('#c23a2c'), '#1c1418'] };
 function entrer(nom, t) {
   if (plateau === nom) return; if (plateau) sc.remove(scenes[plateau]);
   // La carte et ses occupants s'effacent. Elle sera reconstruite au retour.
@@ -327,8 +328,8 @@ function jouer3D(a, x, z, t, emote, ry) { const r = poser(a, x, z, t, emote, ry)
 const vedette = (id, perso, tenue, t) => { let a = poseurs.get(id); if (!a || a.n !== perso || a.tenue !== tenue) { if (a) oter(a); a = acteur(perso, tenue); a.tour = t; poseurs.set(id, a); } a.vu = t; return a; };
 const menage = t => { for (const [id, a] of poseurs) if (a.vu !== t) { oter(a); poseurs.delete(id); } };
 // Mon personnage tout seul : casier, ou fond bleu de la boutique.
-export function casier3D(t, perso, tenue = 0, emote = null, bleu = false) {
-  if (!rendu || !LL) return; entrer(bleu ? 'boutique' : 'casier', t);
+export function casier3D(t, perso, tenue = 0, emote = null, bleu = false, lieu = '') {
+  if (!rendu || !LL) return; entrer(lieu || (bleu ? 'boutique' : 'casier'), t);
   const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = jouer3D(a, 0, 0, t, emote && t - emote.t < DUREE ? emote : bleu ? null : { e: 0, t: t - t % 9, muet: true }, Math.sin(t * .8) * (emote && t - emote.t < DUREE ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
   const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
   lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
