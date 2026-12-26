@@ -35,7 +35,7 @@ export class Robot {
           const k = N.malin ? Math.min(.9, this.vuT + .25) : 0, s = this.suite; let x = s.x + this.elan[0] * k, y = s.y + this.elan[1] * k; if (k && !voit(m, s.x, s.y, x, y)) { x = s.x; y = s.y; }
           this.aller(m, this.sous(m, x, y)); if (this.vuT > .5 && this.arrive(j)) { this.vuT = 9; this.but = null; } }
         else {
-          for (const e of P.ev) if (e[0] > this.ev) { this.ev = e[0]; if (e[1] === 'couloir' && Math.hypot(e[2] - j.x, e[3] - j.y) < 1100 && Math.random() < N.oreille[1] + .1) this.aller(m, this.sous(m, e[2], e[3])); if ((e[1] === 'pas' || e[1] === 'sonnerie') && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < N.oreille[0] && Math.random() < N.oreille[1] && !P.joueurs.some(q => q.id === e[4] && q.eq === j.eq)) this.aller(m, this.sous(m, e[2], e[3])); }
+          for (const e of P.ev) if (e[0] > this.ev) { this.ev = e[0]; if (e[1] === 'cri' && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < 900 && Math.random() < N.oreille[1] + .25) this.aller(m, this.sous(m, e[2], e[3])); if (e[1] === 'couloir' && Math.hypot(e[2] - j.x, e[3] - j.y) < 1100 && Math.random() < N.oreille[1] + .1) this.aller(m, this.sous(m, e[2], e[3])); if ((e[1] === 'pas' || e[1] === 'sonnerie') && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < N.oreille[0] && Math.random() < N.oreille[1] && !P.joueurs.some(q => q.id === e[4] && q.eq === j.eq)) this.aller(m, this.sous(m, e[2], e[3])); }
           if (j.cd <= 0 && Math.random() < .06 * N.pouvoir) this.p++;
         }
       } else if (this.vuT < .6 || (this.but === null)) {

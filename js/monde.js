@@ -9,7 +9,8 @@ export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophon
   'conserves', 'caddie', 'cageot', 'theiere', 'poire',
   'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise',
   'corail', 'coquillage', 'anemone', 'champignon', 'souche', 'buisson', 'chevalet',
-  'pupitre', 'globe', 'squelette', 'cartable', 'ballon', 'tambour'];
+  'pupitre', 'globe', 'squelette', 'cartable', 'ballon', 'tambour',
+  'chandelier', 'poupee', 'balai'];
 
 // Les zones. V et Z : murs verticaux et horizontaux, avec leurs passages. eau : on ne passe pas, mais on voit à travers.
 // obj : numéros dans OBJETS. Pour ajouter une zone, copie un bloc et change les valeurs.
@@ -152,7 +153,7 @@ export const ZONES = [
       { nom: 'Le verger', x: 1, y: 15, w: 8, h: 8, sol: '#5f8a4c', style: 'herbe', obj: [22, 2, 24] },
       { nom: 'L’atelier', x: 27, y: 15, w: 8, h: 8, sol: '#a8553f', style: 'planches', obj: [39, 39, 12] }],
     centre: { x: 10, y: 1, w: 16, h: 22 } },
-  { nom: 'L’heure de colle', style: 'ecole', regle: 'couloir', genre: 'École', nouvelle: true, large: 72, duree: 120, cache: 18, consigne: 'Deux minutes, et deux fois plus grand. Courir dans le couloir s’entend partout, sauf quand la cloche sonne.', nuit: '', mur: ['#f3e3bf', '#3f8f86', '#c9794a'], sol: ['#d8c39a', '#c4a878'], hall: [43, 31, 2, 43], grands: ['casiers', 'casiers'],
+  { nom: 'L’heure de colle', style: 'ecole', regle: 'couloir', genre: 'École', large: 72, duree: 120, cache: 18, consigne: 'Deux minutes, et deux fois plus grand. Courir dans le couloir s’entend partout, sauf quand la cloche sonne.', nuit: '', mur: ['#f3e3bf', '#3f8f86', '#c9794a'], sol: ['#d8c39a', '#c4a878'], hall: [43, 31, 2, 43], grands: ['casiers', 'casiers'],
     // Un couloir de 70 cases, large de 6, onze salles, au moins deux sorties par salle.
     V: [[16, 1, 8, [3]], [28, 1, 8, [6]], [40, 1, 8, [2]], [52, 1, 8, [6]], [60, 1, 8, [3]], [20, 17, 22, [19]], [28, 17, 22, [17]], [39, 17, 22, [21]], [50, 17, 22, [18]]],
     Z: [[9, 1, 70, [4, 5, 13, 19, 26, 31, 38, 43, 50, 55, 58, 63, 69]], [16, 1, 70, [4, 5, 17, 23, 26, 31, 37, 42, 48, 54, 55, 67]]],
@@ -170,6 +171,22 @@ export const ZONES = [
       { nom: 'Dessin', x: 40, y: 17, w: 10, h: 6, sol: '#8f8a7a', style: 'planches', obj: [39, 39, 12, 3], grands: ['paravent', 'armoire'], ardoise: ['Dessinez ce que', 'vous ne voyez pas'] },
       { nom: 'La bibliothèque', x: 51, y: 17, w: 20, h: 6, sol: '#5f7f6f', style: 'parquet', obj: [0, 1, 41], grands: ['biblio', 'biblio'], nb: 9 }],
     centre: { x: 1, y: 10, w: 70, h: 6, style: 'dalles', nb: 0, densite: .3 } },
+  { nom: 'L’hôtel Sans Retour', style: 'horreur', regle: 'oreille', genre: 'Horreur, première personne', consigne: 'Elle est aveugle, mais elle entend tout. Marche. Ne crie pas.', nuit: 'rgba(30,12,14,.8)', mur: ['#5a1f22', '#3a1a16', '#1c0f0e'], sol: ['#5a2a26', '#41201d'], hall: [32, 46, 2, 46], grands: ['armoire', 'baldaquin'], densite: .85,
+    // Deux couloirs parallèles, un grand hall, et des chambres qui communiquent deux par deux.
+    V: [[7, 1, 6, [4]], [14, 1, 6, []], [21, 1, 6, [3]], [28, 1, 6, [4]], [7, 18, 22, [20]], [14, 18, 22, [19]], [21, 18, 22, []], [28, 18, 22, [20]]],
+    Z: [[7, 1, 34, [3, 10, 17, 19, 24, 31]], [17, 1, 34, [4, 10, 16, 19, 25, 31]]], plein: [[3, 11, 7, 3], [26, 11, 7, 3]],
+    salles: [
+      { nom: 'Chambre 11', x: 1, y: 1, w: 6, h: 6, sol: '#4f2a2a', style: 'parquet', obj: [47, 1, 0], nb: 2 },
+      { nom: 'Chambre 12', x: 8, y: 1, w: 6, h: 6, sol: '#4a2c26', style: 'parquet', obj: [32, 5, 1], nb: 2 },
+      { nom: 'La réception', x: 15, y: 1, w: 6, h: 6, sol: '#5a3626', style: 'parquet', obj: [32, 32, 48], nb: 1 },
+      { nom: 'Chambre 14', x: 22, y: 1, w: 6, h: 6, sol: '#4f2a2a', style: 'parquet', obj: [47, 0, 3], nb: 2 },
+      { nom: 'Chambre 13', x: 29, y: 1, w: 6, h: 6, sol: '#3a1a1a', style: 'parquet', obj: [47, 47, 13], nb: 2 },
+      { nom: 'La cuisine', x: 1, y: 18, w: 6, h: 5, sol: '#4a4a42', style: 'damier', obj: [48, 11, 4], grands: ['armoire', 'frigo'], nb: 1 },
+      { nom: 'La buanderie', x: 8, y: 18, w: 6, h: 5, sol: '#444840', style: 'dalles', obj: [48, 22, 4], grands: ['armoire', 'armoire'], nb: 1 },
+      { nom: 'Le salon', x: 15, y: 18, w: 6, h: 5, sol: '#4a2c26', style: 'parquet', obj: [5, 0, 46], grands: ['piano', 'biblio'], nb: 1 },
+      { nom: 'La nurserie', x: 22, y: 18, w: 6, h: 5, sol: '#4f3a3a', style: 'parquet', obj: [47, 6, 8], nb: 1 },
+      { nom: 'La cave', x: 29, y: 18, w: 6, h: 5, sol: '#33302c', style: 'dalles', obj: [11, 13, 4], grands: ['armoire', 'armoire'], nb: 1 }],
+    centre: { x: 1, y: 8, w: 34, h: 9, style: 'parquet', nb: 2, densite: .45 } },
   { nom: 'La borne', style: 'arcade', regle: 'turbo', genre: 'Jeu d’arcade', consigne: 'Pouvoirs rechargés en 4 secondes. Bon courage.', nuit: '', mur: ['#e8793a', '#7a2f1c', '#ffb45c'], sol: ['#233a2e', '#1b2d26'], hall: [11, 4, 2, 9], grands: ['borne', 'stand'],
     V: [[6, 3, 8, []], [11, 5, 10, [7]], [24, 5, 10, [7]], [29, 3, 8, []], [6, 15, 20, []], [11, 13, 18, [16]], [24, 13, 18, [16]], [29, 15, 20, []]],
     Z: [[3, 14, 21, [17, 18]], [20, 14, 21, [17, 18]], [7, 15, 20, []], [16, 15, 20, []]],

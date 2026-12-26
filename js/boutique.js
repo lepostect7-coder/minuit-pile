@@ -1,0 +1,16 @@
+// Tout ce qui s'achète avec les pièces du jeu. 0 : gratuit pour tout le monde.
+// Les tenues et les skins suivent l'ordre de TENUES et PERSOS (regles.js).
+export const PRIX_TENUES = [0, 90, 0, 0, 140, 40, 190, 0, 60, 110, 160, 210];
+export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 120, 160];
+// Les bruits : la catégorie est prête, la liste est vide en attendant ceux de Tim et Iwan.
+// Pour en ajouter un : { nom, prix, mot (affiché en jeu), texte } ici, et le son dans son.js sous le nom cri0, cri1… (16 au plus).
+export const REPOS_CRI = 8;
+export const CRIS = [];
+// Un pack coûte un quart de moins que ses articles séparés. T : une tenue pour TOUS les skins, e : emote, c : bruit, s : skin, avec le numéro.
+// La tenue pour tous compte comme deux fois son prix normal.
+export const POUR_TOUS = 2;
+export const PACKS = [
+  { nom: 'Pack Frisson', texte: 'Le vampire, avec de quoi se moquer.', dans: ['T10', 'e3', 'e4'] },
+  { nom: 'Pack Far West', texte: 'Le cow-boy qui n’a même pas transpiré.', dans: ['T9', 'e8'] },
+  { nom: 'Pack Grande bouffe', texte: 'Le cuistot, et son dessert.', dans: ['T8', 'e7'] },
+  { nom: 'Pack Abysses', texte: 'Octave la pieuvre, dans son élément.', dans: ['s8', 'e2', 'e1'] }];

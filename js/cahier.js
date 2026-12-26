@@ -22,6 +22,7 @@ const DESSINS = {
   horloge(c, k, s) { boite(c, -26, -66, 52, 66, k, '#8f4a3c'); crayon(c, 0, -90, 33, 33, k, '#8f4a3c'); rond(c, 0, -90, 27, 27, k + 5, '#fff'); for (let i = 0; i < 12; i++) { const a = i * PI / 6; ligne(c, Math.cos(a) * 20, -90 + Math.sin(a) * 20, Math.cos(a) * 24, -90 + Math.sin(a) * 24, k + i, .8); } const a = -PI / 2 - (s.total ? s.reste / s.total : 0) * PI * 2; c.lineWidth = 3.4; ligne(c, 0, -90, 0, -103, k + 40, .8); c.strokeStyle = '#d8463f'; ligne(c, 0, -90, Math.cos(a) * 19, -90 + Math.sin(a) * 19, k + 41, .8); },
   boite(c, k) { boite(c, -12, -20, 24, 21, k, '#d8463f'); c.strokeStyle = '#c99a00'; c.lineWidth = 3; ligne(c, 0, -20, 0, 1, k + 9); ligne(c, -12, -10, 12, -10, k + 10); rond(c, -5, -24, 5, 4, k + 11); rond(c, 5, -24, 5, 4, k + 12); },
   portail(c, k) { boite(c, -19, -62, 38, 64, k, '#e4b548'); c.fillStyle = '#8fe6d2'; c.fillRect(-13, -56, 26, 52); rond(c, 0, -30, 8 + g * 2, 14 + g * 3, k + 5); },
+  colle(c, k) { crayon(c, 0, 0, 34, 14, k, '#8fd65a'); rond(c, 0, 0, 36, 15, k + 1); },
   tapette(c, k) { boite(c, -10, -10, 20, 16, k, '#c0935a'); rond(c, 0, -2, 5, 4, k + 5, '#ffd45e'); ligne(c, -10, -6, 10, -6, k + 6); },
   banane(c, k) { c.lineWidth = 4; c.strokeStyle = '#d9ab00'; for (const [x, y] of [[-12, 4], [12, 4], [-6, -8], [7, -8]]) ligne(c, 0, -3, x, y, k + x); },
   reveil(c, k) { crayon(c, 0, -10, 10, 10, k, '#e2503f'); rond(c, 0, -10, 10, 10, k); ligne(c, 0, -10, 0, -16, k + 3); ligne(c, 0, -10, 5, -10, k + 4); rond(c, -7, -21, 4, 3, k + 5); rond(c, 7, -21, 4, 3, k + 6); },
@@ -29,13 +30,13 @@ const DESSINS = {
 const dessin = (c, t, k, s) => { c.strokeStyle = GRIS; c.lineWidth = 2.2; c.lineCap = c.lineJoin = 'round'; (DESSINS[t] || DESSINS.caisse)(c, k, s); };
 
 // Des bonshommes d'enfant, reconnaissables à leurs oreilles.
-const COUL = ['#e0a800', '#54495f', '#2f8f83', '#6d9a3b', '#4f7fa8', '#2f3d52', '#dd7434', '#7fae5c'];
+const COUL = ['#e0a800', '#54495f', '#2f8f83', '#6d9a3b', '#4f7fa8', '#2f3d52', '#dd7434', '#7fae5c', '#8a5cb8', '#4fa08f'];
 function bonhomme(c, p, t) {
   const n = p.perso, k = n * 50, w = Math.sin(p.pas) * p.mv, gch = Math.cos(p.dir) < -.1 ? -1 : 1; c.strokeStyle = GRIS; c.lineWidth = 2.4; c.lineCap = 'round'; c.save(); if (p.envol !== undefined) { c.translate(0, -p.envol * 130); c.rotate(p.envol * 12); c.scale(1 - p.envol * .8, 1 - p.envol * .8); } c.scale(gch * (p.eff === 'rikiki' ? .5 : 1.15), p.eff === 'rikiki' ? .5 : 1.15); if (p.fige) c.rotate(Math.sin(t * 14) * .12); if (p.eff === 'glissade' || p.eff === 'glisse') { c.translate(0, -6); c.rotate(1.3); }
   if (p.eff === 'carapace') { crayon(c, 0, -10, 16, 12, k, '#8a5f3c'); rond(c, 0, -10, 17, 13, k); rond(c, 0, -10, 7, 5, k + 1); c.restore(); return; }
   ligne(c, 0, -12, -5 + w * 8, 4, k); ligne(c, 0, -12, 5 - w * 8, 4, k + 1); crayon(c, 0, -17, 7, 9, k, COUL[n]); rond(c, 0, -17, 7, 9, k + 2); const bras = p.peur ? -15 : 5; ligne(c, -6, -20, -14, -20 + bras + w * 4, k + 3); if (p.lampe) { ligne(c, 6, -20, 15, -19, k + 4); rond(c, 18, -16, 4, 5, k + 5, '#ffe08a'); } else ligne(c, 6, -20, 14, -20 + bras - w * 4, k + 4);
   const o = (x, y, a, b) => rond(c, x, y, a, b, k + x, '#fbf8ee'), pointe = s => { ligne(c, s * 4, -46, s * 11, -55, k + s); ligne(c, s * 11, -55, s * 12, -41, k + s + 5); };
-  if (n === 0) { o(-9, -46, 4, 4); o(9, -46, 4, 4); } if (n === 4) { o(-12, -46, 7, 7); o(12, -46, 7, 7); } if (n === 1 || n === 6 || n === 2) { pointe(-1); pointe(1); }
+  if (n === 0) { o(-9, -46, 4, 4); o(9, -46, 4, 4); } if (n === 9) { o(-6, -56, 4, 13); o(6, -56, 4, 13); } if (n === 8) o(0, -48, 11, 10); if (n === 4) { o(-12, -46, 7, 7); o(12, -46, 7, 7); } if (n === 1 || n === 6 || n === 2) { pointe(-1); pointe(1); }
   rond(c, 0, -37, 12.5, 11, k + 6, '#fbf8ee'); crayon(c, 0, -37, 11, 10, k + 7, COUL[n]); c.fillStyle = '#fff'; for (const s of [-1, 1]) { rond(c, 2 + s * 4.6, n === 3 ? -45 : -39, 3.6, 3.8, k + 8 + s, '#fff'); c.fillStyle = GRIS; c.beginPath(); c.arc(3 + s * 4.6, n === 3 ? -45 : -39, 1.5, 0, 7); c.fill(); }
   if (p.bulle) { c.strokeStyle = '#3f9ab8'; rond(c, 0, -26, 30, 32, k + 30); }
   if (n === 3) { ligne(c, -9, -51, 9, -51, k + 12); boite(c, -5, -61, 10, 9, k + 13, '#3a2c35'); } if (n === 5) { c.strokeStyle = '#e08a00'; ligne(c, 10, -36, 18, -33, k + 14); ligne(c, 18, -33, 10, -31, k + 15); } else ligne(c, 0, -31, 7, p.peur ? -29 : -32, k + 16, 2); if (n === 7) { rond(c, -2, -50, 5, 4, k + 17); rond(c, -2.6, -39, 5, 5, k + 18); rond(c, 6.6, -39, 5, 5, k + 19); }

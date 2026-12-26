@@ -1,4 +1,6 @@
 // Les règles du jeu. Seul l'hôte fait tourner cette partie ; les autres reçoivent une « photo ».
+import { CRIS, REPOS_CRI } from './boutique.js';
+import { EMOTES } from './emotes.js';
 import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
 export const CACHE = 12, CHASSE = 60, FIN = 13, RECHARGE = 14, MAX_JOUEURS = 6;
@@ -12,6 +14,8 @@ export const PERSOS = [
   { nom: 'Igor', espece: 'manchot', mot: 'Glisse mieux qu’il ne marche.', proie: ['glissade', 'Glissade', 'Tu files sur le ventre, très vite, tout droit.', .6], chasse: ['froid', 'Coup de froid', 'Les cachés proches marchent au ralenti 3 secondes.', 0] },
   { nom: 'Rosalie', espece: 'renarde', mot: "Tu l'as vue ? Trop tard.", proie: ['terrier', 'Terrier', 'Tu disparais et tu ressors loin du chasseur.', 0], chasse: ['lasso', 'Lasso', 'Vise un caché devant toi et tire-le jusqu’à toi.', 0] },
   { nom: 'Huguette', espece: 'tortue', mot: '142 ans. Ne perd jamais.', proie: ['carapace', 'Carapace', 'Rentre dans ta carapace 5 secondes. Celui qui te tape est sonné.', 5], chasse: ['seisme', 'Coup de canne', 'Tout tremble : les déguisés et les invisibles se dévoilent.', 0] },
+  { nom: 'Octave', espece: 'pieuvre', mot: 'Huit bras, zéro excuse.', proie: ['encrier', 'Jet d’encre', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['aspire', 'Tourbillon', 'Tous les cachés que tu vois de près sont tirés vers toi.', 0] },
+  { nom: 'Biscotte', espece: 'lapine', mot: 'Toujours en retard. Toujours.', proie: ['galop', 'Grand galop', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['oreilles', 'Grandes oreilles', 'Pendant 4 secondes, tu entends où sont tous ceux qui bougent.', 4] },
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -24,10 +28,13 @@ export const GADGETS = {
   bulle: ['Bulle', 'tu es protégé', 'Pendant 8 secondes, la première attaque éclate la bulle au lieu de t’attraper.'],
   echange: ['Échangeur', 'change de place', 'Tu échanges ta place avec un autre caché, au hasard. Jamais avec le chasseur.'],
   flash: ['Flash', 'éblouis ceux d’en face', 'Les adversaires devant toi ne voient plus rien pendant 2 secondes.'],
+  colle: ['Colle', 'pose une flaque', 'Une grande flaque collante. Les adversaires y marchent au ralenti.'],
+  brouilleur: ['Brouilleur', 'coupe leurs pouvoirs', 'Les adversaires ne peuvent plus utiliser leur pouvoir pendant 8 secondes.'],
+  radar: ['Radar', 'repère tes adversaires', 'Pendant 5 secondes, tu vois où sont les adversaires.'],
   ressort: ['Ressort', 'saute par-dessus tout', 'Tu bondis par-dessus un mur ou un meuble.'],
 };
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
-export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël'];
+export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot'];
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.
@@ -83,7 +90,9 @@ export class Partie {
     }
   }
   chasse(j) { return j.eq === this.eqChasse; }
-  dire(type, x, y, a = 0, b = 0) { this.ev.push([++this.evId, type, Math.round(x), Math.round(y), a, b, this.temps]); }
+  // Ce que la créature de l'hôtel entend, et de combien loin.
+  bruit(type, x, y, loin = { pas: 330, cri: 2000, coup: 420, attrape: 600, sonnerie: 900, pouf: 260 }[type]) { const g = this.gardien; if (g && loin && this.regle === 'oreille' && g.repos <= 0 && Math.hypot(x - g.x, y - g.y) < loin && !(g.colere > 0 && type === 'pas' && Math.hypot(g.but?.[0] - g.x, g.but?.[1] - g.y) < Math.hypot(x - g.x, y - g.y))) { if (g.colere <= 0) this.dire('entendu', g.x, g.y); g.colere = 3.5; g.but = [x, y]; g.pense = 0; } }
+  dire(type, x, y, a = 0, b = 0) { this.bruit(type, x, y); this.ev.push([++this.evId, type, Math.round(x), Math.round(y), a, b, this.temps]); }
 
   // total : nombre de manches choisi par les joueurs. 0 = sans fin.
   nouveauMatch(garder = false) { this.joueurs.forEach(j => { if (!garder) j.score = 0; j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); if (!this.manche) { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = ZONES.map((_, k) => k).filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.nouvelleManche(); }
@@ -100,7 +109,7 @@ export class Partie {
     this.phase = 'cache'; this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
-      Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0 });
+      Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0 });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
       [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
       j.dir = a;
@@ -127,9 +136,10 @@ export class Partie {
         continue;
       }
       for (const j of this.joueurs) {
-        if (!j.vivant || Math.hypot(j.x - c.x, j.y - c.y) > (c.t === 'boite' ? 46 : 30)) continue;
+        if (!j.vivant || Math.hypot(j.x - c.x, j.y - c.y) > (c.t === 'boite' ? 46 : c.t === 'colle' ? 48 : 30)) continue;
         if (c.t === 'boite') { if (j.gad.length >= POCHES || (this.phase === 'cache' && this.chasse(j))) continue; const l = NOMS_GADGETS.filter(k => !j.gad.includes(k) && (k !== 'echange' || (this.joueurs.length > 2 && !this.chasse(j)))), g = l[Math.floor(this.r() * l.length)]; j.gad.push(g); this.dire('trouve', c.x, c.y, j.id, g); c.t = 'attente'; c.r = 10; break; }
         if (j.eq === c.eq || j.eff === 'carapace') continue;
+        if (c.t === 'colle') { if (j.lent < .3) this.dire('zip', j.x, j.y, j.id); j.lent = Math.max(j.lent, 1); continue; }
         if (c.t === 'tapette') { j.fige = 2; j.eff = ''; j.effR = 0; this.dire('clac', c.x, c.y, j.id); this.dire('echo', c.x, c.y, c.eq); } else { j.eff = 'glisse'; j.effR = .5; this.dire('zip', c.x, c.y, j.id); }
         this.choses = this.choses.filter(q => q !== c); break;
       }
@@ -162,7 +172,7 @@ export class Partie {
     const g = this.gardien, m = this.monde; g.repos = Math.max(0, g.repos - dt); g.colere = Math.max(0, g.colere - dt); if (g.repos > 0) return;
     if ((g.pense -= dt) <= 0) {
       g.pense = .3;
-      const vus = this.joueurs.filter(j => j.vivant && !['invisible', 'deguise', 'carapace'].includes(j.eff)).map(j => [j, Math.hypot(j.x - g.x, j.y - g.y)]).filter(([j, d]) => d < 270 && (d < 70 || ecart(Math.atan2(j.y - g.y, j.x - g.x), g.dir) < 1.1) && voit(m, g.x, g.y, j.x, j.y) && !enfume(this.choses, g, j)).sort((a, b) => a[1] - b[1]);
+      const vus = this.regle === 'oreille' ? [] : this.joueurs.filter(j => j.vivant && !['invisible', 'deguise', 'carapace'].includes(j.eff)).map(j => [j, Math.hypot(j.x - g.x, j.y - g.y)]).filter(([j, d]) => d < 270 && (d < 70 || ecart(Math.atan2(j.y - g.y, j.x - g.x), g.dir) < 1.1) && voit(m, g.x, g.y, j.x, j.y) && !enfume(this.choses, g, j)).sort((a, b) => a[1] - b[1]);
       if (vus.length) { if (g.colere <= 0) this.dire('gardien', g.x, g.y); g.colere = 3; g.but = [vus[0][0].x, vus[0][0].y]; }
       else if (!g.but || Math.hypot(g.but[0] - g.x, g.but[1] - g.y) < 24) g.but = this.caseLoin([g], 200);
       const cx = Math.floor(g.but[0] / T), cy = Math.floor(g.but[1] / T); let i = cy * W + cx;
@@ -191,6 +201,9 @@ export class Partie {
     if (g === 'echange') { const caches = this.chasse(j) ? [] : autres.filter(q => !this.chasse(q)), q = caches[Math.floor(this.r() * caches.length)]; if (!q || this.phase === 'cache') { this.dire('vide', j.x, j.y, j.id); return; } this.dire('pouf', j.x, j.y); this.dire('pouf', q.x, q.y); [j.x, j.y, q.x, q.y] = [q.x, q.y, j.x, j.y]; j.vx = j.vy = q.vx = q.vy = 0; j.eff = q.eff = ''; j.effR = q.effR = 0; j.fige = q.fige = .5; this.dire('troc', q.x, q.y, j.id, q.id); }
     if (g === 'flash') for (const q of autres) if (q.eq !== j.eq && Math.hypot(q.x - j.x, q.y - j.y) < 380 && ecart(Math.atan2(q.y - j.y, q.x - j.x), j.dir) < 1.1 && voit(this.monde, j.x, j.y, q.x, q.y)) { q.fige = Math.max(q.fige, .7); q.aveugle = this.temps + 2; this.dire('aveugle', q.x, q.y, q.id); }
     if (g === 'bulle') j.bulle = 8;
+    if (g === 'radar') { j.radar = 5; j.echoT = 0; }
+    if (g === 'brouilleur') for (const q of autres) if (q.eq !== j.eq) { q.cd = Math.max(q.cd, 8); this.dire('brouille', q.x, q.y, q.id); }
+    if (g === 'colle') this.poser('colle', j.x, j.y, 25, j.eq);
     j.gad.splice(poche, 1);
     if (g === 'patins') j.vite = 6;
     else if (g === 'banane') for (const e of [-.7, 0, .7]) { const x = j.x - Math.cos(j.dir + e) * 44, y = j.y - Math.sin(j.dir + e) * 44, ok = libre(this.monde, x, y); if (ok || !e) this.poser('banane', ok ? x : j.x, ok ? y : j.y, 60, j.eq); }
@@ -221,7 +234,7 @@ export class Partie {
       return;
     }
     if (this.reste <= 0) {
-      if (this.phase === 'cache') { this.phase = 'chasse'; this.reste = this.monde.zone.duree || CHASSE; if (this.a('gardien')) { const [x, y] = this.caseLoin(this.joueurs, 380); this.gardien = { x, y, dir: 0, repos: 2, colere: 0, pense: 0, but: null, pas: 0 }; } if (this.a('mannequins')) for (let i = 0; i < 4; i++) { const [x, y] = this.caseLoin([...this.joueurs, ...this.mannequins], 220); this.mannequins.push({ x, y, dir: this.r() * 6, repos: 4 + i * 3, pas: 0, bouge: 0 }); } this.dire('ouverture', 0, 0); }
+      if (this.phase === 'cache') { this.phase = 'chasse'; this.reste = this.monde.zone.duree || CHASSE; if (this.a('gardien') || this.a('oreille')) { const [x, y] = this.caseLoin(this.joueurs, 380); this.gardien = { x, y, dir: 0, repos: 2, colere: 0, pense: 0, but: null, pas: 0 }; } if (this.a('mannequins')) for (let i = 0; i < 4; i++) { const [x, y] = this.caseLoin([...this.joueurs, ...this.mannequins], 220); this.mannequins.push({ x, y, dir: this.r() * 6, repos: 4 + i * 3, pas: 0, bouge: 0 }); } this.dire('ouverture', 0, 0); }
       else return this.finir(-1); // Minuit pile : la minute est passée.
     }
     for (const j of this.joueurs) if (j.vivant) this.bouger(j, entrees.get(j.id), dt);
@@ -246,11 +259,11 @@ export class Partie {
   // La zone a-t-elle cette règle, d'origine ou en surprise ?
   a(k) { return this.regle === k || this.surprise === k; }
   get regle() { const r = this.monde.zone.regle; return r === 'reve' ? this.reve : r; }
-  // Une manche se gagne en équipe : le chasseur s'il a trouvé tout le monde, sinon tous les cachés.
-  aGagne(j) { return this.gagnant < 0 ? j.eq !== this.eqChasse : j.eq === this.eqChasse; }
+  // Chacun pour soi : le chasseur gagne s'il a trouvé tout le monde, sinon seuls ceux qui n'ont pas été trouvés gagnent.
+  aGagne(j) { return this.phase === 'fin' && (this.gagnant >= 0 ? j.eq === this.eqChasse : j.eq !== this.eqChasse && j.vivant); }
   gererEmotes(entrees) {
     for (const j of this.joueurs) {
-      if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * 8)); } continue; }
+      if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * EMOTES.length)); } continue; }
       const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && this.aGagne(j) && this.temps > j.emoteT) { j.emoteT = this.temps + .6; this.dire('emote', 0, 0, j.id, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v);
     }
   }
@@ -273,7 +286,7 @@ export class Partie {
   bouger(j, e, dt) {
     const chasse = this.chasse(j);
     j.cd = Math.max(0, j.cd - dt); j.coup = Math.max(0, j.coup - dt); j.fige = Math.max(0, j.fige - dt);
-    j.bulle = Math.max(0, j.bulle - dt); j.vite = Math.max(0, j.vite - dt); j.lent = Math.max(0, j.lent - dt);
+    j.bulle = Math.max(0, j.bulle - dt); this.ecouter(j, dt); this.crier(j, e); j.vite = Math.max(0, j.vite - dt); j.lent = Math.max(0, j.lent - dt);
     if (j.effR > 0 && (j.effR -= dt) <= 0) { if (j.eff === 'glisse') j.fige = .6; if (['deguise', 'invisible', 'rikiki'].includes(j.eff)) this.dire('pouf', j.x, j.y); j.eff = ''; j.effR = 0; }
     let mx = borne(nombre(e?.mx), -1, 1), my = borne(nombre(e?.my), -1, 1), f = Math.hypot(mx, my);
     if (f > 1) { mx /= f; my /= f; f = 1; }
@@ -306,7 +319,14 @@ export class Partie {
   // La cloche de l'école : les 7 dernières secondes de chaque demi-minute, tout le monde a le droit de courir.
   get recre() { return this.phase === 'chasse' && this.a('couloir') && this.reste % 30 < 7; }
   auCouloir(j) { const c = this.monde.zone.centre; return j.x > c.x * T && j.x < (c.x + c.w) * T && j.y > c.y * T && j.y < (c.y + c.h) * T; }
-  allure(j) { return (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
+  // Radar et grandes oreilles : un écho régulier sur les adversaires.
+  ecouter(j, dt) {
+    j.radar = Math.max(0, (j.radar || 0) - dt); const o = j.eff === 'oreilles'; if (!j.radar && !o) { j.echoT = 0; return; } if ((j.echoT = (j.echoT || 0) - dt) > 0) return; j.echoT = o ? .6 : 1;
+    for (const q of this.joueurs) if (q.vivant && q.eq !== j.eq && (!o || j.radar || q.mv > .2)) this.dire('echo', q.x, q.y, j.eq);
+  }
+  // Crier son son : tout le monde l'entend, donc tout le monde sait où tu es.
+  crier(j, e) { const v = nombre(e?.c); if (j.vuC === undefined || j.vuC === null) { j.vuC = v; return; } if (v <= j.vuC) return; j.vuC = v; if (!CRIS.length || this.phase !== 'chasse' || j.criR > this.temps) return; j.criR = this.temps + REPOS_CRI; this.dire('cri', j.x, j.y, j.id, borne(v % 16, 0, CRIS.length - 1)); }
+  allure(j) { return (j.eff === 'galop' ? 1.8 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
   cible(j, portee, angle) {
     let mieux = null, dm = portee;
     for (const q of [...this.joueurs, ...this.leurres]) {
@@ -345,6 +365,8 @@ export class Partie {
     }
     const face = this.joueurs.filter(q => q.eq !== j.eq && q.vivant), pres = d => face.filter(q => Math.hypot(q.x - j.x, q.y - j.y) < d);
     if (cle === 'tapette') { const x = j.x + Math.cos(j.dir) * 24, y = j.y + Math.sin(j.dir) * 24, ok = libre(this.monde, x, y); this.poser('tapette', ok ? x : j.x, ok ? y : j.y, 60, j.eq); }
+    if (cle === 'encrier') { this.poser('fumee', j.x, j.y, 5); for (const q of pres(210)) { q.aveugle = this.temps + 2; q.fige = Math.max(q.fige, .5); this.dire('aveugle', q.x, q.y, q.id); } }
+    if (cle === 'aspire') for (const q of pres(270)) if (voit(this.monde, j.x, j.y, q.x, q.y)) { for (let k = 0; k < 16 && Math.hypot(q.x - j.x, q.y - j.y) > 60; k++) { const a = Math.atan2(j.y - q.y, j.x - q.x); [q.x, q.y] = marcher(this.monde, q.x, q.y, Math.cos(a) * 7, Math.sin(a) * 7); } q.fige = Math.max(q.fige, .35); }
     if (cle === 'froid') for (const q of pres(300)) q.lent = 3;
     if (cle === 'terrier') { this.dire('pouf', j.x, j.y); [j.x, j.y] = this.caseLoin(face, 420); this.dire('pouf', j.x, j.y); }
     if (cle === 'seisme') for (const q of pres(430)) if (['deguise', 'invisible', 'rikiki'].includes(q.eff)) { q.eff = ''; q.effR = 0; q.fige = .4; this.dire('pouf', q.x, q.y); this.dire('echo', q.x, q.y, j.eq); }

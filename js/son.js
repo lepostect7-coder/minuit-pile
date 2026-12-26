@@ -2,7 +2,7 @@
 let ambiance = 'dessin';
 export function changerAmbiance(a) { if (a !== ambiance) { ambiance = a; temps = 0; } }
 let ac, sortie, mus, bruit, blanc, piste = 'menu', temps = 0, prochain = 0, tension = 0;
-export const reglages = { musique: true, sons: true };
+export const reglages = { musique: true, sons: true, cris: true };
 
 export function reveiller() {
   if (!ac) {
@@ -176,6 +176,9 @@ export function jouer(nom, vol = 1, pan = 0) {
     satellite: () => { for (const d of [0, .18, .36]) N(1480, d, .1, .2, 'sine'); }, main: () => { N(90, 0, .5, .4, 'sine', .7); S(0, .5, .3, 300, 1, 900); }, pose: () => { S(0, .1, .7, 240, 1); N(80, 0, .15, .5, 'sine', .6); },
     portail: () => { for (let i = 0; i < 6; i++) N(520 + i * 140, i * .04, .22, .13, 'sine', 1.4); S(0, .4, .3, 1200, 1, 4000); }, vent: () => S(0, 1.4, .4, 380, 1, 1100), tunnel: () => { S(0, 1.2, .9, 220, .7, 90); N(330, 0, .7, .22, 'sawtooth', .97); N(415, 0, .7, .18, 'sawtooth', .97); },
     recre: () => { for (let i = 0; i < 26; i++) { N(i % 2 ? 1480 : 1320, i * .055, .09, .2, 'square'); N(2960, i * .055, .06, .06, 'triangle'); } },
+    encrier: () => { S(0, .5, .8, 500, .8, 150); N(260, 0, .3, .4, 'sine', .3); }, aspire: () => { S(0, .8, .6, 300, 1.4, 2200); N(110, 0, .8, .4, 'sine', 3); }, galop: () => { for (let i = 0; i < 6; i++) N(i % 2 ? 210 : 260, i * .07, .05, .35, 'square', .7); }, oreilles: () => { for (const f of [660, 990]) N(f, 0, .6, .2, 'sine', 1.05); },
+    colle: () => { S(0, .35, .6, 260, 2, 120); N(170, .05, .25, .3, 'sine', .5); }, brouilleur: () => { for (let i = 0; i < 9; i++) N(300 + Math.random() * 1600, i * .04, .05, .16, 'square'); S(0, .4, .3, 3000, 2); }, radar: () => { for (const d of [0, .3, .6]) N(1180, d, .22, .22, 'sine', .98); },
+    entendu: () => { S(0, .8, .8, 420, 2, 1700); for (const f of [233, 247]) N(f, 0, .9, .22, 'sawtooth', 1.9); },
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }

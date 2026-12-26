@@ -98,9 +98,24 @@ const FAIRE = [
     c.boule(11, 6, 9.6, '#e9e4dc', 0, 45, -1); c.boule(5.6, 5.4, 5.6, '#e9e4dc', 0, 53, -3); c.boule(1.6, 1.6, 1.6, '#d8463f', 4, 55, 1);
     return { corps: c, queue: null, qy: 0, bras: F, main: F, pied: '#7a9e60', large: 12.5 };
   },
+  () => { // Octave, pieuvre au col de marin
+    const c = new Moule(), F = '#8a5cb8', V = '#c9a4e0', B = '#2f5f8f';
+    for (let i = 0; i < 8; i++) { const a = i * PI / 4 + .39; for (let k = 0; k < 4; k++) c.boule(4.6 - k * .7, 4.6 - k * .7, 4.6 - k * .7, F, Math.sin(a) * (8 + k * 2.9), 8 - k * 1.9 + (k === 3 ? 1.6 : 0), Math.cos(a) * (8 + k * 2.9)); c.boule(1.4, 1.4, 1.4, V, Math.sin(a) * 15.4, 6.2, Math.cos(a) * 15.4); }
+    c.tour([[0, 7], [11, 7], [11.6, 12], [10, 20], [7.5, 26], [0, 27]], F); c.cyl(9, 13.4, 5, '#fbf8ee', 0, 21.6, 0, 0, 0, 0, 14); c.cyl(9.6, 13.8, 1.2, B, 0, 21.8, 0, 0, 0, 0, 14); c.boule(3, 3, 1.8, '#d8463f', 0, 20.6, 11.6); for (const s of [-1, 1]) c.boule(4, 2.6, 1.6, '#d8463f', s * 4.4, 20, 11.4, 0, 0, s * .4);
+    c.boule(14.5, 11, 12.6, F, 0, 37, 0); c.boule(13.4, 15, 12.4, F, 0, 45, -3, -.25); for (const [x, y, z, q] of [[-7, 54, 3, 2.4], [5, 57, 0, 3], [10, 49, 2, 2], [-11, 47, 0, 2]]) c.boule(q, q, 1.4, V, x, y, z + 4, -.6, x * .06);
+    yeux(c, 6.2, 39, 10.8, 4.2, '#ffe08a'); for (const s of [-1, 1]) c.boule(2.8, 1.8, 1, '#e59ad0', s * 10, 33.6, 9.4, 0, s * .6); c.anneau(2.3, .9, '#5a3580', 0, 32.6, 12.4);
+    return { corps: c, queue: null, qy: 0, bras: F, main: V, pied: '#7a4ea6', large: 11.5 };
+  },
+  () => { // Biscotte, lapine en pull rayé
+    const c = new Moule(), F = '#efe0cc', P = '#4fa08f', R = '#f0b8bd';
+    c.tour([[0, 6], [12, 6], [12.6, 9], [10.6, 19], [7, 28], [0, 28]], P); for (const [y, q] of [[9, 12.9], [15, 11.7], [21, 10.1]]) c.cyl(q - .4, q, 3, '#fbf3e2', 0, y, 0, 0, 0, 0, 14); c.anneau(7.6, 2.6, P, 0, 27.4, 0, PI / 2);
+    c.boule(13, 11, 11.6, F, 0, 38, 0); c.boule(6.2, 4.6, 4.4, '#fffaf0', 0, 34, 9); c.boule(1.8, 1.4, 1.4, '#e07f8a', 0, 36.4, 13); c.boite(3.4, 3, 1, '#fff', 0, 29.4, 12.6); for (const s of [-1, 1]) { c.boule(4, 14, 2.8, F, s * 6.4, 59, -2, -.08, 0, -s * .16); c.boule(2.2, 10.4, 1.4, R, s * 6.6, 59, .4, -.08, 0, -s * .16); c.boule(2.6, 1.8, 1, R, s * 9.2, 34.6, 8.6, 0, s * .6); for (const y of [33, 35]) c.boite(8, .6, .6, '#b7a48c', s * 10, y, 9.6, 0, s * .4, s * (y - 34) * .12); }
+    yeux(c, 5.4, 40, 10, 3.7, '#ffffff'); c.boule(3.4, 2.6, 1.8, '#e2503f', -8.6, 50, 3); c.boule(3.4, 2.6, 1.8, '#e2503f', -3.4, 50.6, 4); c.boule(1.7, 1.7, 1.7, '#b3372a', -6, 50.4, 4.4);
+    const q = new Moule(); q.boule(5.6, 5.6, 5.2, '#fffaf0', 0, 2, -4); return { corps: c, queue: q, qy: 11, bras: P, main: F, pied: F, large: 11.5 };
+  },
 ];
 // --- Tenues : des accessoires posés sur la tête et le corps, ou une nouvelle couleur pour tout le personnage.
-const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50];
+const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50, 58, 49];
 const TENUES = [
   null,
   (m, h) => { m.cyl(9, 8.4, 6, '#f2c13c', 0, h - 1, 0, 0, 0, 0, 12); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.cyl(0, 2.6, 6, '#f2c13c', Math.sin(a) * 8, h + 4, Math.cos(a) * 8, 0, 0, 0, 5); m.boule(1.3, 1.3, 1.3, i % 2 ? '#d8463f' : '#2f8f83', Math.sin(a) * 9, h + 2, Math.cos(a) * 9); } m.boite(27, 25, 2.4, '#b3131f', 0, 3, -13.5, .12); m.boule(13, 3, 9, '#fbf6ea', 0, 27.5, -2); for (const x of [-8, 0, 8]) m.boule(1.1, 1.4, 1, NOIR, x, 27.4, 6.4 - Math.abs(x) * .3); },
@@ -110,6 +125,10 @@ const TENUES = [
   m => { m.tour([[0, 1], [18, 1], [16.6, 9], [14.4, 18], [0, 19]], '#eefcff'); for (let i = 0; i < 9; i++) { const a = i * PI * 2 / 9; m.boule(5.4, 4, 5.4, '#eefcff', Math.sin(a) * 14.6, 2.6, Math.cos(a) * 14.6); } },
   () => {},
   (m, h) => { m.cyl(6, 11.4, 10, '#c9252b', 0, h - 2, -1, -.1); m.cyl(2, 6, 12, '#c9252b', 3, h + 5, -4.6, -.6, 0, -.7); m.anneau(10.8, 3, '#fbf8f0', 0, h - 1, -.6, PI / 2); m.boule(3.6, 3.6, 3.6, '#fbf8f0', 10, h + 10.6, -9.6); m.anneau(9.4, 3.2, '#2f7a4a', 0, 27.6, 0, PI / 2); m.boite(5, 13, 2.6, '#2f7a4a', 6, 13, 11, -.12, 0, -.1); m.boite(5.2, 2.6, 2.8, '#fbf8f0', 6, 14.6, 11.2, -.12, 0, -.1); },
+  (m, h) => { m.cyl(10, 9, 9, '#fffdf6', 0, h - 1, -1, 0, 0, 0, 14); for (let i = 0; i < 7; i++) { const a = i * PI * 2 / 7; m.boule(6, 5.4, 6, '#fffdf6', Math.sin(a) * 7, h + 11, Math.cos(a) * 7 - 1); } m.boule(7, 6, 7, '#fffdf6', 0, h + 13, -1); m.boite(17, 17, 1.6, '#fffdf6', 0, 7, 13.4, -.1); m.boite(8, 5, 1, '#e8dfca', 0, 10, 14.6, -.1); m.anneau(8.6, 2, '#d8463f', 0, 27, 0, PI / 2); m.boule(3, 2.6, 2, '#d8463f', 0, 24.6, 9.6); m.boite(1.6, 15, 1.6, '#a87c45', 9, 8, 14, 0, 0, -.5); m.boule(2.8, 3.8, 1.2, '#a87c45', 13.4, 23, 14, 0, 0, -.5); },
+  (m, h) => { const B = '#8a5a34'; m.cyl(19, 17.6, 1.8, B, 0, h - 1.4, 0, 0, 0, 0, 20); for (const s of [-1, 1]) m.boule(4, 2.4, 13, B, s * 16.4, h + .8, 0, 0, 0, s * .4); m.cyl(7.6, 9.6, 10, B, 0, h, -1, 0, 0, 0, 14); m.boule(4.4, 3, 7.4, B, -3.4, h + 10, -1); m.boule(4.4, 3, 7.4, B, 3.4, h + 10, -1); m.cyl(9.8, 9.9, 2.4, '#3a2320', 0, h + .6, -1, 0, 0, 0, 14); m.anneau(9.2, 3, '#d8463f', 0, 27, 0, PI / 2); m.cyl(8, 0, 9, '#d8463f', 0, 17.4, 10.6, .1, 0, 0, 3); m.mettre(new THREE.OctahedronGeometry(3.4), '#f2c13c', 6.6, 14, 13.2, 0, 0, .4); m.boite(25, 2.6, 2, '#5a3226', 0, 8.6, 12.8); m.boite(5, 4.4, 1.4, '#f2c13c', 0, 7.8, 14); },
+  (m, h) => { m.boite(30, 27, 2.2, '#241a2c', 0, 1, -13.8, .12); m.boite(27, 25, 1.6, '#a3161f', 0, 2, -12.2, .12); for (const s of [-1, 1]) m.boite(9, 13, 1.8, '#a3161f', s * 10, 25, -5, -.2, -s * .7, s * .25); m.boule(9.4, 4, 9, '#17131c', 0, h - 1.4, -2); m.cyl(5, 0, 7, '#17131c', 0, h - 7, 9.4, .25, 0, 0, 3); m.boule(3, 3, 1.6, '#e4b548', 0, 24.6, 10.4); m.boule(1.8, 1.8, 1, '#d8463f', 0, 24.6, 11.8); for (const s of [-1, 1]) m.cyl(1, 0, 3.6, '#fffdf6', s * 2.8, 26.4, 13.6, 0, 0, 0, 5); m.boite(7, 11, 1.6, '#fffdf6', 0, 11, 12.6, -.14); },
+  (m, h) => { const G = '#9fb0ba', D = '#5f717c'; m.boite(22, 12, 18, G, 0, h - 3, -1); m.boite(23, 2, 19, D, 0, h - 3.4, -1); m.cyl(.9, .9, 9, D, 0, h + 9, -1, 0, 0, 0, 6); m.boule(2.8, 2.8, 2.8, '#ff5a3c', 0, h + 19, -1); for (const s of [-1, 1]) { m.cyl(3.6, 3.6, 3.4, D, s * 12.6, h + 1.4, -1, 0, 0, PI / 2); m.boule(1.6, 1.6, 1, '#5fe0c8', s * 5, h + 4, 8.4); } for (let i = -2; i <= 2; i++) m.boite(2, 3.4, 1, D, i * 2.8, h - .6, 8.2); m.boite(19, 15, 3, G, 0, 8, 12, -.12); m.boite(9, 6, 1, '#17333a', -2.4, 14.6, 13.2, -.12); for (const [x, k] of [[5, '#ff5a3c'], [5, '#f2c13c']]) m.boule(1.5, 1.5, 1, k, x, k === '#f2c13c' ? 13 : 18, 13.6); },
 ];
 const TEINTES = { 5: (r, g, b) => { const l = .3 * r + .59 * g + .11 * b; return l < .02 ? [.012, .02, .035] : [.42 + l * .5, .66 + l * .36, .74 + l * .34]; }, 6: (r, g, b) => { const l = Math.pow(.3 * r + .59 * g + .11 * b, .55); return l < .14 ? [.05, .025, .004] : [Math.min(1, .34 + l * .85), .13 + l * .62, .01 + l * .16]; } };
 const teindre = (m, t) => { const k = TEINTES[t]; if (k) for (let i = 0; i < m.coul.length; i += 3) [m.coul[i], m.coul[i + 1], m.coul[i + 2]] = k(m.coul[i], m.coul[i + 1], m.coul[i + 2]); return m; };
@@ -214,6 +233,13 @@ Object.assign(LISTE, {
   banquette: o(m => { m.boite(78, 12, 34, '#4a2a22', 0, 0); m.boite(76, 9, 32, '#a3343a', 0, 11); m.boite(78, 62, 7, '#8c2a30', 0, 12, 0); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { m.boite(17, 42, 3, '#b8444a', -29 + i * 19.4, 22, s * 4.4); m.boule(1.4, 1.4, 1, '#e4b548', -29 + i * 19.4, 45, s * 6.2); m.boite(17, 11, 4.6, '#f2e6cf', -29 + i * 19.4, 62, s * 3.4); } for (const x of [-38, 38]) m.boite(4, 32, 34, '#4a2a22', x, 0); m.boite(80, 4, 9, '#c9a04a', 0, 74); }),
 });
 Object.assign(LISTE, {
+  chandelier: o(m => { m.cyl(8, 10, 3, '#7a5f2c', 0, 0, 0, 0, 0, 0, 12); m.cyl(1.6, 2, 30, '#a8863c', 0, 3); m.boule(3, 3, 3, '#a8863c', 0, 18, 0); m.boite(24, 2, 2, '#a8863c', 0, 32); for (const x of [-11, 0, 11]) { m.cyl(3, 2, 2, '#a8863c', x, 33); m.cyl(1.8, 2, 9 + Math.abs(x) * .2, '#efe6cf', x, 35); m.boule(1.3, 2.8, 1.3, '#ffb63c', x, 47 + Math.abs(x) * .2, 0); } }),
+  poupee: o(m => { m.cyl(3, 12, 17, '#c9b8a8', 0, 0, 0, 0, 0, 0, 12); m.cyl(11.6, 12.4, 2, '#8f3a3a', 0, 0, 0, 0, 0, 0, 12); m.boule(8.6, 8.4, 8, '#f1e4d2', 0, 25, 0); m.boule(9.4, 7, 8.6, '#3a221c', 0, 28.6, -2); for (const s of [-1, 1]) { m.boule(3.4, 6.4, 3.2, '#3a221c', s * 8.8, 22, -1); m.boule(2, 2.4, 1, '#120c0c', s * 3.2, 25.4, 7.2); m.cyl(1.6, 1.4, 9, '#f1e4d2', s * 7, 9, 2, 0, 0, s * .8, 6); } m.boite(4.4, .8, .8, '#7a1f22', 0, 20.6, 7.4, 0, 0, .12); m.boite(.6, 6, .6, '#5a4a40', 3.6, 17, 7.8, 0, 0, .1); }),
+  balai: o(m => { m.cyl(9, 8, 14, '#6f7f86', 0, 0, 0, 0, 0, 0, 12); m.cyl(9.4, 9.4, 1.6, '#4a5860', 0, 13, 0, 0, 0, 0, 12); m.cyl(8.2, 8.2, 1, '#2c3a3a', 0, 13.6, 0, 0, 0, 0, 12); m.cyl(1.2, 1.2, 46, '#a87c45', 2, 6, 0, .06, 0, -.16); for (let i = 0; i < 6; i++) m.boule(2, 6, 2, '#b8b2a2', Math.sin(i) * 3.4 - 2, 12, Math.cos(i) * 3.4); }),
+  colle: o(m => { for (const [x, z, a] of [[0, 0, 15], [11, 7, 9], [-12, 5, 8], [4, -12, 9], [-7, -9, 7], [14, -6, 6]]) m.boule(a, 1.7, a, '#8fd65a', x, .6, z); for (const [x, z] of [[-4, 4], [7, -3], [1, 9]]) m.boule(2.6, 1.6, 2.6, '#c4f08f', x, 1.8, z); m.cyl(5, 5, 9, '#f7ecce', 0, 2, 0, 0, 0, .5, 10); m.cyl(3, 5, 4, '#e2503f', -4.6, 9.6, 0, 0, 0, .5, 10); }),
+  brouilleur: o(m => { m.boite(24, 15, 13, '#4a5860', 0, 4); m.boite(20, 9, 1.4, '#17333a', 0, 7, 6.6); for (let i = 0; i < 5; i++) m.boite(2.4, 2 + (i * 3) % 6, 1, '#ff5a3c', -7 + i * 3.5, 8, 7.4); for (const s of [-1, 1]) { m.cyl(.9, .9, 17, '#8b959c', s * 8, 18, 0, 0, 0, -s * .4, 5); m.boule(2.8, 2.8, 2.8, '#ff5a3c', s * 11.4, 35, 0); } m.anneau(6, 1.2, '#8b959c', 0, 27, 0); }),
+  radar: o(m => { m.cyl(9, 11, 5, '#4a5860', 0, 0, 0, 0, 0, 0, 14); m.cyl(2, 2.6, 14, '#8b959c', 0, 5); m.boule(14, 14, 5, '#dfe6e8', 0, 28, 0, -.5); m.boule(11, 11, 3, '#5fcdb4', 0, 29, 3.6, -.5); m.cyl(.8, .8, 10, '#4a5860', 0, 27, 6, 1); m.boule(2.6, 2.6, 2.6, '#e2503f', 0, 33, 14); }),
+  baldaquin: o(m => { const B = '#4a2a22', R = '#6f1a20'; m.boite(76, 10, 34, B, 0, 4); m.boite(72, 9, 31, '#d8cfb8', 0, 13); m.boite(46, 3, 32, R, 13, 20); m.boite(16, 6, 22, '#efe6cf', -25, 21); for (const x of [-37, 37]) for (const z of [-16, 16]) m.cyl(2, 2.4, 84, B, x, 0, z, 0, 0, 0, 8); m.boite(80, 6, 38, B, 0, 84); m.boite(78, 9, 36, R, 0, 77); for (const x of [-32, 32]) for (const z of [-15, 15]) for (let i = 0; i < 3; i++) m.cyl(2.4, 3.4, 66, i % 2 ? '#8a242b' : R, x - Math.sign(x) * i * 5, 14, z, 0, 0, 0, 6); m.boite(4, 40, 34, B, -38, 14); }),
   // L'élève regarde l'ardoise : la table devant, la chaise derrière.
   pupitre: o(m => { m.boite(27, 3, 15, '#d9a55e', 0, 25, -6); m.boite(25, 5, 13, '#8f6a45', 0, 20, -6); for (const x of [-11, 11]) { m.boite(2.4, 22, 2.4, '#3f8f86', x, 0, -11); m.boite(2.4, 22, 2.4, '#3f8f86', x, 0, -1); m.boite(2.2, 13, 2.2, '#3f8f86', x * .7, 0, 5); } m.boite(17, 2.6, 11, '#d9a55e', 0, 13, 8); m.boite(17, 11, 2.4, '#d9a55e', 0, 23, 14, .12); for (const x of [-7, 7]) m.boite(2.2, 26, 2.2, '#3f8f86', x, 0, 13.6, .06); m.boite(9, 1, 7, '#fbf6ea', -4, 28, -6, 0, .2); m.boite(1.2, 1.2, 8, '#d8463f', 7, 28, -6, 0, -.4); }),
   globe: o(m => { m.cyl(8, 10, 4, '#7d4a34', 0, 0, 0, 0, 0, 0, 14); m.cyl(1.8, 1.8, 10, '#c9a04a', 0, 4); m.boule(13, 13, 13, '#4f9ac0', 0, 27, 0); for (const [a, b, s] of [[.4, .3, 6], [1.9, -.2, 5], [3.3, .5, 6.6], [4.7, -.4, 5], [5.6, .7, 4]]) m.boule(s, s * .8, 2.2, '#7fae5a', Math.sin(a) * Math.cos(b) * 12, 27 + Math.sin(b) * 12, Math.cos(a) * Math.cos(b) * 12, -b, a, 0); m.anneau(15, 1, '#c9a04a', 0, 27, 0, 0, .3, .4); }),
@@ -234,6 +260,15 @@ export function meuble3D(t) {
   garde.set(t, g); return g;
 }
 
+// La dame de l'hôtel : une robe de mariée noircie, un voile, aucun œil, et de très longues mains.
+let laDame;
+export function dame3D() {
+  if (laDame) return laDame; const c = new Moule(), t = new Moule(), b = new Moule(), y = new Moule(), R = '#b9b0a0', S = '#8a8172', P = '#c9c2b4';
+  c.tour([[0, 0], [24, 0], [20, 14], [14, 36], [8.6, 56], [10, 70], [6, 78], [0, 79]], R); for (let i = 0; i < 11; i++) { const a = i * PI * 2 / 11; c.cyl(1.6, 4.4, 40 + (i * 7) % 9, i % 3 ? S : '#5a4a40', Math.sin(a) * 16, -2, Math.cos(a) * 16, Math.cos(a) * -.24, 0, Math.sin(a) * .24, 5); } c.cyl(2.8, 3.2, 10, P, 0, 77); for (let i = 0; i < 4; i++) c.boite(12 - i, .9, 1, S, 0, 60 + i * 4, 8.4 - i * .3);
+  t.boule(7.4, 10.6, 8, P, 0, 9, 0); t.boule(4.4, 5.4, 3, '#120a0a', 0, 2.6, 5.8); for (let i = -2; i <= 2; i++) t.cyl(.7, 0, 3.4, '#e9e2c8', i * 1.5, 3.6, 7.8, 0, 0, 0, 4); t.boite(12, 1, 1, '#8f8778', 0, 12, 7.2); for (const s of [-1, 1]) t.boite(.7, 3, .8, '#4a3a34', s * 3, 10.4, 7.7); t.boule(9.4, 10, 9.4, '#1c1614', 0, 13, -2.4); for (let i = 0; i < 9; i++) t.cyl(1.4, .4, 34 + (i * 5) % 12, '#1c1614', Math.sin(i * .7 + 1.7) * 8, -22, Math.cos(i * .7 + 1.7) * 7 - 2, 0, 0, 0, 5); t.cyl(4, 17, 40, '#9a9284', 0, -18, -5, .12, 0, 0, 10);
+  b.cyl(2.6, 1.8, 34, P, 0, -34); b.cyl(1.8, 1.4, 30, P, 0, -62); b.boule(2.6, 3.6, 2, P, 0, -64, 0); for (let i = -2; i <= 2; i++) b.cyl(.8, .2, 15, '#6f675a', i * 1.5, -80, 0, 0, 0, i * .1, 5); for (const s of [-1, 1]) y.boule(.01, .01, .01, '#000', s, 0, 0);
+  return laDame = { corps: c.fin(), tete: t.fin(), bras: b.fin(), yeux: y.fin() };
+}
 // Le gardien du muséum : trop grand, trop maigre, et il sourit.
 let leGardien;
 export function gardien3D() {
