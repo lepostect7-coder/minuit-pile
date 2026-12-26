@@ -11,7 +11,7 @@ import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
 
 const $ = i => document.getElementById(i), toile = $('toile'), ctx = toile.getContext('2d');
-const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, cadeau: 0 };
+const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, remise: 1, avant: 0 };
 const aMoiSkin = i => !PRIX_SKINS[i] || moi.skins.includes(i);
 // Une tenue s'achète pour un seul skin. Son numéro : skin * 16 + tenue. `portees` retient la tenue de chaque skin.
 const aMoiTenue = (i, p = moi.perso) => !PRIX_TENUES[i] || moi.habits.includes(p * 16 + i);
@@ -21,7 +21,9 @@ try { const g = JSON.parse(localStorage.getItem('minuitpile') || '{}'); moi.nom 
   // Les anciennes emotes et les anciens bruits n'existent plus : leurs pièces sont rendues, une seule fois.
   const rendre = (l, prix) => Array.isArray(l) ? prix.reduce((n, p, i) => n + (l.includes(i) ? p : 0), 0) : 0; if (!Array.isArray(g.danses)) moi.pieces += rendre(g.emotes, [0, 50, 70, 90, 110, 130, 170, 210]) + rendre(g.cris, [0, 30, 40, 50, 60, 70, 80, 100, 120]);
   moi.bots = [1, 2, 3, 4, 5].includes(g.bots) ? g.bots : 3; { const tous = PERSOS.flatMap((q, p) => PRIX_TENUES.flatMap((c, t) => c ? [p * 16 + t] : [])), ancien = !Array.isArray(g.habits) && Array.isArray(g.tenues) ? g.tenues : []; moi.habits = tous.filter(k => g.habits?.includes?.(k) || ancien.includes(k % 16)); } // Les tenues achetées avant ce changement restent valables pour tous les skins.
-  const lire1 = (l, prix) => Array.isArray(l) ? prix.map((p, i) => i).filter(i => prix[i] && l.includes(i)) : []; moi.skins = lire1(g.skins, PRIX_SKINS); moi.bruits = lire1(g.bruits, CRIS.map(c => c.prix)); moi.cri = mesBruits().includes(g.cri) ? g.cri : mesBruits()[0] ?? -1; son.reglages.cris = g.cris2 !== false; moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); if (!aMoiSkin(moi.perso)) moi.perso = 0; moi.portees = PERSOS.map((q, p) => { const t = Array.isArray(g.portees) ? g.portees[p] | 0 : p === moi.perso ? g.tenue | 0 : 0; return t > 0 && t < TENUES.length && aMoiTenue(t, p) ? t : 0; }); moi.tenue = moi.portees[moi.perso]; son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; moi.cadeau = g.cadeau ? 1 : 0; } catch { }
+  const lire1 = (l, prix) => Array.isArray(l) ? prix.map((p, i) => i).filter(i => prix[i] && l.includes(i)) : []; moi.skins = lire1(g.skins, PRIX_SKINS); moi.bruits = lire1(g.bruits, CRIS.map(c => c.prix)); moi.cri = mesBruits().includes(g.cri) ? g.cri : mesBruits()[0] ?? -1; son.reglages.cris = g.cris2 !== false; moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); if (!aMoiSkin(moi.perso)) moi.perso = 0; moi.portees = PERSOS.map((q, p) => { const t = Array.isArray(g.portees) ? g.portees[p] | 0 : p === moi.perso ? g.tenue | 0 : 0; return t > 0 && t < TENUES.length && aMoiTenue(t, p) ? t : 0; }); moi.tenue = moi.portees[moi.perso]; son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false; 
+  // Remise à zéro demandée par Iwan le 26 décembre : une seule fois par joueur. L'ancien solde reste noté dans `avant`, on peut donc le rendre.
+  moi.avant = g.avant | 0; if (!g.remise) { moi.avant = moi.pieces; moi.pieces = 0; } } catch { }
 const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({ ...son.reglages, ...moi, cris2: son.reglages.cris })); } catch { } };
 
 // --- Écrans -------------------------------------------------------------
@@ -187,8 +189,6 @@ function montrerPieces() {
 }
 // --- La boutique. Un article : une lettre (t tenue, s skin, e emote, c cri, p pack) et son numéro.
 const RAYONS = { Packs: 'p', Skins: 's', Tenues: 't', Emotes: 'e', Bruits: 'c' }, LISTES = { t: 'habits', s: 'skins', e: 'danses', c: 'bruits' }; let rayon = 'Packs', vu = '', devant = 0; // devant : le skin affiché en premier dans les tenues
-// Cadeau d'Iwan : 10 000 pièces, une seule fois, et seulement sur la page de test privée de Claude. Jamais sur le site public.
-const offrir = () => { if (moi.cadeau || !surClaude()) return; moi.cadeau = 1; moi.pieces = Math.min(99999, moi.pieces + 10000); garder(); montrerPieces(); }; offrir(); setTimeout(offrir, 1500);
 let aPayer = '', jour = jourDe(), PACKS = packsDuJour(jour, EMOTES.map(e => e.prix));
 const dansPack = i => PACKS[i].dans;
 const infos = k => {
@@ -197,8 +197,8 @@ const infos = k => {
   if (k[0] === 't') { const p = i >> 4, t = i & 15, n = PERSOS[p].nom; return { nom: TENUES[t], prix: PRIX_TENUES[t], aToi: aMoiSkin(p) && aMoiTenue(t, p), manque: aMoiSkin(p) ? '' : n, texte: `${TENUES[t]}, pour ${n} seulement.` }; }
   if (k[0] === 's') return { nom: PERSOS[i].nom, prix: PRIX_SKINS[i], aToi: a, texte: `${PERSOS[i].nom}, ${PERSOS[i].espece}. Caché : ${PERSOS[i].proie[1].toLowerCase()}. Chasseur : ${PERSOS[i].chasse[1].toLowerCase()}.` };
   if (k[0] === 'e') return { nom: EMOTES[i].nom, prix: EMOTES[i].prix, aToi: a, texte: EMOTES[i].texte }; if (k[0] === 'c') return { nom: CRIS[i].nom, prix: CRIS[i].prix, aToi: a || !CRIS[i].prix, texte: CRIS[i].texte };
-  // Pack : la moitié du prix de tout ce qu'il contient, sans compter ce qu'on a déjà.
-  const reste = dansPack(i).filter(q => !infos(q).aToi); return { nom: PACKS[i].nom, prix: Math.floor(reste.reduce((n, q) => n + infos(q).prix, 0) / 2), aToi: !reste.length, texte: `${PACKS[i].texte} Dedans : ${dansPack(i).map(q => infos(q).nom).join(', ')}.` };
+  // Pack : la somme du prix de tout ce qu'il contient, divisée par 2. Toujours, même si on en a déjà une partie.
+  const l = dansPack(i), prixDe = q => q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] : infos(q).prix, somme = l.reduce((n, q) => n + prixDe(q), 0); return { nom: PACKS[i].nom, prix: somme / 2, aToi: l.every(q => infos(q).aToi), texte: `${PACKS[i].texte} ${l.map(q => `${infos(q).nom} ${prixDe(q)}${infos(q).aToi ? ' (déjà à toi)' : ''}`).join(' + ')} = ${somme}, divisé par 2.` };
 };
 const ARTICLES = { s: PRIX_SKINS, e: EMOTES.map(e => e.prix), c: CRIS.map(c => c.prix) };
 const contenu = l => l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => infos(a).prix - infos(b).prix) : l === 't' ? PERSOS.map((q, p) => p).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 16 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);

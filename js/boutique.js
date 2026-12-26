@@ -1,7 +1,8 @@
 // Tout ce qui s'achète avec les pièces du jeu. 0 : gratuit pour tout le monde.
 // Les tenues et les skins suivent l'ordre de TENUES et PERSOS (regles.js).
+// Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270];
-export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 135, 175, 215, 255, 295];
+export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 130, 170, 210, 250, 290];
 // Les bruits : la catégorie est prête, la liste est vide en attendant ceux de Tim et Iwan.
 // Pour en ajouter un : { nom, prix, mot (affiché en jeu), texte } ici, et le son dans son.js sous le nom cri0, cri1… (16 au plus).
 export const REPOS_CRI = 8;
