@@ -3,6 +3,7 @@ import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansL
 import { Partie, PERSOS, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire } from './regles.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI } from './emotes.js';
+import { NIVEAUX_MAX, PAR_PAGE, XP_NIVEAU, XP, lot, niveauDe } from './passe.js';
 import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, packsDuJour, jourDe } from './boutique.js';
 import { refaireSol } from './dessin.js';
 import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, casier3D, victoire3D, dessus, angleVigie, flecheCourant } from './scene3d.js';
@@ -11,7 +12,7 @@ import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
 
 const $ = i => document.getElementById(i), toile = $('toile'), ctx = toile.getContext('2d');
-const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, remise: 2, ancien: null, stats: {} };
+const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, remise: 2, ancien: null, stats: {}, passe: { xp: 0, pris: [] } };
 const aMoiSkin = i => !PRIX_SKINS[i] || moi.skins.includes(i);
 // Une tenue s'achète pour un seul skin. Son numéro : skin * 16 + tenue. `portees` retient la tenue de chaque skin.
 const aMoiTenue = (i, p = moi.perso) => !PRIX_TENUES[i] || moi.habits.includes(p * 16 + i);
@@ -22,6 +23,7 @@ try {
   // Remise à zéro demandée par Iwan le 26 décembre : pièces, skins, tenues, emotes et bruits, une seule fois par joueur.
   // Ce qu'il avait reste noté dans `ancien`, sans être utilisé : on peut donc le rendre.
   if (g.remise !== 2) { const { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris } = g; Object.assign(g, { ancien: { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris }, pieces: 0, danses: [0], emotes: [], habits: [], tenues: [], skins: [], bruits: [], cris: [] }); }
+  moi.passe = { xp: Math.max(0, Math.min(999999, g.passe?.xp | 0)), pris: Array.isArray(g.passe?.pris) ? [...new Set(g.passe.pris.filter(n => Number.isInteger(n) && n > 0 && n <= NIVEAUX_MAX))] : [] };
   for (const k of ['parties', 'manches', 'tenues', 'prises']) moi.stats[k] = Math.max(0, g.stats?.[k] | 0); // tenues : manches jamais trouvé ; prises : joueurs attrapés
   moi.ancien = g.ancien && typeof g.ancien === 'object' ? g.ancien : null;
   moi.nom = String(g.nom || '').slice(0, 10); moi.cam = [0, 1, 2].includes(g.cam) ? g.cam : 1; moi.dif = [0, 1, 2, 3].includes(g.dif) ? g.dif : 1; moi.pieces = Math.max(0, Math.min(99999, g.pieces | 0)); if (Array.isArray(g.danses)) moi.danses = EMOTES.map((e, i) => i).filter(i => !i || g.danses.includes(i));
@@ -33,7 +35,7 @@ const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({
 
 // --- Écrans -------------------------------------------------------------
 let ecran = 'accueil', avant = 'accueil';
-function va(e) { if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran; ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'fin', 'menuPause'].includes(e); if (e === 'accueil') son.musique('menu'); }
+function va(e) { if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran; ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'fin', 'menuPause'].includes(e); if (e === 'accueil') { son.musique('menu'); montrerPasse(); } }
 // La première fois, on passe par la règle du jeu avant de jouer.
 let vuAide = false; try { vuAide = !!localStorage.getItem('minuitpile-aide'); } catch { }
 document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => {
@@ -50,7 +52,8 @@ function montrerEspace() {
   liste('exploits', [['Parties finies', moi.stats.parties], ['Manches jouées', moi.stats.manches], ['Jamais trouvé', moi.stats.tenues], ['Joueurs attrapés', moi.stats.prises]]);
 }
 // Le mode Test ne sert qu'à essayer : ni pièces, ni statistiques.
-const compter = k => { if (essaiEnCours()) return; moi.stats[k]++; garder(); };
+let xpPartie = 0; const gagnerXP = n => { moi.passe.xp += n; xpPartie += n; };
+const compter = k => { if (essaiEnCours()) return; moi.stats[k]++; gagnerXP({ manches: XP.manche, tenues: XP.survie, prises: XP.prise }[k] || 0); garder(); };
 const ouvrirOnglet = n => { if ((n === 'Test') !== (onglet === 'Test')) demo = null; onglet = n; $('accueil').dataset.onglet = n; if (!['Reglages', 'Test'].includes(n)) { if (n === 'Jeu' && fond !== 'Jeu') demo = null; apercu = null; $('accueil').dataset.fond = fond = n; } if (n === 'Espace') montrerEspace(); for (const o of ['Gongs', 'Jeu', 'Skins', 'Boutique', 'Espace', 'Reglages', 'Test']) $('onglet' + o).hidden = o !== n; document.querySelectorAll('button[data-onglet]').forEach(b => b.setAttribute('aria-selected', b.dataset.onglet === n)); $('onglet' + n).scrollTop = 0; };
 // Retoucher l'engrenage ou Test referme le panneau.
 document.querySelectorAll('button[data-onglet]').forEach(b => b.addEventListener('click', () => ouvrirOnglet(b.classList.contains('coin') && b.getAttribute('aria-selected') === 'true' ? fond : b.dataset.onglet))); ouvrirOnglet('Jeu');
@@ -135,7 +138,7 @@ function lireCommandes(dt) {
 let mode = null, partie = null, robots = [], vue = null, lien = null, codeActuel = '', monId = 'moi', envoi = 0, recu = 0, reste = 0;
 let monde = null, vis = new Map(), traces = [], effets = [], dernierEv = 0, cible = { x: 720, y: 480 }, cleHaut = '', ticAvant = 99, estChasseur = null, lancee = false, jeton = 0;
 const entrees = new Map(), absents = new Map(), nomDe = () => moi.nom || PERSOS[moi.perso].nom;
-const nettoyer = () => { cmd.s = 0; finies = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
+const nettoyer = () => { cmd.s = 0; finies = 0; xpPartie = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
 
 function solo(n, role = -1, surprise = '') {
   quitter(); mode = 'solo'; monId = 'moi'; partie = new Partie(); partie.ajouter('moi', nomDe(), moi.perso, false, moi.tenue);
@@ -245,7 +248,39 @@ function demander(k) {
   p.textContent = a.manque ? `Cette tenue est pour ${a.manque}. Le skin est dans l’onglet Skins.` : ok ? `${nom}, ${a.prix} pièces. Il t’en restera ${moi.pieces - a.prix}.` : `${nom} coûte ${a.prix} pièces. Tu en as ${moi.pieces}.`;
   $('confirmer').hidden = !ok; $('refuser').textContent = ok ? 'Refuser' : 'D’accord'; if (!d.open) d.showModal();
 }
-$('passe').addEventListener('click', () => $('passeInfo').showModal()); $('passeOk').addEventListener('click', () => $('passeInfo').close());
+// --- Le Pass des Nuits.
+let pageNuit = 0, nuitVue = 0;
+const aPrendre = () => { const n = niveauDe(moi.passe.xp); let q = 0; for (let i = 1; i <= n; i++) if (!moi.passe.pris.includes(i)) q++; return q; };
+function montrerPasse() {
+  const n = niveauDe(moi.passe.xp), q = aPrendre(), reste = moi.passe.xp - n * XP_NIVEAU, part = n >= NIVEAUX_MAX ? 100 : reste / XP_NIVEAU * 100;
+  $('passeEtat').textContent = `Niveau ${n} sur ${NIVEAUX_MAX}${q ? `. ${q} cadeau${q > 1 ? 'x' : ''} à prendre !` : ''}`; $('passeJauge').style.width = part + '%'; if (ecran !== 'nuits') return;
+  $('xpNiveau').textContent = `Niveau ${n}`; $('xpJauge').style.width = part + '%'; $('xpReste').textContent = n >= NIVEAUX_MAX ? 'Toutes les nuits sont passées' : `${reste} / ${XP_NIVEAU} XP`;
+  const pages = NIVEAUX_MAX / PAR_PAGE, l = Array.from({ length: PAR_PAGE }, (_, i) => pageNuit * PAR_PAGE + i + 1), svg = id => { const d = document.createElement('span'); d.innerHTML = `<svg aria-hidden="true"><use href="#${id}"/></svg>`; return d.firstChild; };
+  $('rangHaut').replaceChildren(...l.map(k => { const b = document.createElement('button'); b.className = 'case'; b.append(svg('cadenas')); b.setAttribute('aria-label', `Niveau ${k}, rangée des Gongs, fermée`); b.setAttribute('aria-pressed', nuitVue === -k); b.addEventListener('click', () => { nuitVue = -k; montrerPasse(); }); return b; }));
+  $('numeros').replaceChildren(...l.map(k => { const d = document.createElement('b'); d.textContent = k; d.className = k <= n ? 'fait' : ''; return d; }));
+  $('rangBas').replaceChildren(...l.map(k => {
+    const b = document.createElement('button'), c = lot(k), i = +c.slice(1), pris = moi.passe.pris.includes(k), pret = k <= n && !pris; b.className = 'case' + (pris ? ' pris' : pret ? ' pret' : ''); b.setAttribute('aria-pressed', nuitVue === k); b.setAttribute('aria-label', `Niveau ${k} : ${nomLot(c)}${pris ? ', pris' : pret ? ', à prendre' : ''}`);
+    if (c[0] === 'P') { const q = document.createElement('small'); q.textContent = i; b.append(svg('piece'), q); } else if (c[0] === 'e') b.append(svg('rire')); else { const q = document.createElement('canvas'); q.width = 144; q.height = 162; q.getContext('2d').drawImage(c[0] === 's' ? portrait(i, false, 0) : portrait(moi.perso, false, i), 0, 0, 144, 162); b.append(q); }
+    b.addEventListener('click', () => { nuitVue = k; if (pret) prendreLot(k); else montrerPasse(); }); return b; }));
+  $('pageAvant').disabled = pageNuit === 0; $('pageApres').disabled = pageNuit === pages - 1; $('pageNum').textContent = `Page ${pageNuit + 1} sur ${pages}`;
+  const k = Math.abs(nuitVue); if (!nuitVue) $('lotTexte').textContent = `Une manche : ${XP.manche} XP. Jamais trouvé : +${XP.survie}. Un joueur attrapé : +${XP.prise}. Partie finie : +${XP.partie}.`; else if (nuitVue < 0) $('lotTexte').textContent = `Niveau ${k}, rangée des Gongs : elle n’est pas encore ouverte.`; else if (!messageLot) $('lotTexte').textContent = `Niveau ${k} : ${nomLot(lot(k))}. ${moi.passe.pris.includes(k) ? 'Déjà pris.' : `Encore ${k * XP_NIVEAU - moi.passe.xp} XP.`}`; else $('lotTexte').textContent = messageLot; messageLot = '';
+}
+let messageLot = '';
+const nomLot = c => { const i = +c.slice(1); return c[0] === 'P' ? `${i} pièces` : c[0] === 'e' ? `emote ${EMOTES[i].nom}` : c[0] === 's' ? `${PERSOS[i].nom}, ${PERSOS[i].espece}` : `tenue ${TENUES[i]} pour tous les skins`; };
+// Déjà acheté à la boutique ? On donne la moitié de son prix en pièces, pour ne pas perdre le cadeau.
+function prendreLot(k) {
+  if (k > niveauDe(moi.passe.xp) || moi.passe.pris.includes(k)) return; const c = lot(k), i = +c.slice(1), ajouter = (l, v) => { if (!moi[l].includes(v)) moi[l] = [...moi[l], v].sort((x, y) => x - y); }; moi.passe.pris.push(k);
+  if (c[0] === 'P') { moi.pieces += i; messageLot = `+${i} pièces !`; }
+  else if (infos(c).aToi) { const v = ({ e: EMOTES[i].prix, s: PRIX_SKINS[i], T: PRIX_TENUES[i] }[c[0]]) / 2; moi.pieces += v; messageLot = `Tu l’avais déjà : +${v} pièces à la place.`; }
+  else { if (c[0] === 'T') PERSOS.forEach((q, p) => ajouter('habits', p * 16 + i)); else ajouter(LISTES[c[0]], i); messageLot = `À toi : ${nomLot(c)} !`; }
+  garder(); montrerPieces(); montrerPerso(); son.jouer(c[0] === 'P' ? 'point' : 'attrape', .8); montrerPasse();
+}
+const tournerPage = d => { const p = Math.max(0, Math.min(NIVEAUX_MAX / PAR_PAGE - 1, pageNuit + d)); if (p === pageNuit) return; pageNuit = p; nuitVue = 0; $('rangees').classList.remove('g', 'd'); void $('rangees').offsetWidth; $('rangees').classList.add(d > 0 ? 'd' : 'g'); montrerPasse(); };
+$('pageAvant').addEventListener('click', () => tournerPage(-1)); $('pageApres').addEventListener('click', () => tournerPage(1));
+{ let x0 = null; $('rangees').addEventListener('pointerdown', e => { x0 = e.clientX; }); addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 60) tournerPage(e.clientX < x0 ? 1 : -1); x0 = null; }); addEventListener('pointercancel', () => { x0 = null; }); }
+// On arrive sur la page du premier cadeau à prendre, sinon sur celle du niveau en cours.
+$('passe').addEventListener('click', () => { const n = niveauDe(moi.passe.xp); let k = Math.min(NIVEAUX_MAX, n + 1); for (let i = n; i > 0; i--) if (!moi.passe.pris.includes(i)) k = i; pageNuit = Math.floor((k - 1) / PAR_PAGE); nuitVue = 0; va('nuits'); montrerPasse(); });
+montrerPasse();
 $('refuser').addEventListener('click', () => $('achat').close());
 $('confirmer').addEventListener('click', () => {
   nouveauJour(); $('achat').close(); const k0 = aPayer; aPayer = ''; if (!k0) return; const a = infos(k0); if (a.aToi || a.manque || moi.pieces < a.prix) return; moi.pieces -= a.prix;
@@ -256,8 +291,8 @@ $('confirmer').addEventListener('click', () => {
 montrerPieces();
 // Une partie finie rapporte des pièces, à condition d'avoir vraiment joué.
 function payer() {
-  const essaie = essaiEnCours(), ok = !essaie && finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; moi.pieces += GAIN; garder(); montrerPieces(); setTimeout(() => son.jouer('point', 1), 500); }
-  p.classList.toggle('rien', !ok); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); p.children[1].textContent = ok ? `+${GAIN} pièces` : 'Pas de pièces'; p.children[2].textContent = essaie ? 'Le mode Test ne rapporte rien.' : ok ? `Tu en as ${moi.pieces}.` : `Joue au moins ${MANCHES_MINI} manches pour en gagner.`;
+  const essaie = essaiEnCours(), ok = !essaie && finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; gagnerXP(XP.partie); moi.pieces += GAIN; garder(); montrerPieces(); setTimeout(() => son.jouer('point', 1), 500); }
+  $('finXP').textContent = xpPartie ? `+${xpPartie} XP pour le Pass des Nuits` : ''; xpPartie = 0; p.classList.toggle('rien', !ok); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); p.children[1].textContent = ok ? `+${GAIN} pièces` : 'Pas de pièces'; p.children[2].textContent = essaie ? 'Le mode Test ne rapporte rien.' : ok ? `Tu en as ${moi.pieces}.` : `Joue au moins ${MANCHES_MINI} manches pour en gagner.`;
 }
 // Après chaque manche : qui a gagné, et les gagnants sur l'estrade.
 function montrerVictoire(je) {
