@@ -6,11 +6,22 @@ export const PRIX_SKINS = [0, 0, 0, 0, 0, 0, 0, 0, 135, 175, 215, 255, 295];
 // Pour en ajouter un : { nom, prix, mot (affiché en jeu), texte } ici, et le son dans son.js sous le nom cri0, cri1… (16 au plus).
 export const REPOS_CRI = 8;
 export const CRIS = [];
-// Chaque pack a son prix. Si on possède déjà une partie du contenu, on paye moins, en proportion. T : une tenue pour TOUS les skins, e : emote, c : bruit, s : skin, avec le numéro.
-// La tenue pour tous compte comme deux fois son prix normal.
-export const POUR_TOUS = 2;
-export const PACKS = [
-  { nom: 'Pack Frisson', prix: 350, texte: 'Le vampire, avec de quoi se moquer.', dans: ['T10', 'e3', 'e4'] },
-  { nom: 'Pack Far West', prix: 200, texte: 'Le cow-boy qui n’a même pas transpiré.', dans: ['T9', 'e8'] },
-  { nom: 'Pack Grande bouffe', prix: 100, texte: 'Le cuistot, et la sieste d’après.', dans: ['T8', 'e5'] },
-  { nom: 'Pack Abysses', prix: 250, texte: 'Octave la pieuvre, dans son élément.', dans: ['s8', 'e2', 'e1'] }];
+// --- Les packs du jour : quatre nouveaux chaque jour à minuit, les mêmes pour tout le monde. Prix : la somme du contenu, divisée par 2.
+// T : une tenue pour TOUS les skins, e : emote, s : skin, avec le numéro. Le nom du pack vient de la tenue.
+const THEMES = {
+  1: ['Pack Royal', 'La couronne, et le mépris qui va avec.'], 4: ['Pack Décollage', 'Pour finir loin des autres.'], 5: ['Pack Bouh', 'Un drap, deux trous, beaucoup d’effet.'],
+  6: ['Pack Lingot', 'Ça brille. Pour se cacher, c’est raté.'], 8: ['Pack Grande bouffe', 'Le cuistot et son dessert.'], 9: ['Pack Far West', 'Cette map est trop petite pour nous deux.'],
+  10: ['Pack Frisson', 'Il ne sort que la nuit. Ça tombe bien.'], 11: ['Pack Boulon', 'Mis à jour ce matin. Toujours aussi bizarre.'], 12: ['Pack Miel', 'Ça pique un peu.'],
+  13: ['Pack Enquête', 'Il a tout compris. Sauf où tu es.'], 14: ['Pack Armure', 'Très discret. À part le bruit.'], 15: ['Pack Pyramide', 'Trois mille ans, et toujours du style.'] };
+// Le numéro du jour, à l'heure de l'appareil : il change à minuit pile.
+export const jourDe = (d = new Date()) => Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 26)) / 864e5));
+export function packsDuJour(jour, prixEmotes) {
+  const payants = l => l.map((p, i) => i).filter(i => l[i]), T = payants(PRIX_TENUES), S = payants(PRIX_SKINS), E = payants(prixEmotes); let t = [], e = [], k = [];
+  // On rejoue la suite depuis le premier jour : ce qui était là hier passe après le reste, donc les packs changent vraiment.
+  for (let j = 0; j <= jour; j++) {
+    let g = (j + 1) * 2654435761 >>> 0; const r = () => { g = g + 0x6d2b79f5 >>> 0; let x = Math.imul(g ^ g >>> 15, 1 | g); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    const tirer = (l, hier, n) => { const m = l.map(i => [hier.includes(i) ? 1 : 0, r(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); return m.slice(0, n).map(q => q[2]); };
+    t = tirer(T, t, 4); e = tirer(E, e, 5); k = tirer(S, k, 1);
+  }
+  return [['T' + t[0], 'e' + e[0]], ['T' + t[1], 'e' + e[1]], ['T' + t[2], 'e' + e[2], 'e' + e[3]], ['s' + k[0], 'T' + t[3], 'e' + e[4]]].map((dans, i) => ({ nom: THEMES[t[i]][0], texte: THEMES[t[i]][1], dans }));
+}

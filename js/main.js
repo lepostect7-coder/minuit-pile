@@ -3,7 +3,7 @@ import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansL
 import { Partie, PERSOS, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire } from './regles.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI } from './emotes.js';
-import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, PACKS, POUR_TOUS } from './boutique.js';
+import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, packsDuJour, jourDe } from './boutique.js';
 import { refaireSol } from './dessin.js';
 import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, casier3D, victoire3D, dessus, angleVigie, flecheCourant } from './scene3d.js';
 import { ouvrir, nouveauCode, direct, surClaude } from './reseau.js';
@@ -189,19 +189,20 @@ function montrerPieces() {
 const RAYONS = { Packs: 'p', Skins: 's', Tenues: 't', Emotes: 'e', Bruits: 'c' }, LISTES = { t: 'habits', s: 'skins', e: 'danses', c: 'bruits' }; let rayon = 'Packs', vu = '', devant = 0; // devant : le skin affiché en premier dans les tenues
 // Cadeau d'Iwan : 10 000 pièces, une seule fois, et seulement sur la page de test privée de Claude. Jamais sur le site public.
 const offrir = () => { if (moi.cadeau || !surClaude()) return; moi.cadeau = 1; moi.pieces = Math.min(99999, moi.pieces + 10000); garder(); montrerPieces(); }; offrir(); setTimeout(offrir, 1500);
+let aPayer = '', jour = jourDe(), PACKS = packsDuJour(jour, EMOTES.map(e => e.prix));
 const dansPack = i => PACKS[i].dans;
 const infos = k => {
   const i = +k.slice(1), a = moi[LISTES[k[0]]]?.includes(i);
-  if (k[0] === 'T') { const n = PERSOS.filter((q, p) => !aMoiTenue(i, p)).length; return { nom: TENUES[i] + ' pour tous les skins', prix: PRIX_TENUES[i] * POUR_TOUS * n / PERSOS.length, aToi: !n }; }
+  if (k[0] === 'T') { const n = PERSOS.filter((q, p) => !aMoiTenue(i, p)).length; return { nom: TENUES[i] + ' pour tous les skins', prix: PRIX_TENUES[i] * n / PERSOS.length, aToi: !n }; }
   if (k[0] === 't') { const p = i >> 4, t = i & 15, n = PERSOS[p].nom; return { nom: TENUES[t], prix: PRIX_TENUES[t], aToi: aMoiSkin(p) && aMoiTenue(t, p), manque: aMoiSkin(p) ? '' : n, texte: `${TENUES[t]}, pour ${n} seulement.` }; }
   if (k[0] === 's') return { nom: PERSOS[i].nom, prix: PRIX_SKINS[i], aToi: a, texte: `${PERSOS[i].nom}, ${PERSOS[i].espece}. Caché : ${PERSOS[i].proie[1].toLowerCase()}. Chasseur : ${PERSOS[i].chasse[1].toLowerCase()}.` };
   if (k[0] === 'e') return { nom: EMOTES[i].nom, prix: EMOTES[i].prix, aToi: a, texte: EMOTES[i].texte }; if (k[0] === 'c') return { nom: CRIS[i].nom, prix: CRIS[i].prix, aToi: a || !CRIS[i].prix, texte: CRIS[i].texte };
-  // Pack : le prix affiché dans PACKS, réduit en proportion de ce qu'on a déjà.
-  const reste = dansPack(i).filter(q => !infos(q).aToi); return { nom: PACKS[i].nom, prix: Math.round(PACKS[i].prix / 10 * reste.reduce((n, q) => n + infos(q).prix, 0) / dansPack(i).reduce((n, q) => n + (q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] * POUR_TOUS : infos(q).prix), 0)) * 10, aToi: !reste.length, texte: `${PACKS[i].texte} Dedans : ${dansPack(i).map(q => infos(q).nom).join(', ')}.` };
+  // Pack : la moitié du prix de tout ce qu'il contient, sans compter ce qu'on a déjà.
+  const reste = dansPack(i).filter(q => !infos(q).aToi); return { nom: PACKS[i].nom, prix: Math.floor(reste.reduce((n, q) => n + infos(q).prix, 0) / 2), aToi: !reste.length, texte: `${PACKS[i].texte} Dedans : ${dansPack(i).map(q => infos(q).nom).join(', ')}.` };
 };
-const ARTICLES = { p: PACKS.map((p, i) => i), s: PRIX_SKINS, e: EMOTES.map(e => e.prix), c: CRIS.map(c => c.prix) };
-const contenu = l => l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => PACKS[+a.slice(1)].prix - PACKS[+b.slice(1)].prix) : l === 't' ? PERSOS.map((q, p) => p).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 16 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
-const dansK = (k, l) => { const c = k[0] === 'p' ? dansPack(+k.slice(1)) : [k], T = c.find(q => q[0] === 'T'); return l === 't' && T ? 't' + (moi.perso * 16 + +T.slice(1)) : c.find(q => q[0] === l); }, dansVu = l => dansK(vu, l);
+const ARTICLES = { s: PRIX_SKINS, e: EMOTES.map(e => e.prix), c: CRIS.map(c => c.prix) };
+const contenu = l => l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => infos(a).prix - infos(b).prix) : l === 't' ? PERSOS.map((q, p) => p).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 16 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
+const dansK = (k, l) => { const c = k[0] === 'p' ? dansPack(+k.slice(1)) : [k], T = c.find(q => q[0] === 'T'); return l === 't' && T ? 't' + (+(c.find(q => q[0] === 's') || 's' + moi.perso).slice(1) * 16 + +T.slice(1)) : c.find(q => q[0] === l); }, dansVu = l => dansK(vu, l);
 // Premier appui : on essaye. Deuxième appui : on achète, ou on enfile ce qui est déjà à soi.
 function essayer(k) {
   if (k === vu) { if (!infos(k).aToi) return demander(k); const i = +k.slice(1); if (k[0] === 't') porter(i >> 4, i & 15); if (k[0] === 's') porter(i, moi.portees[i] || 0); if ('ts'.includes(k[0])) { garder(); montrerPerso(); } }
@@ -210,18 +211,22 @@ function essayer(k) {
 // Les images de la boutique : dessinées une seule fois, et seulement quand on arrive dessus en descendant.
 const vignettes = new Map(), regard = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { regard.unobserve(e.target); const [p, t] = e.target.quoi; e.target.getContext('2d').drawImage(portrait(p, false, t), 0, 0, 144, 162); } }, { root: $('ongletBoutique'), rootMargin: '200px' });
 const vignette = (p, t) => { const k = p * 16 + t; if (!vignettes.has(k)) { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.quoi = [p, t]; vignettes.set(k, c); regard.observe(c); } return vignettes.get(k); };
+// À minuit, de nouveaux packs arrivent, même si le jeu est resté ouvert.
+const nouveauJour = () => { if (jourDe() === jour) return false; jour = jourDe(); PACKS = packsDuJour(jour, EMOTES.map(e => e.prix)); if (vu[0] === 'p') vu = ''; if (aPayer[0] === 'p') { aPayer = ''; $('achat').close(); } return true; };
+const avantMinuit = () => { const d = new Date(), n = Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 6e4), h = Math.floor(n / 60); return h ? `${h}\u00a0h\u00a0${String(n % 60).padStart(2, '0')}` : `${n} min`; };
+setInterval(() => { if (nouveauJour() || (rayon === 'Packs' && !vu)) montrerRayon(); }, 30000);
 function montrerRayon() {
+  nouveauJour();
   $('rayons').replaceChildren(...Object.keys(RAYONS).map(n => { const b = touche(n, () => { rayon = n; devant = moi.perso; vu = ''; apercu = null; montrerRayon(); $('ongletBoutique').scrollTop = 0; }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === rayon); return b; }));
   const haut = $('ongletBoutique').scrollTop; $('rayon').className = 'r' + RAYONS[rayon]; $('rayon').replaceChildren(...contenu(RAYONS[rayon]).flatMap((k, n) => {
     const q = infos(k), i = +k.slice(1), mis = k[0] === 't' ? i >> 4 === moi.perso && (i & 15) === moi.tenue : k === 's' + moi.perso, b = touche(q.nom, () => essayer(k), q.aToi ? mis ? 'Sur toi' : 'À toi' : q.prix ? q.prix + ' pièces' : 'Gratuite'), s = dansK(k, 's'), t = dansK(k, 't');
-    if (s || t) b.prepend(s ? vignette(+s.slice(1), 0) : vignette(+t.slice(1) >> 4, t.slice(1) & 15)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-pressed', k === vu);
+    if (s || t) b.prepend(s ? vignette(+s.slice(1), t ? t.slice(1) & 15 : 0) : vignette(+t.slice(1) >> 4, t.slice(1) & 15)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-pressed', k === vu);
     if (k[0] !== 't' || n % (TENUES.length - 1)) return [b]; const h = document.createElement('h3'); h.textContent = PERSOS[+k.slice(1) >> 4].nom + (q.manque ? ' (pas encore à toi)' : ''); return [h, b]; }));
-  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche une case pour essayer. Touche encore pour acheter.';
+  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Packs' ? `Moitié prix, et ça change à minuit pile. Encore ${avantMinuit()}.` : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche une case pour essayer. Touche encore pour acheter.';
 }
 // La question avant de payer. Rien n'est dépensé sans « Confirmer ».
-let aPayer = '';
 function demander(k) {
-  const a = infos(k), d = $('achat'), assez = moi.pieces >= a.prix, ok = assez && !a.manque, [im, p] = [d.querySelector('canvas'), d.querySelector('p')], s = dansK(k, 's'), t = dansK(k, 't'), v = s ? [+s.slice(1), 0] : t ? [+t.slice(1) >> 4, t.slice(1) & 15] : null; aPayer = ok ? k : '';
+  const a = infos(k), d = $('achat'), assez = moi.pieces >= a.prix, ok = assez && !a.manque, [im, p] = [d.querySelector('canvas'), d.querySelector('p')], s = dansK(k, 's'), t = dansK(k, 't'), v = s ? [+s.slice(1), t ? t.slice(1) & 15 : 0] : t ? [+t.slice(1) >> 4, t.slice(1) & 15] : null; aPayer = ok ? k : '';
   im.hidden = !v; if (v) { const x = im.getContext('2d'); x.clearRect(0, 0, 144, 162); x.drawImage(portrait(v[0], false, v[1]), 0, 0, 144, 162); }
   const nom = a.nom + (k[0] === 't' ? ` pour ${PERSOS[+k.slice(1) >> 4].nom}` : ''); $('achatTitre').textContent = a.manque ? `Il te faut d’abord ${a.manque}` : ok ? 'Voulez-vous vraiment acheter ?' : 'Pas assez de pièces';
   p.textContent = a.manque ? `Cette tenue est pour ${a.manque}. Le skin est dans l’onglet Skins.` : ok ? `${nom}, ${a.prix} pièces. Il t’en restera ${moi.pieces - a.prix}.` : `${nom} coûte ${a.prix} pièces. Tu en as ${moi.pieces}.`;
@@ -229,7 +234,7 @@ function demander(k) {
 }
 $('refuser').addEventListener('click', () => $('achat').close());
 $('confirmer').addEventListener('click', () => {
-  $('achat').close(); const k0 = aPayer; aPayer = ''; if (!k0) return; const a = infos(k0); if (a.aToi || a.manque || moi.pieces < a.prix) return; moi.pieces -= a.prix;
+  nouveauJour(); $('achat').close(); const k0 = aPayer; aPayer = ''; if (!k0) return; const a = infos(k0); if (a.aToi || a.manque || moi.pieces < a.prix) return; moi.pieces -= a.prix;
   const prendre = (l, i) => { if (!moi[l].includes(i)) moi[l] = [...moi[l], i].sort((x, y) => x - y); };
   for (const k of k0[0] === 'p' ? dansPack(+k0.slice(1)) : [k0]) { const i = +k.slice(1); if (k[0] === 'T') { PERSOS.forEach((q, p) => prendre('habits', p * 16 + i)); porter(moi.perso, i); continue; } prendre(LISTES[k[0]], i); if (k[0] === 't') porter(i >> 4, i & 15); if (k[0] === 's') porter(i, moi.portees[i] || 0); if (k[0] === 'c') moi.cri = i; } // Ce qu'on achète se porte tout de suite.
   garder(); montrerPieces(); montrerPerso(); son.jouer('attrape', .7); const e = dansVu('e'); bouger(e ? +e.slice(1) : 0);
