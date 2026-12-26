@@ -177,7 +177,7 @@ $('autreRole').addEventListener('click', () => { if (mode !== 'solo' || !partie)
 // L'onglet Test : une touche sur une map la lance, avec le rôle, les robots et la surprise choisis.
 const essai = { role: 1 };
 // Les pièces et les emotes. Tout est gardé sur l'appareil.
-let finies = 0, surScene = false; const gestes = new Map(), bouger = (i, silence) => { apercu = { e: i, t: performance.now() / 1000 }; if (!silence) son.jouer('emote' + i, .8); };
+let finies = 0, surScene = false; const gestes = new Map(), bouger = i => { apercu = { e: i, t: performance.now() / 1000 }; };
 const touche = (nom, f, sous) => { const b = document.createElement('button'); b.className = 'petit'; b.append(nom); if (sous) { const p = document.createElement('small'); p.textContent = sous; b.append(p); } b.addEventListener('click', f); return b; };
 function montrerPieces() {
   document.querySelectorAll('.bourse b').forEach(b => { b.textContent = moi.pieces; });
@@ -232,7 +232,7 @@ $('confirmer').addEventListener('click', () => {
   $('achat').close(); const k0 = aPayer; aPayer = ''; if (!k0) return; const a = infos(k0); if (a.aToi || a.manque || moi.pieces < a.prix) return; moi.pieces -= a.prix;
   const prendre = (l, i) => { if (!moi[l].includes(i)) moi[l] = [...moi[l], i].sort((x, y) => x - y); };
   for (const k of k0[0] === 'p' ? dansPack(+k0.slice(1)) : [k0]) { const i = +k.slice(1); if (k[0] === 'T') { PERSOS.forEach((q, p) => prendre('habits', p * 16 + i)); porter(moi.perso, i); continue; } prendre(LISTES[k[0]], i); if (k[0] === 't') porter(i >> 4, i & 15); if (k[0] === 's') porter(i, moi.portees[i] || 0); if (k[0] === 'c') moi.cri = i; } // Ce qu'on achète se porte tout de suite.
-  garder(); montrerPieces(); montrerPerso(); son.jouer('attrape', .7); const e = dansVu('e'); bouger(e ? +e.slice(1) : 0, !e);
+  garder(); montrerPieces(); montrerPerso(); son.jouer('attrape', .7); const e = dansVu('e'); bouger(e ? +e.slice(1) : 0);
 });
 montrerPieces();
 // Une partie finie rapporte des pièces, à condition d'avoir vraiment joué.
@@ -345,7 +345,7 @@ function evenements(je) {
     else if (type === 'cri') { const q = CRIS[b]; if (q) { if (moiMeme || son.reglages.cris !== false) son.jouer('cri' + b, moiMeme ? .9 : Math.max(.22, 1 - d / 1300), pan); eff('mot', 1.6, q.mot); } }
     else if (type === 'entendu') { son.jouer('entendu', Math.max(.16, loin), pan); if (d < 460) annoncer('Elle a entendu'); }
     else if (type === 'brouille') { if (moiMeme) { annoncer('Pouvoir brouillé !'); son.jouer('brouilleur', .8); } else if (d < 500) eff('mot', 1, 'Bzzzt'); }
-    else if (type === 'emote') { if (b >= 0 && b < EMOTES.length) { gestes.set(a, { e: b | 0, t: performance.now() / 1000 }); son.jouer('emote' + (b | 0), a === monId ? .85 : .4); } }
+    else if (type === 'emote') { if (b >= 0 && b < EMOTES.length) { gestes.set(a, { e: b | 0, t: performance.now() / 1000 }); } }
     else if (type === 'fin') { finies++; gestes.clear(); son.jouer(a < 0 ? 'cloche' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; annoncer(je?.vivant && je.eq !== vue.eqChasse ? 'Minuit pile ! Tu as tenu, +1 point' : 'Minuit pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : 'Minuit pile') : 'Tout le monde est trouvé'); }, 6800); }
     else if (type === 'victoire') son.jouer('victoire');
   }

@@ -16,6 +16,9 @@ export const PERSOS = [
   { nom: 'Huguette', espece: 'tortue', mot: '142 ans. Ne perd jamais.', proie: ['carapace', 'Carapace', 'Rentre dans ta carapace 5 secondes. Celui qui te tape est sonné.', 5], chasse: ['seisme', 'Coup de canne', 'Tout tremble : les déguisés et les invisibles se dévoilent.', 0] },
   { nom: 'Octave', espece: 'pieuvre', mot: 'Huit bras, zéro excuse.', proie: ['encrier', 'Jet d’encre', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['aspire', 'Tourbillon', 'Tous les cachés que tu vois de près sont tirés vers toi.', 0] },
   { nom: 'Biscotte', espece: 'lapine', mot: 'Toujours en retard. Toujours.', proie: ['galop', 'Grand galop', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['oreilles', 'Grandes oreilles', 'Pendant 4 secondes, tu entends où sont tous ceux qui bougent.', 4] },
+  { nom: 'Moka', espece: 'paresseuse', mot: 'Elle arrive. Demain.', proie: ['flemme', 'Grosse flemme', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['bailler', 'Bâillement', 'Ceux que tu vois de près s’endorment une seconde.', 0] },
+  { nom: 'Colette', espece: 'escargote', mot: 'Elle colle. Au sens propre.', proie: ['trainee', 'Traînée', 'Pendant 3 secondes, tu laisses de la colle derrière toi.', 3], chasse: ['crache', 'Gros crachat', 'De la colle tombe sous les pieds du caché le plus proche que tu vois.', 0] },
+  { nom: 'Barnabé', espece: 'ours', mot: 'Gentil. Tant qu’on ne le réveille pas.', proie: ['grogne', 'Grognement', 'Les adversaires tout proches reculent et restent sonnés.', 0], chasse: ['charge', 'Charge', 'Pendant 3 secondes, tu cours un tiers plus vite.', 3] },
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -34,7 +37,7 @@ export const GADGETS = {
   ressort: ['Ressort', 'saute par-dessus tout', 'Tu bondis par-dessus un mur ou un meuble.'],
 };
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
-export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot'];
+export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon'];
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.
@@ -321,12 +324,13 @@ export class Partie {
   auCouloir(j) { const c = this.monde.zone.centre; return j.x > c.x * T && j.x < (c.x + c.w) * T && j.y > c.y * T && j.y < (c.y + c.h) * T; }
   // Radar et grandes oreilles : un écho régulier sur les adversaires.
   ecouter(j, dt) {
+    if (j.eff === 'trainee' && this.temps > (j.bave || 0)) { j.bave = this.temps + .45; this.poser('colle', j.x, j.y, 5, j.eq); }
     j.radar = Math.max(0, (j.radar || 0) - dt); const o = j.eff === 'oreilles'; if (!j.radar && !o) { j.echoT = 0; return; } if ((j.echoT = (j.echoT || 0) - dt) > 0) return; j.echoT = o ? .6 : 1;
     for (const q of this.joueurs) if (q.vivant && q.eq !== j.eq && (!o || j.radar || q.mv > .2)) this.dire('echo', q.x, q.y, j.eq);
   }
   // Crier son son : tout le monde l'entend, donc tout le monde sait où tu es.
   crier(j, e) { const v = nombre(e?.c); if (j.vuC === undefined || j.vuC === null) { j.vuC = v; return; } if (v <= j.vuC) return; j.vuC = v; if (!CRIS.length || this.phase !== 'chasse' || j.criR > this.temps) return; j.criR = this.temps + REPOS_CRI; this.dire('cri', j.x, j.y, j.id, borne(v % 16, 0, CRIS.length - 1)); }
-  allure(j) { return (j.eff === 'galop' ? 1.8 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
+  allure(j) { return (j.eff === 'galop' ? 1.8 : j.eff === 'charge' ? 1.33 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
   cible(j, portee, angle) {
     let mieux = null, dm = portee;
     for (const q of [...this.joueurs, ...this.leurres]) {
@@ -367,6 +371,10 @@ export class Partie {
     if (cle === 'tapette') { const x = j.x + Math.cos(j.dir) * 24, y = j.y + Math.sin(j.dir) * 24, ok = libre(this.monde, x, y); this.poser('tapette', ok ? x : j.x, ok ? y : j.y, 60, j.eq); }
     if (cle === 'encrier') { this.poser('fumee', j.x, j.y, 5); for (const q of pres(210)) { q.aveugle = this.temps + 2; q.fige = Math.max(q.fige, .5); this.dire('aveugle', q.x, q.y, q.id); } }
     if (cle === 'aspire') for (const q of pres(270)) if (voit(this.monde, j.x, j.y, q.x, q.y)) { for (let k = 0; k < 16 && Math.hypot(q.x - j.x, q.y - j.y) > 60; k++) { const a = Math.atan2(j.y - q.y, j.x - q.x); [q.x, q.y] = marcher(this.monde, q.x, q.y, Math.cos(a) * 7, Math.sin(a) * 7); } q.fige = Math.max(q.fige, .35); }
+    if (cle === 'flemme') for (const q of pres(280)) q.lent = 3;
+    if (cle === 'bailler') for (const q of pres(230)) if (voit(this.monde, j.x, j.y, q.x, q.y)) q.fige = Math.max(q.fige, 1);
+    if (cle === 'crache') { const q = pres(380).filter(q => voit(this.monde, j.x, j.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (q) this.poser('colle', q.x, q.y, 10, j.eq); else j.cd = 3; }
+    if (cle === 'grogne') for (const q of pres(150)) { const a = Math.atan2(q.y - j.y, q.x - j.x); for (let k = 0; k < 13; k++) [q.x, q.y] = marcher(this.monde, q.x, q.y, Math.cos(a) * 7, Math.sin(a) * 7); q.fige = Math.max(q.fige, .9); this.dire('paf', q.x, q.y, j.id); }
     if (cle === 'froid') for (const q of pres(300)) q.lent = 3;
     if (cle === 'terrier') { this.dire('pouf', j.x, j.y); [j.x, j.y] = this.caseLoin(face, 420); this.dire('pouf', j.x, j.y); }
     if (cle === 'seisme') for (const q of pres(430)) if (['deguise', 'invisible', 'rikiki'].includes(q.eff)) { q.eff = ''; q.effR = 0; q.fige = .4; this.dire('pouf', q.x, q.y); this.dire('echo', q.x, q.y, j.eq); }
