@@ -1,7 +1,7 @@
 // Les règles du jeu. Seul l'hôte fait tourner cette partie ; les autres reçoivent une « photo ».
 import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
-export const CACHE = 12, CHASSE = 60, RECHARGE = 14, MAX_JOUEURS = 6;
+export const CACHE = 12, CHASSE = 60, FIN = 13, RECHARGE = 14, MAX_JOUEURS = 6;
 
 export const PERSOS = [
   { nom: 'Filou', espece: 'raton laveur', mot: 'Vole tout, sauf la vedette.', proie: ['deguise', 'Déguisement', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
@@ -214,6 +214,7 @@ export class Partie {
     this.voter(entrees); if (this.phase === 'match') return;
     this.reste -= dt;
     if (this.phase === 'fin') {
+      this.gererEmotes(entrees);
       if (this.reste <= 0) {
         if (this.total && this.manche >= this.total) this.arreter(); else this.nouvelleManche();
       }
@@ -245,6 +246,14 @@ export class Partie {
   // La zone a-t-elle cette règle, d'origine ou en surprise ?
   a(k) { return this.regle === k || this.surprise === k; }
   get regle() { const r = this.monde.zone.regle; return r === 'reve' ? this.reve : r; }
+  // Une manche se gagne en équipe : le chasseur s'il a trouvé tout le monde, sinon tous les cachés.
+  aGagne(j) { return this.gagnant < 0 ? j.eq !== this.eqChasse : j.eq === this.eqChasse; }
+  gererEmotes(entrees) {
+    for (const j of this.joueurs) {
+      if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * 8)); } continue; }
+      const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && this.aGagne(j) && this.temps > j.emoteT) { j.emoteT = this.temps + .6; this.dire('emote', 0, 0, j.id, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v);
+    }
+  }
   // La partie s'arrête quand les joueurs le décident, à la majorité.
   arreter() { this.phase = 'match'; this.leurres = []; this.choses = []; this.gardien = null; this.joueurs.forEach(j => { j.stop = 0; j.eff = ''; }); this.dire('victoire', 0, 0); }
   get votes() { const h = this.joueurs.filter(j => !j.bot); return [h.filter(j => j.stop).length, Math.floor(h.length / 2) + 1]; }
@@ -255,9 +264,10 @@ export class Partie {
     for (const j of this.joueurs) if (j.eq === 0) j.eq = 1; neuf.eq = 0; neuf.eff = ''; neuf.effR = 0; neuf.fige = 2;
   }
   finir(equipe) {
-    this.phase = 'fin'; this.reste = 9; this.suivante = this.force ?? this.choix ?? this.tirer(); this.gagnant = equipe; this.leurres = [];
+    this.phase = 'fin'; this.reste = FIN; this.suivante = this.force ?? this.choix ?? this.tirer(); this.gagnant = equipe; this.leurres = [];
     // Un point par capture (voir attraper). Au bout de la minute, chaque joueur pas attrapé gagne aussi un point.
     for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && j.eq === 1 && j.vivant) { j.score++; j.gain++; } }
+    for (const j of this.joueurs) { j.emoteT = 0; j.emoteBot = this.temps + 1.8 + this.r() * 3; }
     this.dire('fin', 0, 0, equipe);
   }
   bouger(j, e, dt) {

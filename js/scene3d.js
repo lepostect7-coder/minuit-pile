@@ -3,6 +3,7 @@
 import * as THREE from '../libs/three.module.min.js';
 import { faireMonde, cadrer, ZONES, T, W, H, LARG, HAUT, OBJETS, VUE, rayon, hasard, voit } from './monde.js';
 import { personnage, NB_PERSOS, main3D, lanterne, meuble3D, gardien3D, mannequin3D, Moule } from './modeles.js';
+import { poser } from './emotes.js';
 import { solDe, etoile } from './dessin.js';
 const PI = Math.PI, MUR = 118, PORTE = 92;
 // La petite planète : le monde se courbe avec la distance. La courbure voyage dans une case inutilisée de la caméra,
@@ -267,33 +268,58 @@ export function portrait(n, lampeAllumee = false, tenue = 0) {
 }
 let dernier, ratio = 1;
 
-// --- Le casier : mon personnage tout seul devant ses casiers, avec la tenue choisie.
-let vedette = null, cabine = null, decale = false;
+// --- Les petites scènes à part : le casier, la boutique et la victoire. Un décor simple, et des personnages qui posent.
+let plateau = null, decale = false; const scenes = {}, poseurs = new Map();
 const decaler = (dx, dy) => { cam.setViewOffset(LL, HH, LL * dx, HH * dy, LL, HH); decale = true; };
-export function casier3D(t, perso, dt, tenue = 0) {
-  if (!rendu || !LL) return;
-  if (!cabine) {
-    cabine = new THREE.Group(); const uni = k => new THREE.MeshLambertMaterial({ color: k }), plan = (l, h, k) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(l, h), uni(k)); cabine.add(o); return o; };
-    const sol = plan(1600, 700, '#d8a860'); sol.rotation.x = -PI / 2; sol.receiveShadow = true; plan(1600, 700, '#f2c46a').position.set(0, 350, -92); plan(1600, 9, '#c9794a').position.set(0, 112, -91);
-    for (let i = -5; i <= 5; i++) { const o = doubler(meuble3D('casiers')); o.position.set(i * 80, 0, -74); cabine.add(o); }
-    const tapis = new THREE.Mesh(new THREE.CircleGeometry(44, 40), uni('#e2503f')); tapis.rotation.x = -PI / 2; tapis.position.y = .6; tapis.receiveShadow = true; const bord = new THREE.Mesh(new THREE.RingGeometry(36, 39, 40), uni('#f7ecce')); bord.rotation.x = -PI / 2; bord.position.y = .9; cabine.add(tapis, bord);
-  }
-  if (!cabine.parent) { // La carte et ses occupants s'effacent. Elle sera reconstruite au retour.
-    if (carte) carte.g.visible = false; graine = -1; for (const a of acteurs.values()) a.g.visible = false; poserChoses({ choses: [] }, t); poserMannequins({ mannequins: [] }, t, 0); if (leGardien3D) leGardien3D.visible = false; appliquer('dessin'); courbure = 0; sc.background = new THREE.Color('#f2c46a'); sc.fog.near = 3000; sc.fog.far = 4000; ambiance.color.set('#fff1d8'); ambiance.groundColor.set('#a87850'); soleil.visible = true; soleil.intensity = .3; sc.add(cabine);
-  }
-  if (!vedette || vedette.n !== perso || vedette.tenue !== tenue) { if (vedette) sc.remove(vedette.g); vedette = acteur(perso, tenue); vedette.tour = t; }
-  const a = vedette, saut = Math.max(0, 1 - (t - a.tour) * 1.8); // Un petit tour sur lui-même quand on change.
-  a.g.visible = true; a.g.position.set(0, Math.sin(Math.min(1, (t - a.tour) * 1.8) * PI) * 16, 0); a.g.rotation.y = Math.sin(t * .8) * .45 + saut * saut * PI * 2; a.buste.position.y = Math.sin(t * 2.4) * .8; a.buste.rotation.z = Math.sin(t * 1.3) * .03; a.lan.visible = false; a.bras[1].rotation.set(0, 0, .22 + Math.sin(t * 2.4) * .06); a.bras[0].rotation.set(0, 0, -2.4 + Math.sin(t * 6) * .25); if (a.queue) a.queue.rotation.y = Math.sin(t * 3) * .3;
-  const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
-  lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; ambiance.intensity = 1.35; rendre(t);
+const uni = k => new THREE.MeshLambertMaterial({ color: k });
+function decorCasier(g) {
+  const plan = (l, h, k) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(l, h), uni(k)); g.add(o); return o; };
+  const sol = plan(1600, 700, '#d8a860'); sol.rotation.x = -PI / 2; sol.receiveShadow = true; plan(1600, 700, '#f2c46a').position.set(0, 350, -92); plan(1600, 9, '#c9794a').position.set(0, 112, -91);
+  for (let i = -5; i <= 5; i++) { const o = doubler(meuble3D('casiers')); o.position.set(i * 80, 0, -74); g.add(o); } tapis(g, '#e2503f');
 }
-function quitterCasier() { if (!cabine?.parent) return; sc.remove(cabine); if (vedette) sc.remove(vedette.g); vedette = null; }
+function tapis(g, k, r = 44) { const o = new THREE.Mesh(new THREE.CircleGeometry(r, 48), uni(k)); o.rotation.x = -PI / 2; o.position.y = .6; o.receiveShadow = true; const b = new THREE.Mesh(new THREE.RingGeometry(r * .82, r * .89, 48), uni('#f7ecce')); b.rotation.x = -PI / 2; b.position.y = .9; g.add(o, b); }
+function decorBleu(g) { const sol = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1400), uni('#1f63d8')); sol.rotation.x = -PI / 2; sol.receiveShadow = true; g.add(sol); tapis(g, '#e8b93c'); }
+// La scène de victoire : estrade, grande horloge, guirlande et confettis. k : la couleur des gagnants.
+const decorVictoire = k => g => {
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(4000, 2000), uni('#123f41')); sol.rotation.x = -PI / 2; sol.receiveShadow = true; g.add(sol);
+  const e = new THREE.Mesh(new THREE.CylinderGeometry(250, 262, 14, 60), uni(k)); e.position.y = -6.6; e.receiveShadow = true; const b = new THREE.Mesh(new THREE.RingGeometry(226, 236, 60), uni('#f7ecce')); b.rotation.x = -PI / 2; b.position.y = .7; g.add(e, b);
+  const h = doubler(meuble3D('horloge')); h.scale.setScalar(2.1); h.position.set(0, 0, -190); g.add(h); const c = ['#ffd45e', '#ff8f7a', '#8fe6d2', '#f7ecce'], bo = new THREE.SphereGeometry(6, 10, 8);
+  for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const u = i / 13, o = new THREE.Mesh(bo, new THREE.MeshBasicMaterial({ color: c[i % 4], fog: false })); o.position.set(s * (30 + u * 520), 236 - Math.sin(u * PI) * 62 + u * 40, -170); g.add(o); }
+  const n = 170, cf = new THREE.InstancedMesh(new THREE.PlaneGeometry(6, 9), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), n), l = []; for (let i = 0; i < n; i++) { l.push([(Math.random() - .5) * 760, Math.random() * 420, (Math.random() - .7) * 260, 40 + Math.random() * 60, Math.random() * 6]); cf.setColorAt(i, new THREE.Color(c[i % 4])); } cf.frustumCulled = false; g.add(cf);
+  const m = new THREE.Matrix4(), q = new THREE.Euler(); g.anim = t => { l.forEach(([x, y, z, v, a], i) => { q.set(t * 3 + a, t * 2 + a, a); m.makeRotationFromEuler(q); m.setPosition(x + Math.sin(t + a) * 20, 420 - (y + t * v) % 420, z); cf.setMatrixAt(i, m); }); cf.instanceMatrix.needsUpdate = true; };
+};
+const DECORS = { casier: [decorCasier, '#f2c46a'], boutique: [decorBleu, '#1f63d8'], caches: [decorVictoire('#2f9c86'), '#0c2224'], chasseur: [decorVictoire('#c23a2c'), '#1c1418'] };
+function entrer(nom, t) {
+  if (plateau === nom) return; if (plateau) sc.remove(scenes[plateau]);
+  // La carte et ses occupants s'effacent. Elle sera reconstruite au retour.
+  if (carte) carte.g.visible = false; graine = -1; for (const a of acteurs.values()) a.g.visible = false; poserChoses({ choses: [] }, t); poserMannequins({ mannequins: [] }, t, 0); if (leGardien3D) leGardien3D.visible = false; if (laMain3D) laMain3D.visible = false;
+  appliquer('dessin'); courbure = 0; sc.background = new THREE.Color(DECORS[nom][1]); sc.fog.near = 3000; sc.fog.far = 5000; ambiance.color.set('#fff1d8'); ambiance.groundColor.set('#a87850'); ambiance.intensity = 1.35; soleil.visible = true; soleil.intensity = .3;
+  if (!scenes[nom]) { scenes[nom] = new THREE.Group(); DECORS[nom][0](scenes[nom]); } sc.add(scenes[nom]); plateau = nom;
+}
+function quitterStudio() { if (!plateau) return; sc.remove(scenes[plateau]); plateau = null; for (const a of poseurs.values()) sc.remove(a.g); poseurs.clear(); }
+const vedette = (id, perso, tenue, t) => { let a = poseurs.get(id); if (!a || a.n !== perso || a.tenue !== tenue) { if (a) sc.remove(a.g); a = acteur(perso, tenue); a.tour = t; poseurs.set(id, a); } a.vu = t; return a; };
+const menage = t => { for (const [id, a] of poseurs) if (a.vu !== t) { sc.remove(a.g); poseurs.delete(id); } };
+// Mon personnage tout seul : casier, ou fond bleu de la boutique.
+export function casier3D(t, perso, tenue = 0, emote = null, bleu = false) {
+  if (!rendu || !LL) return; entrer(bleu ? 'boutique' : 'casier', t);
+  const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = poser(a, 0, 0, t, emote || (bleu ? null : { e: 0, t: t - t % 6 }), Math.sin(t * .8) * (emote && t - emote.t < 3.2 ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
+  const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
+  lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
+}
+// Les gagnants de la manche sur l'estrade : ceux qui ont tenu devant, les autres derrière.
+export function victoire3D(t, gens, chasseur) {
+  if (!rendu || !LL) return; entrer(chasseur ? 'chasseur' : 'caches', t); scenes[plateau].anim(t);
+  const dev = gens.filter(p => p.devant), der = gens.filter(p => !p.devant), large = LL > HH * 1.05, pas = 62; let l = 1;
+  for (const [r, z] of [[dev, 30], [der, dev.length ? -46 : 30]]) { l = Math.max(l, r.length + (r === der && dev.length % 2 === der.length % 2 ? .6 : 0)); r.forEach((p, i) => { const x = (i - (r.length - 1) / 2) * pas + (r === der && dev.length && dev.length % 2 === der.length % 2 ? pas / 2 : 0); poser(vedette(p.id, p.perso, p.tenue, t), x, z, t, p.emote, -x * .0022); }); } menage(t);
+  if (cam.fov !== fovBase) cam.fov = fovBase; decaler(0, large ? -.03 : -.04); const d = large ? 165 + Math.max(0, l - 3) * 30 : 122 + l * 50; cam.position.set(Math.sin(t * .3) * 14, 78, d); cam.lookAt(0, 40, 0); cam.updateMatrixWorld();
+  lampe.color.set('#fff0d0'); lampe.intensity = 4.6; lampe.position.set(-110, 210, 250); lampe.target.position.set(0, 20, 0); moiLum.position.set(90, 110, 150); moiLum.intensity = 1.5; rendre(t);
+}
 
 let fovBase = 60, renverse = 0; const vigie = { x: -1, z: -1, a: -1.2 };
 export const angleVigie = () => vigie.a;
 let image = 0; const camera = { d: 125, h: 0, x: 0, y: 0, z: 0 };
 export function dessiner3D(c, dpr, s, dt) {
-  const { m, t, gens, oeil, vise, effets, traces } = s; quitterCasier(); if (s.menu) decaler(...s.menu); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
+  const { m, t, gens, oeil, vise, effets, traces } = s; quitterStudio(); if (s.menu) decaler(...s.menu); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
   for (const a of carte.anim) a(t, s.tunnel, s.recre, s.menu); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 

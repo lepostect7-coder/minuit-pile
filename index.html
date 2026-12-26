@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="piece" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="18" fill="#8a5a12"/><circle cx="20" cy="19" r="18" fill="#e8b93c" stroke="#1d1a1c" stroke-width="2.5"/><circle cx="20" cy="19" r="12.5" fill="#ffd95e" stroke="#b98420" stroke-width="2"/><path d="M20 19V10M20 19l-3.2-5.6" stroke="#1d1a1c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="2.2" fill="#e2503f"/></symbol></svg>
 <canvas id="scene3d"></canvas>
 <canvas id="toile"></canvas>
 
@@ -20,12 +21,12 @@
   <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Un cache-cache qui change de jeu à chaque manche.</p></div>
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
-      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div></div>
+      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div>
       <button class="gros" id="jouer">Jouer<small>Contre des robots</small></button>
       <div class="rang"><button id="inviterAmis">Inviter des amis<small>Tu crées la partie</small></button><button data-va="enligne">Rejoindre<small>Tu as un code</small></button></div>
       <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
-    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div id="vestiaire">
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div class="tete"><h3>Tes emotes</h3><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div><div class="rang glisse" id="mesEmotes"></div><div id="vestiaire">
     <div id="choix"></div>
     <h3>Sa tenue</h3>
     <div id="tenues"></div>
@@ -48,7 +49,13 @@
       <label class="map"><span>Surprise</span><select id="essaiSurprise"><option value="">Aucune</option></select></label>
       <div id="listeMaps"></div>
     </div>
-    <div class="onglet" id="ongletBoutique" role="tabpanel" hidden><p>Pas de boutique</p></div>
+    <div class="onglet boite" id="ongletBoutique" role="tabpanel" hidden>
+      <div class="tete"><h2>Boutique</h2><span class="bourse"><svg aria-hidden="true"><use href="#piece"/></svg><b>0</b><i>pièces</i></span></div>
+      <p id="bqTexte" aria-live="polite"></p>
+      <button class="gros" id="acheter"></button>
+      <div id="rayon"></div>
+      <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 20 pièces. Il faut avoir joué au moins 3 manches.</p>
+    </div>
   </div>
   <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button></nav>
 </section>
@@ -77,7 +84,7 @@
       <li><canvas id="etape2" width="144" height="162"></canvas><b>Tiens une minute</b><span>Pas attrapé quand l'horloge sonne ? Tu gagnes un point.</span></li>
       <li><canvas id="etape3" width="144" height="162"></canvas><b>À toi de chasser</b><span>Chacun son tour. Tu as une minute pour trouver tout le monde.</span></li>
     </ol>
-    <p><b>Un point par personne attrapée</b>, un point si tu n'es pas attrapé au bout d'une minute (deux minutes dans l'école, qui est deux fois plus grande). Ensuite, on change de zone et de chasseur. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
+    <p><b>Un point par personne attrapée</b>, un point si tu n'es pas attrapé au bout d'une minute (deux minutes dans l'école, qui est deux fois plus grande). Ensuite, on change de zone et de chasseur. Les gagnants montent sur l'estrade et font leur emote. Finir une partie rapporte 20 pièces, à dépenser à la boutique. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
     <p class="note">Le muséum et le bal font peur : cris et image soudaine. Coupe-les avec le bouton « Sursauts ».</p>
     <button class="gros" data-va="retour">Compris</button>
     <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Tape deux fois à droite pour un demi-tour. Vitesse de la caméra : dans le menu de la partie. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, F pour le demi-tour, R et T pour les gadgets.</p></details>
@@ -128,6 +135,8 @@
   <div id="blanc"></div>
   <div id="plus">+1</div>
   <div id="iris"></div>
+  <div id="victoire" hidden><small id="viGenre"></small><b id="viTitre"></b><span id="viTexte"></span></div>
+  <div id="emotes" hidden><div class="rang glisse"></div></div>
   <div id="classement" hidden><h2 id="clTitre"></h2><ol id="clListe"></ol><p id="clSuite"></p><div id="clRoue"><div></div></div></div>
   <div id="carton"><small id="cGenre"></small><b id="cNom"></b><span id="cRegle"></span><em id="cSurprise" hidden></em></div>
   <canvas id="bouh" width="288" height="324"></canvas>
@@ -137,7 +146,7 @@
 
 <section id="fin" class="ecran panneau" hidden>
   <div class="carte"><h2 id="finTitre"></h2><canvas id="podium" width="360" height="222"></canvas><ul id="finScores"></ul>
-  <p id="finInfo"></p><button class="gros" id="continuer">On continue</button><button id="revanche">Recommencer à zéro</button><button class="petit" id="finMenu">Retour au menu</button></div>
+  <div id="finPieces"><svg aria-hidden="true"><use href="#piece"/></svg><b></b><span></span></div><p id="finInfo"></p><button class="gros" id="continuer">On continue</button><button id="revanche">Recommencer à zéro</button><button class="petit" id="finMenu">Retour au menu</button></div>
 </section>
 
 <section id="menuPause" class="ecran panneau" hidden>
@@ -146,6 +155,7 @@
   <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
   <button class="petit allureCam" id="allureCam">Caméra normale</button>
   <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div>
+  <p class="note">Va jusqu'au classement final pour gagner 20 pièces.</p>
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>

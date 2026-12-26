@@ -7,11 +7,12 @@ import { T, W, H, champ, dansLaVue, voit } from './monde.js';
 // oreille : portée et attention. louche : flaire un déguisement (portée, chance). plan : cases étudiées avant de bouger. malin : calcule les vrais chemins.
 export const NIVEAUX = [
   { nom: 'Facile', texte: 'Ils sont distraits et mettent du temps à réagir.', pense: .45, remarque: .65, tape: 2.6, oreille: [190, .16], louche: [70, .015], plan: 4, pouvoir: .14, gadget: .1, cherche: .68, poursuit: .95, fuit: .88, memoire: 1.1, malin: false },
+  { nom: 'Normal', texte: 'Ils se débrouillent, mais on peut les semer.', pense: .3, remarque: .82, tape: 4.2, oreille: [240, .24], louche: [90, .03], plan: 10, pouvoir: .28, gadget: .2, cherche: .78, poursuit: .985, fuit: .95, memoire: 1.3, malin: false },
   { nom: 'Expert', texte: 'Ils écoutent tes pas et utilisent leurs pouvoirs.', pense: .2, remarque: .95, tape: 7, oreille: [320, .4], louche: [110, .06], plan: 18, pouvoir: .45, gadget: .35, cherche: .9, poursuit: 1, fuit: 1, memoire: 1.6, malin: false },
   { nom: 'Impossible', texte: 'Ils devinent où tu vas et ne ratent presque rien. Bonne chance.', pense: .08, remarque: 1, tape: 40, oreille: [560, .95], louche: [170, .09], plan: 70, pouvoir: .8, gadget: .6, cherche: 1, poursuit: 1, fuit: 1, memoire: 3.2, malin: true }];
 
 export class Robot {
-  constructor(id, niveau = 1) { this.n = NIVEAUX[niveau] || NIVEAUX[1]; this.vues = new Map(); this.id = id; this.f = 0; this.p = 0; this.g = 0; this.but = null; this.pense = 0; this.vu = null; this.vuT = 9; this.ev = 0; this.graine = -1; this.mx = this.my = 0; this.role = null; this.bloque = 0; }
+  constructor(id, niveau = 2) { this.n = NIVEAUX[niveau] || NIVEAUX[2]; this.vues = new Map(); this.id = id; this.f = 0; this.p = 0; this.g = 0; this.but = null; this.pense = 0; this.vu = null; this.vuT = 9; this.ev = 0; this.graine = -1; this.mx = this.my = 0; this.role = null; this.bloque = 0; }
   caseLibre(m) { for (;;) { const i = Math.floor(Math.random() * W * H); if (!m.occ[i]) return i; } }
   aller(m, i) { this.but = i; this.carte = champ(m, i % W, Math.floor(i / W)); }
   jouer(P, dt) {
