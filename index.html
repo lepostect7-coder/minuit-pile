@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Un cache-cache à pouvoirs en 3D : un chasseur, une minute, et chaque manche change de zone.">
-<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans dix-sept zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet, fonds marins, vision thermique, train de nuit, peinture à l'huile. Tenues et gadgets. Partie sans fin avec classement. Un chasseur, une minute : les joueurs pas attrapés marquent un point et on change de zone. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
+<meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans dix-huit zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet, fonds marins, vision thermique, train de nuit, peinture à l'huile, grande école. Tenues et gadgets. Partie sans fin avec classement. Un chasseur, une minute : les joueurs pas attrapés marquent un point et on change de zone. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -43,7 +43,7 @@
       <li><canvas id="etape2" width="144" height="162"></canvas><b>Tiens une minute</b><span>Pas attrapé quand l'horloge sonne ? Tu gagnes un point.</span></li>
       <li><canvas id="etape3" width="144" height="162"></canvas><b>À toi de chasser</b><span>Chacun son tour. Tu as une minute pour trouver tout le monde.</span></li>
     </ol>
-    <p><b>Un point par personne attrapée</b>, un point si tu n'es pas attrapé au bout d'une minute. Ensuite, on change de zone et de chasseur. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
+    <p><b>Un point par personne attrapée</b>, un point si tu n'es pas attrapé au bout d'une minute (deux minutes dans l'école, qui est deux fois plus grande). Ensuite, on change de zone et de chasseur. La partie continue tant que vous voulez : c'est vous qui votez pour arrêter. À chaque manche, nouvelle zone : l'image, la caméra et la règle changent. Quand une zone revient, son plan est différent et elle cache une surprise.</p>
     <p class="note">Le muséum et le bal font peur : cris et image soudaine. Coupe-les avec le bouton « Sursauts ».</p>
     <button class="gros" data-va="retour">Compris</button>
     <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Tape deux fois à droite pour un demi-tour. Vitesse de la caméra : dans le menu de la partie. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, F pour le demi-tour, R et T pour les gadgets.</p></details>
@@ -57,6 +57,7 @@
     <h2>Entraînement</h2>
     <p>Choisis combien de robots t'attendent dans le noir.</p>
     <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
+    <label class="map"><span>Map</span><select class="choixMap"></select></label>
     <button class="gros" data-robots="1">Un duel, 1 robot</button>
     <button data-robots="3">Une bande, 3 robots</button>
     <button class="petit" data-va="accueil">Retour</button>
@@ -83,6 +84,7 @@
     <div class="rang" id="reglesHote"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div>
     <button id="inviter" hidden>Envoyer le lien</button>
     <button class="petit" data-va="perso">Changer de personnage</button>
+    <div id="reglesMap"><label class="map"><span>Map</span><select class="choixMap"></select></label></div>
     <div class="manches" id="manchesSalon"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     <button class="gros" id="lancer">Lancer la partie</button>
     <button class="petit" id="partir">Quitter</button>
@@ -119,6 +121,7 @@
   <button class="gros" id="reprendre">Reprendre</button>
   <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
   <button class="petit" id="allureCam">Caméra normale</button>
+  <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div>
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>
 <script type="module" src="js/main.js"></script>

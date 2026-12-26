@@ -1,5 +1,5 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
-import { T, W, ZONES, bougerMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
+import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
 import { Partie, PERSOS, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire } from './regles.js';
 import { Robot } from './robots.js';
 import { refaireSol } from './dessin.js';
@@ -103,7 +103,7 @@ const nettoyer = () => { cmd.s = 0; $('classement').hidden = true; vis = new Map
 function solo(n) {
   quitter(); mode = 'solo'; monId = 'moi'; partie = new Partie(); partie.ajouter('moi', nomDe(), moi.perso, false, moi.tenue);
   for (let i = 0; i < n; i++) ajouterRobot();
-  partie.total = manches; partie.nouveauMatch(); lancee = true; va('jeu'); son.musique('partie');
+  partie.total = manches; partie.choisir(choixMap); partie.nouveauMatch(); lancee = true; va('jeu'); son.musique('partie');
 }
 document.querySelectorAll('[data-robots]').forEach(b => b.addEventListener('click', () => solo(+b.dataset.robots)));
 function ajouterRobot() { const pris = partie.joueurs.map(j => j.perso), p = PERSOS.map((_, i) => i).filter(i => !pris.includes(i))[Math.floor(Math.random() * (PERSOS.length - new Set(pris).size))] ?? 0, id = 'robot' + Date.now().toString(36) + robots.length; if (partie.ajouter(id, 'Bot ' + PERSOS[p].nom, p, true, Math.floor(Math.random() * TENUES.length))) robots.push(new Robot(id)); }
@@ -145,13 +145,20 @@ const adresse = () => location.href.split(/[?#]/)[0] + '?code=' + codeActuel;
 $('inviter').addEventListener('click', async () => { try { if (navigator.share) await navigator.share({ title: 'Minuit Pile', text: `Rejoins-moi dans Minuit Pile, code ${codeActuel}`, url: adresse() }); else { await navigator.clipboard.writeText(adresse()); $('inviter').textContent = 'Lien copié'; setTimeout(() => { $('inviter').textContent = 'Envoyer le lien'; }, 2000); } } catch { } });
 $('plusRobot').addEventListener('click', () => { if (partie && partie.joueurs.length < MAX_JOUEURS) ajouterRobot(); });
 $('moinsRobot').addEventListener('click', () => { const r = robots.pop(); if (r) partie.retirer(r.id); });
-$('lancer').addEventListener('click', () => { if (partie?.joueurs.length > 1) { partie.total = manches; partie.nouveauMatch(); lancee = true; } });
+$('lancer').addEventListener('click', () => { if (partie?.joueurs.length > 1) { partie.total = manches; partie.choisir(choixMap); partie.nouveauMatch(); lancee = true; } });
+// Choisir une map : avant de jouer, et en pleine partie quand on est seul avec les robots.
+let choixMap = -1; const listesMap = [...document.querySelectorAll('.choixMap')];
+for (const l of listesMap) { l.append(new Option('Au hasard', -1), ...ZONES.map((z, i) => new Option(`${z.nom} (${z.genre.toLowerCase()})`, i))); l.addEventListener('change', () => { reglerMap(+l.value); if (l.id === 'mapEnJeu') changerMap(); }); }
+function reglerMap(i) { choixMap = i; for (const l of listesMap) l.value = i; }
+function changerMap() { if (mode !== 'solo' || !partie) return; partie.choisir(choixMap); partie.nouvelleManche(); va('jeu'); }
+$('mapSuivante').addEventListener('click', () => { if (mode !== 'solo' || !partie) return; reglerMap((partie.zone + 1) % ZONES.length); changerMap(); });
+$('autreRole').addEventListener('click', () => { if (mode !== 'solo' || !partie) return; const n = partie.joueurs.length, i = partie.joueurs.findIndex(j => j.id === monId), chasseur = partie.joueurs[i].eq === 0; partie.choisir(partie.zone); partie.tour = i + n - (chasseur ? 0 : 1); partie.nouvelleManche(); partie.choisir(choixMap); va('jeu'); });
 // Nombre de manches : sans fin par défaut.
 let manches = 0; document.querySelectorAll('.manches button').forEach(b => b.addEventListener('click', () => { manches = +b.dataset.n; document.querySelectorAll('.manches button').forEach(q => q.setAttribute('aria-pressed', q.dataset.n === b.dataset.n)); }));
 $('stop').addEventListener('click', () => { cmd.s = cmd.s ? 0 : 1; envoi = 0; va('jeu'); });
 $('continuer').addEventListener('click', () => { if (partie?.joueurs.length > 1) { partie.total = manches; partie.nouveauMatch(true); } });
 $('partir').addEventListener('click', () => accueil()); $('finMenu').addEventListener('click', () => accueil()); $('abandon').addEventListener('click', () => accueil());
-$('pause').addEventListener('click', () => { const seul = vue && vue.votes[1] <= 1; $('stop').textContent = cmd.s ? 'Finalement, on continue' : seul ? 'Arrêter et voir le classement' : 'Voter pour arrêter'; va('menuPause'); }); $('reprendre').addEventListener('click', () => va('jeu'));
+$('pause').addEventListener('click', () => { const seul = vue && vue.votes[1] <= 1; $('stop').textContent = cmd.s ? 'Finalement, on continue' : seul ? 'Arrêter et voir le classement' : 'Voter pour arrêter'; $('essai').hidden = mode !== 'solo'; if (mode === 'solo') { $('autreRole').textContent = partie.joueurs.find(j => j.id === monId).eq === 0 ? 'Rejouer en caché' : 'Rejouer en chasseur'; } va('menuPause'); }); $('reprendre').addEventListener('click', () => va('jeu'));
 $('revanche').addEventListener('click', () => { if (partie?.joueurs.length > 1) partie.nouveauMatch(); });
 
 let cleGens = '';
@@ -159,7 +166,7 @@ function salonAJour() {
   const g = mode === 'hote' ? partie.joueurs : vue?.joueurs || [], cle = g.map(j => j.id + j.nom + j.perso).join() + mode;
   if (cle === cleGens) return; cleGens = cle; $('leCode').textContent = codeActuel;
   $('gens').replaceChildren(...g.map(j => { const l = document.createElement('li'), s = document.createElement('span'); s.textContent = PERSOS[j.perso].nom; l.append(j.nom + (j.id === monId ? ' (toi)' : ''), s); return l; }));
-  const h = mode === 'hote'; $('lancer').hidden = $('reglesHote').hidden = $('manchesSalon').hidden = !h; $('inviter').hidden = !direct(); $('lancer').disabled = g.length < 2;
+  const h = mode === 'hote'; $('lancer').hidden = $('reglesHote').hidden = $('manchesSalon').hidden = $('reglesMap').hidden = !h; $('inviter').hidden = !direct(); $('lancer').disabled = g.length < 2;
   $('consigne').textContent = h ? (g.length < 2 ? 'Donne ce code à tes amis. Ils ouvrent la même page et touchent « Jouer à plusieurs ».' : `${g.length} joueurs sur ${MAX_JOUEURS}. Tout le monde est là ? Lance la partie.`) : "En attente. C'est le créateur de la partie qui lance.";
 }
 
@@ -225,10 +232,11 @@ function evenements(je) {
     else if (type === 'grince') son.jouer('grince', loin * loin, pan);
     else if (type === 'toc') { son.jouer('toc', loin, pan); eff('mot', 1, 'Toc !'); }
     else if (type === 'sonnerie') { son.jouer('sonnerie', Math.max(.25, loin), pan); eff('pas', .8); }
+    else if (type === 'couloir') { if (moiMeme) { eff('mot', 1, 'CLAC CLAC'); son.jouer('pas', 1); if (performance.now() > criT) { criT = performance.now() + 9000; annoncer('Le chasseur t’entend courir !'); } } else if (je && je.eq === vue.eqChasse) { son.jouer('echo', .5, pan); eff('echo', 1.6); } }
     else if (type === 'echo') { if (je && a === je.eq) { son.jouer('echo', .8, pan); eff('echo', 2.6); } }
     else if (type === 'ouverture') { son.jouer('ouverture'); if (monde.zone.regle === 'reve') setTimeout(() => annoncer(REVES[vue?.regle] || ''), 1900); if (je) annoncer(je.eq === vue.eqChasse ? 'Trouve-les !' : 'Le chasseur ouvre les yeux'); }
     else if (type === 'debut') { son.jouer('debut'); carton(); }
-    else if (type === 'fin') { son.jouer(a < 0 ? 'cloche' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; annoncer(je?.vivant && je.eq !== vue.eqChasse ? 'Minuit pile ! Tu as tenu, +1 point' : 'Minuit pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu une minute' : 'Minuit pile') : 'Tout le monde est trouvé'); }, 1500); }
+    else if (type === 'fin') { son.jouer(a < 0 ? 'cloche' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; annoncer(je?.vivant && je.eq !== vue.eqChasse ? 'Minuit pile ! Tu as tenu, +1 point' : 'Minuit pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : 'Minuit pile') : 'Tout le monde est trouvé'); }, 1500); }
     else if (type === 'victoire') son.jouer('victoire');
   }
 }
@@ -236,7 +244,7 @@ function evenements(je) {
 let coeur = 0;
 // L'annonce de la zone : son style et sa règle.
 function carton() { const i = $('iris'); i.classList.remove('la'); void i.offsetWidth; i.classList.add('la'); const z = monde.zone, c = $('carton'); $('cGenre').textContent = z.genre; $('cNom').textContent = z.nom; $('cRegle').textContent = z.consigne; $('cSurprise').textContent = vue.surprise ? 'Surprise : ' + SURPRISES[vue.surprise] : ''; $('cSurprise').hidden = !vue.surprise; c.classList.remove('la'); void c.offsetWidth; c.classList.add('la'); }
-let rang = null, nBouges = 0, dansTunnel = false;
+let rang = null, nBouges = 0, dansTunnel = false, enRecre = false, criT = 0;
 function rangement(dt) { if (!rang) return null; rang.k += dt / 1.7; if (rang.k >= 1) { const v = vis.get(monId); if (v) son.jouer('pose', Math.max(0, 1 - Math.hypot(rang.x1 - v.x, rang.y1 - v.y) / 620)); rang.k = .9999; const r = rang; rang = null; return r; } return rang; }
 let choc = 0, cleGad = '', plein = 0, cogneT = 0;
 // Entre deux manches : le classement bouge, puis une roulette tire la zone suivante.
@@ -270,6 +278,7 @@ function tableau(je, chasse) {
 
 function dessinerPartie(t, dt) {
   if (!monde || monde.graine !== vue.graine) { monde = partie ? partie.monde : faireMonde(vue.graine); vis = new Map(); traces = []; effets = []; rang = null; nBouges = 0; }
+  cadrer(monde.zone);
   // Les meubles déjà rangés par la main : l'hôte les a déplacés, les invités rattrapent.
   if (mode === 'invite') for (; nBouges < vue.bouges.length; nBouges++) { const [i, c] = vue.bouges[nBouges]; bougerMeuble(monde, i, c % W, Math.floor(c / W)); }
   const je = parId(monId), chasse = !!je && je.eq === vue.eqChasse, peut = vue.phase === 'chasse' || (vue.phase === 'cache' && !chasse);
@@ -307,11 +316,12 @@ function dessinerPartie(t, dt) {
   for (const e of effets) if (e.type === 'attrape' && e.q >= 0) gens.push({ id: 'envol' + e.x + e.y, x: e.x, y: e.y, dir: 0, pas: t * 20, mv: 1, perso: e.q, tenue: e.te, envol: e.age / e.duree, net: true, peur: true, alpha: 1, objet: -1, nom: '' });
   for (const l of vue.leurres) { const j = parId(l.id); if (j) montre({ ...j, eff: '', fige: 0, vivant: true }, { x: l.x, y: l.y, dir: l.dir, pas: t * 13, mv: 1 }, true); }
   const flair = je?.eff === 'flair' ? traces.filter(p => p.eq !== je.eq && p.age < 8).map(p => ({ ...p, a: 1 - p.age / 8 })) : [];
-  const total = vue.phase === 'cache' ? CACHE : CHASSE;
+  const total = vue.phase === 'cache' ? monde.zone.cache || CACHE : monde.zone.duree || CHASSE;
   // La peur monte quand le gardien approche : l'image se casse et le cœur s'emballe.
   choc = Math.max(0, choc - dt * 1.8); if (vue.phase !== 'fin' && !$('classement').hidden) $('classement').hidden = true;
   const g = vue.gardien, dg = oeil ? Math.min(g?.etat ? Math.hypot(g.x - oeil.x, g.y - oeil.y) : 999, ...vue.mannequins.map(q => Math.hypot(q.x - oeil.x, q.y - oeil.y) + (q.bouge ? 40 : 130))) : 999, peur = tout ? 0 : Math.max(0, Math.min(1, 1 - (dg - 60) / 340)); if (peur > .05 && t > coeur) { coeur = t + 1.15 - peur * .75; son.jouer('coeur', .25 + peur * .75); }
-  const plat = monde.zone.style === 'cahier', tunnel = regle('tunnel') && vue.phase === 'chasse' && vue.reste % 11 > 7, image = { choc, tunnel, fleche: ['surveillance', 'argile', 'muet'].includes(monde.zone.style), main: rangement(dt), regle: vue.regle, m: monde, t, cible, vise, saute, oeil, chasse, gens, traces: flair, effets, silhouettes, choses: vue.choses, mannequins: vue.mannequins, tout, reste: vue.phase === 'fin' ? 0 : vue.reste, total, gardien: g, peur, eff: je?.eff, fige: je?.fige > 0, encre: traces }; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
+  const plat = monde.zone.style === 'cahier', tunnel = regle('tunnel') && vue.phase === 'chasse' && vue.reste % 11 > 7, recre = regle('couloir') && vue.phase === 'chasse' && vue.reste % 30 < 7, image = { choc, tunnel, recre, fleche: ['surveillance', 'argile', 'muet'].includes(monde.zone.style), main: rangement(dt), regle: vue.regle, m: monde, t, cible, vise, saute, oeil, chasse, gens, traces: flair, effets, silhouettes, choses: vue.choses, mannequins: vue.mannequins, tout, reste: vue.phase === 'fin' ? 0 : vue.reste, total, gardien: g, peur, eff: je?.eff, fige: je?.fige > 0, encre: traces }; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
+  if (recre !== enRecre) { enRecre = recre; if (recre) { son.jouer('recre', .8); annoncer('Ça sonne ! Courez, c’est permis'); } else if (vue.phase === 'chasse') annoncer('Fin de la sonnerie. On marche !'); }
   if (tunnel !== dansTunnel) { dansTunnel = tunnel; if (tunnel) son.jouer('tunnel', .8); }
   if (regle('courant') && vue.phase !== 'fin') flecheCourant(ctx, dpr, vue.courant - (monde.zone.style in FIXES && monde.zone.style !== 'surveillance' && monde.zone.style !== 'arcade' ? 0 : vise.a + Math.PI / 2), t, L, Ht);
   plan(je, oeil);
@@ -322,8 +332,9 @@ function dessinerPartie(t, dt) {
 let planGraine = -1; const fond = document.createElement('canvas'); fond.width = 144; fond.height = 96;
 function plan(je, oeil) {
   const c = $('plan').getContext('2d');
-  if (planGraine !== monde.graine) { planGraine = monde.graine; const f = fond.getContext('2d'); f.clearRect(0, 0, 144, 96); for (let i = 0; i < monde.mur.length; i++) { f.fillStyle = monde.mur[i] ? '#f7ecce' : monde.eau[i] ? '#3f9ab8' : monde.vue[i] ? '#8f7a63' : ''; if (monde.mur[i] || monde.eau[i] || monde.vue[i]) f.fillRect(i % 36 * 4, Math.floor(i / 36) * 4, 4, 4); } }
-  c.clearRect(0, 0, 144, 96); c.drawImage(fond, 0, 0); if (!oeil) return;
+  if (planGraine !== monde.graine) { planGraine = monde.graine; const f = fond.getContext('2d'); fond.width = W * 4; for (let i = 0; i < monde.mur.length; i++) { f.fillStyle = monde.mur[i] ? '#f7ecce' : monde.eau[i] ? '#3f9ab8' : monde.vue[i] ? '#8f7a63' : ''; if (monde.mur[i] || monde.eau[i] || monde.vue[i]) f.fillRect(i % W * 4, Math.floor(i / W) * 4, 4, 4); } }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 144, 96); c.translate(-Math.round(Math.max(0, Math.min(W * 4 - 144, (oeil || cible).x / 10 - 72))), 0); // Une zone plus large que le plan défile avec moi.
+  c.drawImage(fond, 0, 0); if (!oeil) return;
   for (const j of vue.joueurs) if (j.vivant && j.eq === je.eq && j.id !== monId) { const v = vis.get(j.id); c.fillStyle = '#5fcdb4'; c.beginPath(); c.arc(v.x / 10, v.y / 10, 3, 0, 7); c.fill(); }
   c.fillStyle = '#ff6a55'; for (const q of vue.choses) if (q.t === 'boite') c.fillRect(q.x / 10 - 2, q.y / 10 - 2, 4, 4);
   c.save(); c.translate(oeil.x / 10, oeil.y / 10); c.rotate(vise.a); c.fillStyle = '#ffd45e'; c.strokeStyle = '#1d1a1c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(7, 0); c.lineTo(-5, 5); c.lineTo(-2.5, 0); c.lineTo(-5, -5); c.closePath(); c.stroke(); c.fill(); c.restore();
@@ -340,7 +351,7 @@ function boucle(ms) {
   requestAnimationFrame(boucle); const brut = (ms - avantT) / 1000 || 0, dt = Math.min(.1, brut), t = ms / 1000; avantT = ms; lireCommandes(dt);
   if (partie) {
     entrees.set(monId, cmd); reste += dt;
-    while (reste >= 1 / 60) { reste -= 1 / 60; for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); for (const j of partie.joueurs) { j.ax = j.x; j.ay = j.y; } partie.avancer(1 / 60, entrees); }
+    while (reste >= 1 / 60) { reste -= 1 / 60; cadrer(partie.monde.zone); for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); for (const j of partie.joueurs) { j.ax = j.x; j.ay = j.y; } partie.avancer(1 / 60, entrees); }
     if (mode === 'hote') tenirHote(ms); if (!partie) return; vue = lire(partie.photo());
   } else if (mode === 'invite') tenirInvite(ms);
   if (ecran === 'salon' || (ecran === 'perso' && avant === 'salon')) { if (ecran === 'salon') salonAJour(); if (vue && vue.phase !== 'attente' && vue.phase !== 'match') { va('jeu'); son.musique('partie'); } }

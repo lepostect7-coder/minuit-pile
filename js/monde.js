@@ -1,10 +1,15 @@
 // La brocante : murs, meubles, collisions et lignes de vue.
-export const T = 40, W = 36, H = 24, LARG = W * T, HAUT = H * T;
+export const T = 40, H = 24, HAUT = H * T;
+// La largeur dépend de la zone (large). cadrer la règle avant de toucher à une carte ; tous les fichiers la voient changer.
+export let W = 36, LARG = W * T;
+export function cadrer(zone) { W = zone?.large || 36; LARG = W * T; }
+export const zoneDe = graine => ZONES[Math.abs(graine | 0) % ZONES.length];
 export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophone', 'ours', 'parapluies',
   'cheval', 'ballons', 'popcorn', 'tonneau', 'buste', 'crane', 'vitrine', 'corde', 'bouee', 'ancre', 'casier', 'mouette',
   'conserves', 'caddie', 'cageot', 'theiere', 'poire',
   'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise',
-  'corail', 'coquillage', 'anemone', 'champignon', 'souche', 'buisson', 'chevalet'];
+  'corail', 'coquillage', 'anemone', 'champignon', 'souche', 'buisson', 'chevalet',
+  'pupitre', 'globe', 'squelette', 'cartable', 'ballon', 'tambour'];
 
 // Les zones. V et Z : murs verticaux et horizontaux, avec leurs passages. eau : on ne passe pas, mais on voit à travers.
 // obj : numéros dans OBJETS. Pour ajouter une zone, copie un bloc et change les valeurs.
@@ -147,6 +152,24 @@ export const ZONES = [
       { nom: 'Le verger', x: 1, y: 15, w: 8, h: 8, sol: '#5f8a4c', style: 'herbe', obj: [22, 2, 24] },
       { nom: 'L’atelier', x: 27, y: 15, w: 8, h: 8, sol: '#a8553f', style: 'planches', obj: [39, 39, 12] }],
     centre: { x: 10, y: 1, w: 16, h: 22 } },
+  { nom: 'L’heure de colle', style: 'ecole', regle: 'couloir', genre: 'École', nouvelle: true, large: 72, duree: 120, cache: 18, consigne: 'Deux minutes, et deux fois plus grand. Courir dans le couloir s’entend partout, sauf quand la cloche sonne.', nuit: '', mur: ['#f3e3bf', '#3f8f86', '#c9794a'], sol: ['#d8c39a', '#c4a878'], hall: [43, 31, 2, 43], grands: ['casiers', 'casiers'],
+    // Un couloir de 70 cases, onze salles, au moins deux sorties par salle.
+    V: [[16, 1, 8, [3]], [28, 1, 8, [6]], [40, 1, 8, [2]], [52, 1, 8, [6]], [60, 1, 8, [3]], [20, 16, 22, [19]], [28, 16, 22, [17]], [39, 16, 22, [21]], [50, 16, 22, [18]]],
+    Z: [[9, 1, 70, [4, 5, 13, 19, 26, 31, 38, 43, 50, 55, 58, 63, 69]], [15, 1, 70, [4, 5, 17, 23, 26, 31, 37, 42, 48, 54, 55, 67]]],
+    fixes: [['casiers', 7, 10], ['casiers', 9, 10], ['casiers', 15, 10], ['casiers', 22, 10], ['casiers', 28, 10], ['casiers', 40, 10], ['casiers', 46, 10], ['casiers', 52, 10], ['casiers', 60, 10], ['casiers', 65, 10], ['casiers', 8, 14], ['casiers', 12, 14], ['casiers', 19, 14], ['casiers', 28, 14], ['casiers', 39, 14], ['casiers', 44, 14], ['casiers', 51, 14], ['casiers', 58, 14], ['casiers', 60, 14], ['casiers', 63, 14]],
+    salles: [
+      { nom: 'La cantine', x: 1, y: 1, w: 15, h: 8, sol: '#c98f6a', style: 'damier', obj: [0, 22, 0, 31], grands: ['comptoir', 'frigo'] },
+      { nom: 'Maths', x: 17, y: 1, w: 11, h: 8, sol: '#a8744f', style: 'parquet', obj: [43, 41], rang: 'pupitre', grands: ['armoire', 'biblio'], ardoise: ['1 raton', '+ 1 armoire', '= 0 raton'] },
+      { nom: 'Sciences', x: 29, y: 1, w: 11, h: 8, sol: '#7f9a92', style: 'dalles', obj: [42, 13, 2, 41], grands: ['paillasse', 'paillasse'], ardoise: ['Le caméléon', '(cherchez bien)'] },
+      { nom: 'Musique', x: 41, y: 1, w: 11, h: 8, sol: '#9a5f5a', style: 'parquet', obj: [45, 5, 0, 45], grands: ['piano', 'armoire'], ardoise: ['Leçon du jour :', 'le silence'] },
+      { nom: 'Le directeur', x: 53, y: 1, w: 7, h: 8, sol: '#6f4a3c', style: 'parquet', obj: [2, 41, 3], grands: ['biblio', 'armoire'] },
+      { nom: 'Les profs', x: 61, y: 1, w: 10, h: 8, sol: '#8f7a5c', style: 'dalles', obj: [0, 23, 2], grands: ['frigo', 'armoire'] },
+      { nom: 'Le gymnase', x: 1, y: 16, w: 19, h: 7, sol: '#c98a4a', style: 'gymnase', obj: [44, 44, 31], grands: ['casiers', 'casiers'], densite: .7, panier: true },
+      { nom: 'Les vestiaires', x: 21, y: 16, w: 7, h: 7, sol: '#6f9a9a', style: 'dalles', obj: [43, 32, 7], grands: ['casiers', 'casiers'] },
+      { nom: 'Histoire', x: 29, y: 16, w: 10, h: 7, sol: '#a8744f', style: 'parquet', obj: [41, 43], rang: 'pupitre', grands: ['armoire', 'biblio'], ardoise: ['1682 : cache-cache', 'à Versailles.', 'On cherche encore.'] },
+      { nom: 'Dessin', x: 40, y: 16, w: 10, h: 7, sol: '#8f8a7a', style: 'planches', obj: [39, 39, 12, 3], grands: ['paravent', 'armoire'], ardoise: ['Dessinez ce que', 'vous ne voyez pas'] },
+      { nom: 'La bibliothèque', x: 51, y: 16, w: 20, h: 7, sol: '#5f7f6f', style: 'parquet', obj: [0, 1, 41], grands: ['biblio', 'biblio'], nb: 9 }],
+    centre: { x: 1, y: 10, w: 70, h: 5, style: 'dalles', nb: 0, densite: .3 } },
   { nom: 'La borne', style: 'arcade', regle: 'turbo', genre: 'Jeu d’arcade', consigne: 'Pouvoirs rechargés en 4 secondes. Bon courage.', nuit: '', mur: ['#e8793a', '#7a2f1c', '#ffb45c'], sol: ['#233a2e', '#1b2d26'], hall: [11, 4, 2, 9], grands: ['borne', 'stand'],
     V: [[6, 3, 8, []], [11, 5, 10, [7]], [24, 5, 10, [7]], [29, 3, 8, []], [6, 15, 20, []], [11, 13, 18, [16]], [24, 13, 18, [16]], [29, 15, 20, []]],
     Z: [[3, 14, 21, [17, 18]], [20, 14, 21, [17, 18]], [7, 15, 20, []], [16, 15, 20, []]],
@@ -176,6 +199,7 @@ function retourner(z, f) {
   const fx = f & 1, fy = f & 2, X = v => fx ? W - 1 - v : v, Y = v => fy ? H - 1 - v : v, R = r => ({ ...r, x: fx ? W - r.x - r.w : r.x, y: fy ? H - r.y - r.h : r.y }), ord = (a, b) => a < b ? [a, b] : [b, a];
   const m = { ...z, V: z.V.map(([x, a, b, p]) => [X(x), ...ord(Y(a), Y(b)), p.map(Y)]), Z: z.Z.map(([y, a, b, p]) => [Y(y), ...ord(X(a), X(b)), p.map(X)]), salles: z.salles.map(R), centre: R(z.centre) };
   if (z.eau) m.eau = z.eau.map(e => ({ ...R(e), ponts: e.ponts.map(X) })); if (z.plein) m.plein = z.plein.map(([x, y, w, h]) => { const r = R({ x, y, w, h }); return [r.x, r.y, r.w, r.h]; });
+  if (z.fixes) m.fixes = z.fixes.map(([t, x, y]) => [t, fx ? W - 2 - x : x, Y(y)]);
   miroirs.set(cle, m); return m;
 }
 function poserMurs(z) {
@@ -191,36 +215,40 @@ function poserMurs(z) {
 
 // graine : le même nombre donne la même carte sur tous les appareils. Le reste de la division choisit la zone.
 export function faireMonde(graine) {
+  cadrer(ZONES[graine % ZONES.length]); const C = W / 2;
   const zone = retourner(ZONES[graine % ZONES.length], Math.floor(graine / ZONES.length) % 4), r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
   const occ = mur.map((v, i) => v | eau[i]);
   // vue : arrête le regard. bloc : arrête les pieds. occ : évité par les robots.
   const m = { graine, zone, mur, eau, porte, vue: mur.slice(), bloc: occ.slice(), occ, petit: new Int16Array(W * H).fill(-1), objets: [] };
   // La grande horloge, au centre de chaque zone.
-  for (const [x, y] of [[17, 12], [18, 12]]) m.occ[idx(x, y)] = m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1;
-  m.objets.push({ t: 'horloge', x: 18 * T, y: 13 * T, haut: true });
+  for (const [x, y] of [[C - 1, 12], [C, 12]]) m.occ[idx(x, y)] = m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1;
+  m.objets.push({ t: 'horloge', x: C * T, y: 13 * T, haut: true });
 
   const presDunePorte = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (porte[idx(x + dx, y + dy)]) return true;
     return false;
   };
   const relie = () => {
-    const d = champ(m, 18, 11); let n = 0, libre = 0;
+    const d = champ(m, C, 11); let n = 0, libre = 0;
     for (let i = 0; i < W * H; i++) { if (!m.occ[i]) { libre++; if (d[i] >= 0) n++; } }
     return n === libre;
   };
   const poser = (cases, objet) => {
-    if (cases.some(([x, y]) => m.occ[idx(x, y)] || presDunePorte(x, y) || (y === 11 && x > 15 && x < 20))) return false;
+    if (cases.some(([x, y]) => m.occ[idx(x, y)] || presDunePorte(x, y) || (y === 11 && x > C - 3 && x < C + 2))) return false;
     cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 1; });
     if (!relie()) { cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 0; }); return false; }
     if (objet.haut) cases.forEach(([x, y]) => { m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1; });
     else m.petit[idx(cases[0][0], cases[0][1])] = OBJETS.indexOf(objet.t);
     m.objets.push(objet); return true;
   };
+  // Les meubles à place fixe, puis les rangées : le même objet tous les deux pas, tourné vers l'ardoise.
+  for (const [t, x, y] of zone.fixes || []) if (r() < .8) poser([[x, y], [x + 1, y]], { t, x: (x + 1) * T, y: (y + 1) * T, haut: true });
+  for (const s of zone.salles) if (s.rang) { const nord = s.y < 12; for (let y = nord ? s.y + 2 : s.y + s.h - 3; nord ? y < s.y + s.h - 1 : y > s.y; y += nord ? 2 : -2) for (let x = s.x + 1; x < s.x + s.w - 1; x += 2) if (r() < .88) poser([[x, y]], { t: s.rang, x: (x + .5) * T, y: (y + .5) * T, tourne: nord ? 0 : Math.PI }); }
   for (const s of [...zone.salles, { ...zone.centre, obj: zone.hall }]) {
-    const aire = s.w * s.h * (zone.densite || 1); let grands = Math.round(aire / 32), petits = Math.round(aire / 9.5);
+    const aire = s.w * s.h * (s.densite || zone.densite || 1), GR = s.grands || zone.grands; let grands = s.nb ?? (s.rang ? 1 : Math.round(aire / 32)), petits = s.rang ? 3 : Math.round(aire / 9.5);
     for (let e = 0; e < 60 && grands; e++) {
       const x = s.x + 1 + Math.floor(r() * (s.w - 3)), y = s.y + 1 + Math.floor(r() * (s.h - 2));
-      if (poser([[x, y], [x + 1, y]], { t: zone.grands[r() < .5 ? 0 : 1], x: (x + 1) * T, y: (y + 1) * T, haut: true })) grands--;
+      if (poser([[x, y], [x + 1, y]], { t: GR[r() < .5 ? 0 : 1], x: (x + 1) * T, y: (y + 1) * T, haut: true })) grands--;
     }
     for (let e = 0; e < 120 && petits; e++) {
       const x = s.x + Math.floor(r() * s.w), y = s.y + Math.floor(r() * s.h);

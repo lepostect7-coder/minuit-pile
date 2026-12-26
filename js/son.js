@@ -83,6 +83,11 @@ function planifier() {
       // Le rythme des rails, et une contrebasse par-dessus.
       const r = k % 8; if (r === 0 || r === 1) souffle(t, .06, .3, 300, mus, 0, 2); if (r === 4 || r === 5) souffle(t, .06, .22, 230, mus, 0, 2); const b = [33, 0, 0, 40, 0, 0, 38, 0, 36, 0, 0, 35, 0, 0, 40, 0][k % 16]; if (b) note(hz(b), t, .24, .3); const a = [69, 0, 0, 0, 72, 0, 71, 0, 0, 0, 64, 0, 0, 0, 0, 0][k >> 1 & 15]; if (a && k % 2 === 0) note(hz(a), t, .5, .06, 'sine');
       prochain += .15 - .03 * tension;
+    } else if (ambiance === 'ecole') {
+      // Un xylophone qui marche sur la pointe des pieds, une contrebasse pincée, un claquement de règle.
+      const a = [72, 0, 76, 0, 79, 0, 76, 74, 0, 71, 0, 74, 72, 0, 0, 0, 69, 0, 72, 0, 77, 0, 76, 74, 0, 71, 67, 0, 72, 0, 0, 0][k % 32]; if (a) { note(hz(a), t, .16, .1, 'triangle'); note(hz(a + 12), t, .06, .05, 'sine'); }
+      const b = [36, 0, 0, 0, 43, 0, 0, 0, 38, 0, 0, 0, 43, 0, 41, 0][k % 16]; if (b) note(hz(b), t, .22, .3); if (k % 8 === 4) souffle(t, .03, .25, 2600, mus, .3, 4); if (k % 32 === 30) souffle(t, .05, .2, 1400, mus, -.5, 3);
+      prochain += .17 - .05 * tension;
     } else if (ambiance === 'mer') {
       const a = [64, 0, 0, 71, 0, 0, 67, 0, 0, 74, 0, 0, 69, 0, 0, 66, 0, 0][k % 18]; if (a) { note(hz(a), t, 1.7, .08, 'sine', mus, 1.01); note(hz(a + 7), t + .25, 1.1, .03, 'sine'); } if (k % 9 === 0) note(hz([28, 33, 31][k / 9 % 3 | 0]), t, 2.8, .32, 'sine'); if (k % 5 === 2) note(700 + (k * 131 % 500), t, .09, .05, 'sine', mus, 1.7);
       prochain += .24 - .06 * tension;
@@ -157,6 +162,7 @@ export function jouer(nom, vol = 1, pan = 0) {
     bulle: () => { N(500, 0, .3, .22, 'sine', 2.4); N(760, .1, .3, .15, 'sine', 1.8); }, plop: () => { N(900, 0, .09, .4, 'sine', .3); S(0, .08, .4, 2600, 1); }, echange: () => { N(330, 0, .25, .25, 'triangle', 2); N(990, .1, .25, .2, 'triangle', .4); }, flash: () => { S(0, .06, .8, 5200, 1); N(2400, .05, .7, .1, 'sine', 1.5); },
     satellite: () => { for (const d of [0, .18, .36]) N(1480, d, .1, .2, 'sine'); }, main: () => { N(90, 0, .5, .4, 'sine', .7); S(0, .5, .3, 300, 1, 900); }, pose: () => { S(0, .1, .7, 240, 1); N(80, 0, .15, .5, 'sine', .6); },
     portail: () => { for (let i = 0; i < 6; i++) N(520 + i * 140, i * .04, .22, .13, 'sine', 1.4); S(0, .4, .3, 1200, 1, 4000); }, vent: () => S(0, 1.4, .4, 380, 1, 1100), tunnel: () => { S(0, 1.2, .9, 220, .7, 90); N(330, 0, .7, .22, 'sawtooth', .97); N(415, 0, .7, .18, 'sawtooth', .97); },
+    recre: () => { for (let i = 0; i < 26; i++) { N(i % 2 ? 1480 : 1320, i * .055, .09, .2, 'square'); N(2960, i * .055, .06, .06, 'triangle'); } },
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }

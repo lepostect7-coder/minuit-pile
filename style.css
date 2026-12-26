@@ -96,3 +96,5 @@ h3{font:400 22px/1 Ranchers,Impact,sans-serif;margin:0;color:var(--ocre)}
 @media(min-width:560px){#perso .carte{width:min(720px,100%)}#choix,#tenues{grid-template-columns:repeat(8,1fr)}}
 #blanc{position:absolute;inset:0;background:#fffdf2;opacity:0;pointer-events:none;z-index:2}#blanc.la{animation:blanc 2.1s both}@keyframes blanc{0%{opacity:0}6%,45%{opacity:1}100%{opacity:0}}
 #carton em{font-style:normal;font-weight:700;background:var(--rouge);color:#fff;border-radius:9px;padding:6px 10px;justify-self:center}
+.map{display:flex;align-items:center;gap:12px}.map span{font-weight:700}.map select{flex:1;min-width:0;min-height:46px;font:700 17px Cabin,sans-serif;color:var(--encre);background:#fff8e4;border:3px solid var(--encre);border-radius:12px;padding:6px 10px}.map select:focus-visible{outline:3px solid var(--menthe);outline-offset:3px}
+#essai{display:grid;gap:10px}#essai[hidden]{display:none}

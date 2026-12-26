@@ -22,7 +22,7 @@ export class Robot {
       if (chasse) {
         if (this.vuT < 1) this.aller(m, this.sous(m, this.vu.x, this.vu.y));
         else {
-          for (const e of P.ev) if (e[0] > this.ev) { this.ev = e[0]; if ((e[1] === 'pas' || e[1] === 'sonnerie') && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < 260 && Math.random() < .3) this.aller(m, this.sous(m, e[2], e[3])); }
+          for (const e of P.ev) if (e[0] > this.ev) { this.ev = e[0]; if (e[1] === 'couloir' && Math.hypot(e[2] - j.x, e[3] - j.y) < 1100 && Math.random() < .5) this.aller(m, this.sous(m, e[2], e[3])); if ((e[1] === 'pas' || e[1] === 'sonnerie') && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < 260 && Math.random() < .3) this.aller(m, this.sous(m, e[2], e[3])); }
           if (j.cd <= 0 && Math.random() < .03) this.p++;
         }
       } else if (this.vuT < .6 || (this.but === null)) {
