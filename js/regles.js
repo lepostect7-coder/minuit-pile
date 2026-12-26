@@ -95,10 +95,10 @@ export class Partie {
   nouvelleManche() {
     this.manche++; this.tour++;
     this.zone = this.force ?? this.choix ?? this.suivante ?? this.tirer(); this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
-    const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
+    const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = this.choix !== null ? (sur.includes(this.surpriseVoulue) ? this.surpriseVoulue : '') : passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
     this.monde = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.zone);
     this.phase = 'cache'; this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
-    const chef = this.tour % this.joueurs.length;
+    if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
       Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0 });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
@@ -110,7 +110,7 @@ export class Partie {
     this.dire('debut', 0, 0);
   }
   // Rester sur une seule map (choix), ou revenir au hasard (null). Sans surprise : on la joue telle quelle.
-  choisir(i) { this.choix = ZONES[i] ? i : null; this.suivante = null; }
+  choisir(i, surprise = '') { this.choix = ZONES[i] ? i : null; this.surpriseVoulue = surprise; this.suivante = null; }
   caseLoin(de, mini) {
     for (let e = 0; ; e++) { const x = (1 + Math.floor(this.r() * (W - 2)) + .5) * T, y = (1 + Math.floor(this.r() * (H - 2)) + .5) * T; if (libre(this.monde, x, y) && (e > 80 || de.every(q => Math.hypot(q.x - x, q.y - y) > mini))) return [x, y]; }
   }

@@ -154,7 +154,7 @@ function decorerEcole(Z, m, mur, piece, mate, jeter, ajoute, anim) {
     if (s.panier) for (const [x, sx] of [[s.x * T, 1], [(s.x + s.w) * T, -1]]) { const b = new Moule(); b.boite(2.4, 30, 46, '#fbf6ea', 2, 66); b.boite(1, 14, 20, '#d8463f', 3.6, 70); b.boite(1, 10, 16, '#fbf6ea', 3.9, 72); b.anneau(9, 1.1, '#e2813c', 14, 71, 0, PI / 2); for (let i = 0; i < 8; i++) b.cyl(.5, .5, 13, '#fbf6ea', 14 + Math.sin(i * PI / 4) * 7.6, 57, Math.cos(i * PI / 4) * 7.6, 0, 0, 0, 4); const geo = b.fin(); jeter.push(geo); const p = doubler(geo); p.position.set(x, 0, (s.y + s.h / 2) * T); p.rotation.y = sx > 0 ? 0 : PI; ajoute(p); }
   }
   const c0 = Z.centre, zh = c0.y * T, zb = (c0.y + c0.h) * T;
-  for (let x = c0.x + 2; x < c0.x + c0.w - 3; x += 7) neons.face([x * T, MUR - 1.5, zh + 88], [(x + 3) * T, MUR - 1.5, zh + 88], [(x + 3) * T, MUR - 1.5, zh + 112], [x * T, MUR - 1.5, zh + 112], [0, -1, 0]);
+  for (let x = c0.x + 2; x < c0.x + c0.w - 3; x += 7) neons.face([x * T, MUR - 1.5, zh + 106], [(x + 3) * T, MUR - 1.5, zh + 106], [(x + 3) * T, MUR - 1.5, zh + 134], [x * T, MUR - 1.5, zh + 134], [0, -1, 0]);
   const plein = (x, y) => m.mur[y * W + x] && m.mur[y * W + x + 1] && !m.vue[(y === c0.y - 1 ? y + 1 : y - 1) * W + x] && !m.vue[(y === c0.y - 1 ? y + 1 : y - 1) * W + x + 1]; let n = 0;
   for (const [y, z, s] of [[c0.y - 1, zh, 1], [c0.y + c0.h, zb, -1]]) for (let x = c0.x + 1, vide = 0; x < c0.x + c0.w - 2; x++) if (vide-- <= 0 && plein(x, y)) { const k = n++ % 4; plaque(affiches, x * T + 10, (x + 2) * T - 10, 50, 95, z + s * 1.2, s, k / 4, (k + 1) / 4); vide = 4; }
   const ciel = Tx(toileDe(1024, 128, c => { const q = c.createLinearGradient(0, 0, 0, 128); q.addColorStop(0, '#8a5a86'); q.addColorStop(.45, '#f08a5a'); q.addColorStop(.8, '#ffd27a'); c.fillStyle = q; c.fillRect(0, 0, 1024, 128); c.fillStyle = '#fff2c0'; c.beginPath(); c.arc(420, 78, 20, 0, 7); c.fill(); c.fillStyle = '#5a3a52'; for (let i = 0; i < 22; i++) { const x = i * 48, h = 20 + (i * 37) % 34; c.fillRect(x, 128 - h, 40, h); } c.fillStyle = '#3f2c40'; for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(i * 78 + 20, 122, 24 + i % 3 * 6, 0, 7); c.fill(); } }));
@@ -179,14 +179,14 @@ function construire(m) {
   const q = quads(), mur = (x, y) => x < 0 || y < 0 || x >= W || y >= H || m.mur[y * W + x], h = quads(), dessous = quads(), cadres = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, X = x * T, Y = y * T;
-    if (m.mur[i]) { for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mur(x + a, y + b)) { pan(q, x, y, a, b, 0, MUR, large); if (bas === 1 && r() < .1 && !(Z.style === 'ecole' && (y % (H - 1) === 0 || y === 9 || y === 15)) && !(m.vue[(y + b) * W + x + a])) cadres.push([x, y, a, b]); } if (dehors) h.face([X, MUR, Y + T], [X + T, MUR, Y + T], [X + T, MUR, Y], [X, MUR, Y], [0, 1, 0]); }
+    if (m.mur[i]) { for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mur(x + a, y + b)) { pan(q, x, y, a, b, 0, MUR, large); if (bas === 1 && r() < .1 && !(Z.style === 'ecole' && (y % (H - 1) === 0 || y === 9 || y === 16)) && !(m.vue[(y + b) * W + x + a])) cadres.push([x, y, a, b]); } h.face([X, MUR, Y + T], [X + T, MUR, Y + T], [X + T, MUR, Y], [X, MUR, Y], [0, 1, 0]); }
     else if (m.porte[i] && !dehors) { for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mur(x + a, y + b) && !m.porte[(y + b) * W + x + a]) pan(q, x, y, a, b, PORTE, MUR, large); dessous.face([X, PORTE, Y], [X + T, PORTE, Y], [X + T, PORTE, Y + T], [X, PORTE, Y + T], [0, -1, 0]); }
   }
   const tp = horreur ? toileDe(640, 472, murSale(r)) : toileDe(160, 472, PAPIERS[Z.nom]); jeter.push(tp); const murs = piece(q.fin(), mate({ map: tp })); murs.castShadow = murs.receiveShadow = true; murs.material.shadowSide = THREE.DoubleSide; murs.scale.y = bas;
-  if (dehors) piece(h.fin(), mate({ color: Z.mur[2] })).scale.y = bas; else {
+  let toit = null, dessusMurs = null; if (dehors) piece(h.fin(), mate({ color: Z.mur[2] })).scale.y = bas; else {
     piece(dessous.fin(), mate({ color: Z.mur[2] }));
     const tc = toileDe(256, 256, c => { c.fillStyle = Z.nom === 'Le muséum' ? '#8d9aa6' : '#6b4636'; c.fillRect(0, 0, 256, 256); if (Z.nom === 'Le muséum') { c.fillStyle = '#7b8995'; c.fillRect(20, 20, 216, 216); c.strokeStyle = '#a9b4bd'; c.lineWidth = 8; c.strokeRect(20, 20, 216, 216); } else { c.fillStyle = '#4d3027'; c.fillRect(0, 0, 256, 34); c.fillStyle = '#5e3c2f'; for (let x = 0; x < 256; x += 32) c.fillRect(x, 34, 3, 222); } }); tc.wrapS = tc.wrapT = THREE.RepeatWrapping; tc.repeat.set(W / 3, H / 3); jeter.push(tc);
-    piece(new THREE.PlaneGeometry(LARG, HAUT).rotateX(PI / 2).translate(LARG / 2, MUR, HAUT / 2), mate({ map: tc }));
+    toit = piece(new THREE.PlaneGeometry(LARG, HAUT).rotateX(PI / 2).translate(LARG / 2, MUR, HAUT / 2), mate({ map: tc })); dessusMurs = piece(h.fin(), mate({ color: Z.mur[2] })); dessusMurs.visible = false; // Vu d'en haut (menu), le toit s'enlève.
   }
   // Tableaux et affiches : les vedettes du jeu, accrochées aux murs.
   const lots = [quads(), quads(), quads(), quads()]; for (const [x, y, a, b] of cadres) { const cx = (x + .5 + a * .52) * T, cz = (y + .5 + b * .52) * T, tx = b, tz = -a, k = Math.floor(r() * 4), w = 14, y0 = 52, y1 = 90; lots[k].face([cx - tx * w, y0, cz - tz * w], [cx + tx * w, y0, cz + tz * w], [cx + tx * w, y1, cz + tz * w], [cx - tx * w, y1, cz - tz * w], [a, 0, b]); }
@@ -214,7 +214,7 @@ function construire(m) {
   } else for (const s of [...Z.salles, Z.centre]) { const X = (s.x + s.w / 2) * T, Y = (s.y + s.h / 2) * T; if (s === Z.centre) continue; bulbe(X, 98, Y, horreur ? '#ff3a1c' : '#ffe08a', horreur ? 2.4 : 6); const fil = new THREE.Mesh(new THREE.CylinderGeometry(3, 11, 8, 10).translate(X, 104, Y), noir); fil.jetable = true; g.add(fil); }
   if (boules.length) { const bg = new THREE.SphereGeometry(1, 8, 6), bm = new THREE.MeshBasicMaterial({ fog: false }), b = new THREE.InstancedMesh(bg, bm, boules.length); boules.forEach(([x, y, z, k, t], i) => { mt.makeScale(t, t, t); mt.setPosition(x, y, z); b.setMatrixAt(i, mt); b.setColorAt(i, new THREE.Color(k)); }); b.frustumCulled = false; g.add(b); jeter.push(bg, bm);
     const hp = new THREE.BufferGeometry(); hp.setAttribute('position', new THREE.Float32BufferAttribute(halos.flatMap(e => e.slice(0, 3)), 3)); hp.setAttribute('color', new THREE.Float32BufferAttribute(halos.flatMap(e => new THREE.Color(e[3]).toArray()), 3)); const ht = halo(); const hm = new THREE.PointsMaterial({ size: 62, map: ht, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: false }); g.add(new THREE.Points(hp, hm)); jeter.push(hp, hm); }
-  const anim = [];
+  const anim = []; let vueHaut = false; anim.push((t, n, o, menu) => { if (!!menu === vueHaut) return; vueHaut = !!menu; if (toit) { toit.visible = !vueHaut; dessusMurs.visible = vueHaut; } if (vueHaut) { sc.fog.near = 2500; sc.fog.far = 6000; } });
   if (Z.style === 'mer') { // Des bulles qui montent, et des poissons qui tournent en rond.
     const n = 260, po = new Float32Array(n * 3), ph = []; for (let i = 0; i < n; i++) ph.push([r() * LARG, r() * 240, r() * HAUT, 14 + r() * 26]); const bg = new THREE.BufferGeometry(), at = new THREE.BufferAttribute(po, 3); bg.setAttribute('position', at); const bm = new THREE.PointsMaterial({ color: '#d8fbff', size: 5, transparent: true, opacity: .6, depthWrite: false }); const pts = new THREE.Points(bg, bm); pts.frustumCulled = false; g.add(pts); jeter.push(bg, bm); anim.push(t => { ph.forEach(([x, y, z, v], i) => { po[i * 3] = x + Math.sin(t + i) * 6; po[i * 3 + 1] = (y + t * v) % 240; po[i * 3 + 2] = z; }); at.needsUpdate = true; });
     const pm = new Moule(); pm.boule(5, 7, 14, '#ffb45c', 0, 0, 0); pm.boite(1.4, 11, 9, '#e8836b', 0, -5.5, -15); pm.boite(1, 6, 9, '#e8836b', 0, 5, 0); for (const s of [-1, 1]) pm.boule(1.4, 1.6, 1.6, '#1d1a1c', s * 4, 1.6, 9); const geo = pm.fin(); jeter.push(geo); for (let i = 0; i < 16; i++) { const p = doubler(geo), a = i * 2.4, cx = LARG * (.2 + .6 * r()), cz = HAUT * (.2 + .6 * r()), ra = 90 + r() * 170, h = 74 + r() * 60, v = .25 + r() * .3; p.castShadow = false; p.scale.setScalar(.7 + r() * .6); g.add(p); anim.push(t => { const w = a + t * v; p.position.set(cx + Math.cos(w) * ra, h + Math.sin(t * 1.3 + i) * 8, cz + Math.sin(w) * ra); p.rotation.y = -w + Math.sin(t * 7 + i) * .12; }); }
@@ -267,35 +267,34 @@ export function portrait(n, lampeAllumee = false, tenue = 0) {
 }
 let dernier, ratio = 1;
 
-// --- L'accueil : toute la troupe devant la grande horloge.
-let troupe = null, sceneAccueil = null, banc = null;
-export function accueil3D(t, choisi, dt, tenue = 0) {
+// --- Le casier : mon personnage tout seul devant ses casiers, avec la tenue choisie.
+let vedette = null, cabine = null, decale = false;
+const decaler = (dx, dy) => { cam.setViewOffset(LL, HH, LL * dx, HH * dy, LL, HH); decale = true; };
+export function casier3D(t, perso, dt, tenue = 0) {
   if (!rendu || !LL) return;
-  if (!sceneAccueil) { const m = faireMonde(4 * ZONES.length); sceneAccueil = { ...m, graine: -8, objets: m.objets.filter(o => o.t === 'horloge' || o.y < 12.2 * T || o.x < 13.8 * T || o.x > 22.2 * T).concat([{ t: 'biblio', x: 15.6 * T, y: 13.4 * T, haut: true }, { t: 'armoire', x: 20.4 * T, y: 13.4 * T, haut: true }, { t: 'lampe', x: 14.2 * T, y: 13.4 * T }, { t: 'ours', x: 21.9 * T, y: 13.6 * T }]) }; }
-  if (carte?.m !== sceneAccueil) { construire(sceneAccueil); troupe = null; }
-  if (!troupe) troupe = Array.from({ length: NB_PERSOS }, (_, n) => { const a = acteur(n); a.x = 18 * T; a.z = 14.4 * T; return a; });
-  if (!banc) { const m = new Moule(); m.boite(248, 4, 30, '#a35e45', 0, 14); for (const x of [-110, -38, 38, 110]) m.boite(9, 14, 24, '#7d4535', x); banc = doubler(m.fin()); banc.position.set(18 * T, 0, 14 * T); } if (!banc.parent) sc.add(banc);
-  poserChoses({ choses: [] }, t); const ecartes = LL > HH * 1.05 ? 1.3 : 1;
-  troupe = troupe.map(a => { const v = a.n === choisi ? tenue : 0; if (a.tenue === v) return a; sc.remove(a.g); const b = acteur(a.n, v); b.x = a.x; b.z = a.z; return b; });
-  courbure = 0; for (const a of carte.anim) a(t); for (const [a, k] of carte.aig) a.rotation.z = -k * t * .35; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
-  const autres = troupe.filter(a => a.n !== choisi), cx = 18 * T, k = 1 - Math.exp(-dt * 7);
-  troupe.forEach(a => {
-    const moi = a.n === choisi, i = autres.indexOf(a), x = moi ? cx : cx + (i < 4 ? (i - 1.5) * 44 : (i - 5) * 52) * ecartes, z = moi ? 16.1 * T : i < 4 ? 14 * T : 15 * T; a.x += (x - a.x) * k; a.z += (z - a.z) * k;
-    a.g.visible = true; a.g.position.set(a.x, moi ? Math.abs(Math.sin(t * 3.4)) * 5 : i < 4 ? 18 : 0, a.z); a.g.rotation.y = moi ? Math.sin(t * .8) * .35 : (cx - a.x) * .004 + Math.sin(t * .7 + a.n) * .12; a.buste.position.y = Math.sin(t * 2.4 + a.n) * .7; a.buste.rotation.z = Math.sin(t * 1.3 + a.n * 2) * .03;
-    a.lan.visible = moi; a.bras[1].rotation.set(moi ? -1.15 : 0, 0, moi ? .1 : .22); a.lan.rotation.x = 1.15; a.bras[0].rotation.set(0, 0, moi ? -2.4 + Math.sin(t * 7) * .3 : -.22); if (a.queue) a.queue.rotation.y = Math.sin(t * 3 + a.n) * .3;
-  });
-  // Paysage : la troupe à droite, les boutons à gauche. Portrait : la troupe au milieu.
-  const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; cam.setViewOffset(LL, HH, large ? -LL * .19 : 0, large ? 0 : HH * .1, LL, HH); cam.position.set(cx + Math.sin(t * .25) * 16, 66, (large ? 21.4 : 21.9) * T); cam.lookAt(cx, 46, 14.6 * T); cam.updateMatrixWorld();
-  lampe.intensity = 4.2; lampe.position.set(cx - 90, 100, 20.5 * T); lampe.target.position.set(cx, 26, 14.6 * T); moiLum.position.set(cx + 80, 90, 18 * T); moiLum.intensity = 1.5; ambiance.intensity = 1.15; if (leGardien3D) leGardien3D.visible = false; for (const b of bal) b.visible = false; lampe.color.set('#ffd890'); rendre(t);
+  if (!cabine) {
+    cabine = new THREE.Group(); const uni = k => new THREE.MeshLambertMaterial({ color: k }), plan = (l, h, k) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(l, h), uni(k)); cabine.add(o); return o; };
+    const sol = plan(1600, 700, '#d8a860'); sol.rotation.x = -PI / 2; sol.receiveShadow = true; plan(1600, 700, '#f2c46a').position.set(0, 350, -92); plan(1600, 9, '#c9794a').position.set(0, 112, -91);
+    for (let i = -5; i <= 5; i++) { const o = doubler(meuble3D('casiers')); o.position.set(i * 80, 0, -74); cabine.add(o); }
+    const tapis = new THREE.Mesh(new THREE.CircleGeometry(44, 40), uni('#e2503f')); tapis.rotation.x = -PI / 2; tapis.position.y = .6; tapis.receiveShadow = true; const bord = new THREE.Mesh(new THREE.RingGeometry(36, 39, 40), uni('#f7ecce')); bord.rotation.x = -PI / 2; bord.position.y = .9; cabine.add(tapis, bord);
+  }
+  if (!cabine.parent) { // La carte et ses occupants s'effacent. Elle sera reconstruite au retour.
+    if (carte) carte.g.visible = false; graine = -1; for (const a of acteurs.values()) a.g.visible = false; poserChoses({ choses: [] }, t); poserMannequins({ mannequins: [] }, t, 0); if (leGardien3D) leGardien3D.visible = false; appliquer('dessin'); courbure = 0; sc.background = new THREE.Color('#f2c46a'); sc.fog.near = 3000; sc.fog.far = 4000; ambiance.color.set('#fff1d8'); ambiance.groundColor.set('#a87850'); soleil.visible = true; soleil.intensity = .3; sc.add(cabine);
+  }
+  if (!vedette || vedette.n !== perso || vedette.tenue !== tenue) { if (vedette) sc.remove(vedette.g); vedette = acteur(perso, tenue); vedette.tour = t; }
+  const a = vedette, saut = Math.max(0, 1 - (t - a.tour) * 1.8); // Un petit tour sur lui-même quand on change.
+  a.g.visible = true; a.g.position.set(0, Math.sin(Math.min(1, (t - a.tour) * 1.8) * PI) * 16, 0); a.g.rotation.y = Math.sin(t * .8) * .45 + saut * saut * PI * 2; a.buste.position.y = Math.sin(t * 2.4) * .8; a.buste.rotation.z = Math.sin(t * 1.3) * .03; a.lan.visible = false; a.bras[1].rotation.set(0, 0, .22 + Math.sin(t * 2.4) * .06); a.bras[0].rotation.set(0, 0, -2.4 + Math.sin(t * 6) * .25); if (a.queue) a.queue.rotation.y = Math.sin(t * 3) * .3;
+  const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
+  lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; ambiance.intensity = 1.35; rendre(t);
 }
-const quitterAccueil = () => { if (!troupe) return; for (const a of troupe) sc.remove(a.g); sc.remove(banc); troupe = null; cam.clearViewOffset(); };
+function quitterCasier() { if (!cabine?.parent) return; sc.remove(cabine); if (vedette) sc.remove(vedette.g); vedette = null; }
 
 let fovBase = 60, renverse = 0; const vigie = { x: -1, z: -1, a: -1.2 };
 export const angleVigie = () => vigie.a;
 let image = 0; const camera = { d: 125, h: 0, x: 0, y: 0, z: 0 };
 export function dessiner3D(c, dpr, s, dt) {
-  const { m, t, gens, oeil, vise, effets, traces } = s; quitterAccueil(); if (graine !== m.graine || carte?.m !== m) construire(m); image++;
-  for (const a of carte.anim) a(t, s.tunnel, s.recre); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
+  const { m, t, gens, oeil, vise, effets, traces } = s; quitterCasier(); if (s.menu) decaler(...s.menu); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
+  for (const a of carte.anim) a(t, s.tunnel, s.recre, s.menu); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 
   // Caméra : derrière la cible, et jamais dans un mur.
@@ -306,13 +305,13 @@ export function dessiner3D(c, dpr, s, dt) {
   const loin = 46 + serre * 150; cam.lookAt(X + Math.cos(vise.a) * loin, 40 - sp * 8 * (1 + serre * 3), Z + Math.sin(vise.a) * loin); cam.updateMatrixWorld();
 
   // Un petit objet entre la caméra et le personnage s'efface.
-  const ca = Math.cos(vise.a), sa = Math.sin(vise.a); for (const [o, [a, b, i]] of carte.lieux) { if (o.haut) continue; const dx = X - o.x, dz = Z - o.y, long = dx * ca + dz * sa, cote = Math.abs(dz * ca - dx * sa), gene = long > 16 && long < camera.d + 34 && cote < 24 && !['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel); if (gene !== !!o.efface) { o.efface = gene; mt.makeRotationY(o.tourne); if (gene) mt.scale(new THREE.Vector3(.001, .001, .001)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; } }
+  const ca = Math.cos(vise.a), sa = Math.sin(vise.a); for (const [o, [a, b, i]] of carte.lieux) { if (o.haut) continue; const dx = X - o.x, dz = Z - o.y, long = dx * ca + dz * sa, cote = Math.abs(dz * ca - dx * sa), gene = long > 16 && long < camera.d + 34 && cote < 24 && !s.menu && !['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel); if (gene !== !!o.efface) { o.efface = gene; mt.makeRotationY(o.tourne); if (gene) mt.scale(new THREE.Vector3(.001, .001, .001)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; } }
 
   // Au muséum, on voit par les yeux du personnage, sauf quand il est déguisé.
   const yeux = styleActuel === 'horreur' && !s.tout && s.eff !== 'deguise', moiA = gens.find(p => p.moi);
   if (yeux) { const hh = s.eff === 'rikiki' ? 15 : 44, b = moiA ? Math.sin(moiA.pas * 1) * 1.7 * moiA.mv : 0, bas = Math.tan(vise.haut - .3) * 100; camera.d = 14; cam.position.set(X + ca * 5, hh + Math.abs(b), Z + sa * 5); cam.lookAt(X + ca * 105 - sa * b * .6, hh - 6 - bas, Z + sa * 105 + ca * b * .6); if (s.fige) cam.rotateZ(Math.sin(t * 9) * .07); cam.updateMatrixWorld(); }
   // Les zones à caméra fixe : la borne vue en biais de très haut, le supermarché par ses caméras.
-  const fixe = ['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel), fo = fovBase * ({ arcade: .42, surveillance: .74, muet: .56, argile: .46 }[styleActuel] || 1); if (cam.fov !== fo) { cam.fov = fo; cam.updateProjectionMatrix(); }
+  const fixe = ['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel), fo = fovBase * ({ arcade: .42, surveillance: .74, muet: .56, argile: .46 }[s.menu ? '' : styleActuel] || 1); if (cam.fov !== fo) { cam.fov = fo; cam.updateProjectionMatrix(); }
   if (styleActuel === 'arcade') { cam.position.set(X - ca * 500, 600, Z - sa * 500); cam.lookAt(X, 12, Z); }
   if (styleActuel === 'argile') { cam.position.set(X, 620, Z + 470); cam.lookAt(X, 10, Z - 10); }
   if (styleActuel === 'muet') { cam.position.set(X + Math.sin(t * .3) * 6, 285, Z + 450); cam.lookAt(X, 32, Z - 20); }
@@ -324,11 +323,13 @@ export function dessiner3D(c, dpr, s, dt) {
     const q = s.saute || vigie.px === undefined ? 1 : 1 - Math.exp(-dt * 3.4), vers = (n, v) => { vigie[n] = (vigie[n] ?? v) + (v - (vigie[n] ?? v)) * q; }; vers('px', px); vers('pz', pz); vers('vx', vx); vers('vz', vz);
     cam.position.set(vigie.px, 330, vigie.pz); cam.lookAt(vigie.vx, 0, vigie.vz); vigie.a = Math.atan2(vigie.vz - vigie.pz, vigie.vx - vigie.px);
   }
+  // Derrière le menu : la map entière vue d'en haut, la caméra tourne doucement autour de l'action.
+  if (s.menu) { const a = s.angle, d = s.recul; cam.position.set(X - Math.cos(a) * d, d * .95, Z - Math.sin(a) * d); cam.lookAt(X, 0, Z); }
   // Dans le rêve, le monde tangue, et parfois se retourne pour de bon.
   renverse += ((s.regle === 'envers' && !s.tout ? 1 : 0) - renverse) * (1 - Math.exp(-dt * 2.4)); if (styleActuel === 'reve') cam.rotateZ(renverse * PI + Math.sin(t * .6) * .035);
   if (styleActuel === 'train' && !s.tout) { cam.position.y += Math.sin(t * 13) * .5 + Math.max(0, Math.sin(t * 2.1) - .93) * 22; cam.rotateZ(Math.sin(t * 1.1) * .012); }
   if (s.choc > 0) { cam.position.x += Math.sin(t * 71) * s.choc * 7; cam.position.y += Math.sin(t * 87) * s.choc * 6; cam.rotateZ(Math.sin(t * 63) * s.choc * .03); }
-  cam.updateMatrixWorld(); cam.projectionMatrix.elements[3] = courbure;
+  cam.updateMatrixWorld(); cam.projectionMatrix.elements[3] = s.menu ? 0 : courbure;
   mainQuiRange(s, t, mt);
   poserGardien(s, t, dt); poserMannequins(s, t, dt);
 

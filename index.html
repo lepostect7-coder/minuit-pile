@@ -15,22 +15,56 @@
 <canvas id="toile"></canvas>
 
 <section id="accueil" class="ecran">
+  <button class="coin gauche" data-onglet="Test">Test</button>
+  <button class="coin droite" data-onglet="Reglages" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3a8 8 0 0 1 2 .9l2.7-1.6 2.8 2.8-1.6 2.6a8 8 0 0 1 .9 2.1l3 .7v3.9l-3 .7a8 8 0 0 1-.9 2l1.6 2.7-2.8 2.8-2.6-1.6a8 8 0 0 1-2.1.9L14 23h-4l-.6-3a8 8 0 0 1-2-.9l-2.7 1.6-2.8-2.8 1.6-2.6a8 8 0 0 1-.9-2.1L-.4 13V9.5l3-.6a8 8 0 0 1 .9-2L1.9 4.2 4.7 1.4 7.300 3a8 8 0 0 1 2.1-.9zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
   <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Un cache-cache qui change de jeu à chaque manche.</p></div>
   <div class="bloc">
-    <button id="monPerso" data-va="perso"><canvas id="tete" width="144" height="144"></canvas><span><b id="nomPerso"></b><small id="pouvoirs"></small></span><em>Changer</em></button>
-    <button class="gros" data-va="enligne">Jouer avec des amis<small>De 2 à 6, chacun sur son écran</small></button>
-    <div class="rang"><button data-va="solo">Jouer seul<small>Contre des robots</small></button><button data-va="aide">Règles du jeu<small>30 secondes à lire</small></button></div>
-    <div class="rang sons"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
+    <div class="onglet" id="ongletJeu" role="tabpanel">
+      <div id="monPerso"><canvas id="tete" width="144" height="144"></canvas><div><input class="nom" maxlength="10" autocomplete="off" aria-label="Ton nom" placeholder="Ton nom"><small><b id="nomPerso"></b><span id="pouvoirs"></span></small></div></div>
+      <button class="gros" id="jouer">Jouer<small>Contre des robots</small></button>
+      <div class="rang"><button id="inviterAmis">Inviter des amis<small>Tu crées la partie</small></button><button data-va="enligne">Rejoindre<small>Tu as un code</small></button></div>
+      <button class="petit" data-va="aide">Règles du jeu</button>
+    </div>
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div id="vestiaire">
+    <div id="choix"></div>
+    <h3>Sa tenue</h3>
+    <div id="tenues"></div>
+    <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
+    </div></div>
+    <div class="onglet boite" id="ongletReglages" role="tabpanel" hidden>
+      <h2>Paramètres</h2>
+      <div class="ligne"><span>Musique</span><button class="petit son" data-son="musique" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Bruitages</span><button class="petit son" data-son="sons" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Sursauts<small>Cris et images qui font peur</small></span><button class="petit son" data-son="sursauts" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Caméra<small>Vitesse quand tu glisses le doigt</small></span><button class="petit allureCam"></button></div>
+      <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
+    </div>
+    <div class="onglet boite" id="ongletTest" role="tabpanel" hidden>
+      <h2>Tester une map</h2>
+      <p>Touche une map pour la lancer tout de suite.</p>
+      <div class="ligne"><span>Ton rôle</span><div class="rang choix2" id="essaiRole"><button class="petit" data-v="1">Caché</button><button class="petit" data-v="0">Chasseur</button></div></div>
+      <div class="reglage"><span>Robots</span><div class="rang nbRobots"></div></div>
+      <div class="reglage"><span>Difficulté</span><div class="rang niveaux"></div></div>
+      <label class="map"><span>Surprise</span><select id="essaiSurprise"><option value="">Aucune</option></select></label>
+      <div id="listeMaps"></div>
+    </div>
+    <div class="onglet" id="ongletBoutique" role="tabpanel" hidden><p>Pas de boutique</p></div>
   </div>
+  <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button></nav>
+</section>
+
+<section id="contre" class="ecran panneau" hidden>
+  <div class="carte"><h2>Contre des robots</h2>
+    <div class="reglage"><span>Combien ?</span><div class="rang nbRobots"></div></div>
+    <div class="reglage"><span>Quelle difficulté ?</span><div class="rang niveaux"></div><p id="texteNiveau" aria-live="polite"></p></div>
+    <button class="gros" id="partir1">C'est parti</button>
+    <button class="petit" data-va="accueil">Retour</button></div>
 </section>
 
 <section id="perso" class="ecran panneau" hidden>
   <div class="carte">
     <h2>Choisis ton personnage</h2>
-    <div id="choix"></div>
-    <h3>Sa tenue</h3>
-    <div id="tenues"></div>
-    <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
+    <div id="vestiaireSalon"></div>
     <button class="gros" data-va="retour">Je prends</button>
   </div>
 </section>
@@ -52,24 +86,14 @@
   </div>
 </section>
 
-<section id="solo" class="ecran panneau" hidden>
-  <div class="carte">
-    <h2>Entraînement</h2>
-    <p>Choisis combien de robots t'attendent dans le noir.</p>
-    <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
-    <label class="map"><span>Map</span><select class="choixMap"></select></label>
-    <button class="gros" data-robots="1">Un duel, 1 robot</button>
-    <button data-robots="3">Une bande, 3 robots</button>
-    <button class="petit" data-va="accueil">Retour</button>
-  </div>
-</section>
 
 <section id="enligne" class="ecran panneau" hidden>
   <div class="carte">
-    <h2>Jouer avec des amis</h2>
-    <label for="nom">Ton nom</label><input id="nom" maxlength="10" autocomplete="off" placeholder="Ton nom">
-    <div class="choixLigne"><b>Tu invites</b><span>Crée la partie, puis donne le code aux autres.</span><button class="gros" id="creer">Créer une partie</button></div>
-    <div class="choixLigne"><b>On t'invite</b><span>Entre les 4 lettres qu'on t'a données.</span><div class="rang"><input id="code" aria-label="Code de la partie" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button id="rejoindre">Rejoindre</button></div></div>
+    <h2>Rejoindre une partie</h2>
+    <label for="nom">Ton nom</label><input id="nom" class="nom" maxlength="10" autocomplete="off" placeholder="Ton nom">
+    <label for="code">Le code à 4 lettres</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+    <button class="gros" id="rejoindre">Rejoindre</button>
+    <button id="creer">Je n'ai pas de code, je crée la partie</button>
     <p id="avis" role="status"></p>
     <claude-share hidden><button class="petit" style="width:100%">Inviter quelqu'un sur cette page</button></claude-share>
     <button class="petit" data-va="accueil">Retour</button>
@@ -81,7 +105,7 @@
     <h2>Code <span id="leCode"></span></h2>
     <p id="consigne"></p>
     <ul id="gens"></ul>
-    <div class="rang" id="reglesHote"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div>
+    <div id="reglesHote"><div class="rang"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div><div class="reglage"><span>Difficulté des robots</span><div class="rang niveaux"></div></div></div>
     <button id="inviter" hidden>Envoyer le lien</button>
     <button class="petit" data-va="perso">Changer de personnage</button>
     <div id="reglesMap"><label class="map"><span>Map</span><select class="choixMap"></select></label></div>
@@ -120,7 +144,7 @@
   <div class="carte"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
   <button class="gros" id="reprendre">Reprendre</button>
   <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
-  <button class="petit" id="allureCam">Caméra normale</button>
+  <button class="petit allureCam" id="allureCam">Caméra normale</button>
   <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div>
   <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
 </section>

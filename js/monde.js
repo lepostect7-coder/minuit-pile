@@ -153,10 +153,10 @@ export const ZONES = [
       { nom: 'L’atelier', x: 27, y: 15, w: 8, h: 8, sol: '#a8553f', style: 'planches', obj: [39, 39, 12] }],
     centre: { x: 10, y: 1, w: 16, h: 22 } },
   { nom: 'L’heure de colle', style: 'ecole', regle: 'couloir', genre: 'École', nouvelle: true, large: 72, duree: 120, cache: 18, consigne: 'Deux minutes, et deux fois plus grand. Courir dans le couloir s’entend partout, sauf quand la cloche sonne.', nuit: '', mur: ['#f3e3bf', '#3f8f86', '#c9794a'], sol: ['#d8c39a', '#c4a878'], hall: [43, 31, 2, 43], grands: ['casiers', 'casiers'],
-    // Un couloir de 70 cases, onze salles, au moins deux sorties par salle.
-    V: [[16, 1, 8, [3]], [28, 1, 8, [6]], [40, 1, 8, [2]], [52, 1, 8, [6]], [60, 1, 8, [3]], [20, 16, 22, [19]], [28, 16, 22, [17]], [39, 16, 22, [21]], [50, 16, 22, [18]]],
-    Z: [[9, 1, 70, [4, 5, 13, 19, 26, 31, 38, 43, 50, 55, 58, 63, 69]], [15, 1, 70, [4, 5, 17, 23, 26, 31, 37, 42, 48, 54, 55, 67]]],
-    fixes: [['casiers', 7, 10], ['casiers', 9, 10], ['casiers', 15, 10], ['casiers', 22, 10], ['casiers', 28, 10], ['casiers', 40, 10], ['casiers', 46, 10], ['casiers', 52, 10], ['casiers', 60, 10], ['casiers', 65, 10], ['casiers', 8, 14], ['casiers', 12, 14], ['casiers', 19, 14], ['casiers', 28, 14], ['casiers', 39, 14], ['casiers', 44, 14], ['casiers', 51, 14], ['casiers', 58, 14], ['casiers', 60, 14], ['casiers', 63, 14]],
+    // Un couloir de 70 cases, large de 6, onze salles, au moins deux sorties par salle.
+    V: [[16, 1, 8, [3]], [28, 1, 8, [6]], [40, 1, 8, [2]], [52, 1, 8, [6]], [60, 1, 8, [3]], [20, 17, 22, [19]], [28, 17, 22, [17]], [39, 17, 22, [21]], [50, 17, 22, [18]]],
+    Z: [[9, 1, 70, [4, 5, 13, 19, 26, 31, 38, 43, 50, 55, 58, 63, 69]], [16, 1, 70, [4, 5, 17, 23, 26, 31, 37, 42, 48, 54, 55, 67]]],
+    fixes: [['casiers', 7, 10], ['casiers', 9, 10], ['casiers', 15, 10], ['casiers', 22, 10], ['casiers', 28, 10], ['casiers', 40, 10], ['casiers', 46, 10], ['casiers', 52, 10], ['casiers', 60, 10], ['casiers', 65, 10], ['casiers', 8, 15], ['casiers', 12, 15], ['casiers', 19, 15], ['casiers', 28, 15], ['casiers', 39, 15], ['casiers', 44, 15], ['casiers', 51, 15], ['casiers', 58, 15], ['casiers', 60, 15], ['casiers', 63, 15]],
     salles: [
       { nom: 'La cantine', x: 1, y: 1, w: 15, h: 8, sol: '#c98f6a', style: 'damier', obj: [0, 22, 0, 31], grands: ['comptoir', 'frigo'] },
       { nom: 'Maths', x: 17, y: 1, w: 11, h: 8, sol: '#a8744f', style: 'parquet', obj: [43, 41], rang: 'pupitre', grands: ['armoire', 'biblio'], ardoise: ['1 raton', '+ 1 armoire', '= 0 raton'] },
@@ -164,12 +164,12 @@ export const ZONES = [
       { nom: 'Musique', x: 41, y: 1, w: 11, h: 8, sol: '#9a5f5a', style: 'parquet', obj: [45, 5, 0, 45], grands: ['piano', 'armoire'], ardoise: ['Leçon du jour :', 'le silence'] },
       { nom: 'Le directeur', x: 53, y: 1, w: 7, h: 8, sol: '#6f4a3c', style: 'parquet', obj: [2, 41, 3], grands: ['biblio', 'armoire'] },
       { nom: 'Les profs', x: 61, y: 1, w: 10, h: 8, sol: '#8f7a5c', style: 'dalles', obj: [0, 23, 2], grands: ['frigo', 'armoire'] },
-      { nom: 'Le gymnase', x: 1, y: 16, w: 19, h: 7, sol: '#c98a4a', style: 'gymnase', obj: [44, 44, 31], grands: ['casiers', 'casiers'], densite: .7, panier: true },
-      { nom: 'Les vestiaires', x: 21, y: 16, w: 7, h: 7, sol: '#6f9a9a', style: 'dalles', obj: [43, 32, 7], grands: ['casiers', 'casiers'] },
-      { nom: 'Histoire', x: 29, y: 16, w: 10, h: 7, sol: '#a8744f', style: 'parquet', obj: [41, 43], rang: 'pupitre', grands: ['armoire', 'biblio'], ardoise: ['1682 : cache-cache', 'à Versailles.', 'On cherche encore.'] },
-      { nom: 'Dessin', x: 40, y: 16, w: 10, h: 7, sol: '#8f8a7a', style: 'planches', obj: [39, 39, 12, 3], grands: ['paravent', 'armoire'], ardoise: ['Dessinez ce que', 'vous ne voyez pas'] },
-      { nom: 'La bibliothèque', x: 51, y: 16, w: 20, h: 7, sol: '#5f7f6f', style: 'parquet', obj: [0, 1, 41], grands: ['biblio', 'biblio'], nb: 9 }],
-    centre: { x: 1, y: 10, w: 70, h: 5, style: 'dalles', nb: 0, densite: .3 } },
+      { nom: 'Le gymnase', x: 1, y: 17, w: 19, h: 6, sol: '#c98a4a', style: 'gymnase', obj: [44, 44, 31], grands: ['casiers', 'casiers'], densite: .7, panier: true },
+      { nom: 'Les vestiaires', x: 21, y: 17, w: 7, h: 6, sol: '#6f9a9a', style: 'dalles', obj: [43, 32, 7], grands: ['casiers', 'casiers'] },
+      { nom: 'Histoire', x: 29, y: 17, w: 10, h: 6, sol: '#a8744f', style: 'parquet', obj: [41, 43], rang: 'pupitre', grands: ['armoire', 'biblio'], ardoise: ['1682 : cache-cache', 'à Versailles.', 'On cherche encore.'] },
+      { nom: 'Dessin', x: 40, y: 17, w: 10, h: 6, sol: '#8f8a7a', style: 'planches', obj: [39, 39, 12, 3], grands: ['paravent', 'armoire'], ardoise: ['Dessinez ce que', 'vous ne voyez pas'] },
+      { nom: 'La bibliothèque', x: 51, y: 17, w: 20, h: 6, sol: '#5f7f6f', style: 'parquet', obj: [0, 1, 41], grands: ['biblio', 'biblio'], nb: 9 }],
+    centre: { x: 1, y: 10, w: 70, h: 6, style: 'dalles', nb: 0, densite: .3 } },
   { nom: 'La borne', style: 'arcade', regle: 'turbo', genre: 'Jeu d’arcade', consigne: 'Pouvoirs rechargés en 4 secondes. Bon courage.', nuit: '', mur: ['#e8793a', '#7a2f1c', '#ffb45c'], sol: ['#233a2e', '#1b2d26'], hall: [11, 4, 2, 9], grands: ['borne', 'stand'],
     V: [[6, 3, 8, []], [11, 5, 10, [7]], [24, 5, 10, [7]], [29, 3, 8, []], [6, 15, 20, []], [11, 13, 18, [16]], [24, 13, 18, [16]], [29, 15, 20, []]],
     Z: [[3, 14, 21, [17, 18]], [20, 14, 21, [17, 18]], [7, 15, 20, []], [16, 15, 20, []]],
@@ -206,8 +206,10 @@ function poserMurs(z) {
   const mur = new Uint8Array(W * H), porte = new Uint8Array(W * H), eau = new Uint8Array(W * H);
   for (let x = 0; x < W; x++) mur[idx(x, 0)] = mur[idx(x, H - 1)] = 1;
   for (let y = 0; y < H; y++) mur[idx(0, y)] = mur[idx(W - 1, y)] = 1;
-  for (const [x, y1, y2, p] of z.V) for (let y = y1; y <= y2; y++) (p.includes(y) ? porte : mur)[idx(x, y)] = 1;
-  for (const [y, x1, x2, p] of z.Z) for (let x = x1; x <= x2; x++) (p.includes(x) ? porte : mur)[idx(x, y)] = 1;
+  // Un passage fait toujours deux cases : on ne se coince plus dans une porte.
+  const large = (p, a, b) => p.concat(p.filter(v => !p.includes(v - 1) && !p.includes(v + 1)).map(v => v + 1 < b ? v + 1 : v - 1 > a ? v - 1 : v));
+  for (const [x, y1, y2, p0] of z.V) { const p = large(p0, y1, y2); for (let y = y1; y <= y2; y++) (p.includes(y) ? porte : mur)[idx(x, y)] = 1; }
+  for (const [y, x1, x2, p0] of z.Z) { const p = large(p0, x1, x2); for (let x = x1; x <= x2; x++) (p.includes(x) ? porte : mur)[idx(x, y)] = 1; }
   for (const [x0, y0, w, h] of z.plein || []) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) mur[idx(x, y)] = 1;
   for (const e of z.eau || []) for (let y = e.y; y < e.y + e.h; y++) for (let x = e.x; x < e.x + e.w; x++) (e.ponts.includes(x) ? porte : eau)[idx(x, y)] = 1;
   return { mur, porte, eau };
@@ -233,7 +235,14 @@ export function faireMonde(graine) {
     for (let i = 0; i < W * H; i++) { if (!m.occ[i]) { libre++; if (d[i] >= 0) n++; } }
     return n === libre;
   };
-  const poser = (cases, objet) => {
+  // Un meuble se colle à un mur ou laisse au moins deux cases : jamais de passage étroit entre deux obstacles.
+  const serre = cases => cases.some(([x, y]) => {
+    const pris = (a, b) => a < 0 || b < 0 || a >= W || b >= H || m.occ[idx(a, b)] === 1, meuble = (a, b) => pris(a, b) && !mur[idx(a, b)];
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!cases.some(([u, v]) => u === x + a && v === y + b) && !pris(x + a, y + b) && pris(x + 2 * a, y + 2 * b)) return true;
+    return [[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => meuble(x + a, y + b) && !cases.some(([u, v]) => Math.abs(u - x - a) + Math.abs(v - y - b) === 0));
+  });
+  const poser = (cases, objet, fixe) => {
+    if (!fixe && serre(cases)) return false;
     if (cases.some(([x, y]) => m.occ[idx(x, y)] || presDunePorte(x, y) || (y === 11 && x > C - 3 && x < C + 2))) return false;
     cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 1; });
     if (!relie()) { cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 0; }); return false; }
@@ -242,10 +251,10 @@ export function faireMonde(graine) {
     m.objets.push(objet); return true;
   };
   // Les meubles à place fixe, puis les rangées : le même objet tous les deux pas, tourné vers l'ardoise.
-  for (const [t, x, y] of zone.fixes || []) if (r() < .8) poser([[x, y], [x + 1, y]], { t, x: (x + 1) * T, y: (y + 1) * T, haut: true });
-  for (const s of zone.salles) if (s.rang) { const nord = s.y < 12; for (let y = nord ? s.y + 2 : s.y + s.h - 3; nord ? y < s.y + s.h - 1 : y > s.y; y += nord ? 2 : -2) for (let x = s.x + 1; x < s.x + s.w - 1; x += 2) if (r() < .88) poser([[x, y]], { t: s.rang, x: (x + .5) * T, y: (y + .5) * T, tourne: nord ? 0 : Math.PI }); }
+  for (const [t, x, y] of zone.fixes || []) if (r() < .6) poser([[x, y], [x + 1, y]], { t, x: (x + 1) * T, y: (y + 1) * T, haut: true }, true);
+  for (const s of zone.salles) if (s.rang) { const nord = s.y < 12; for (let y = nord ? s.y + 2 : s.y + s.h - 3; nord ? y < s.y + s.h - 1 : y > s.y; y += nord ? 2 : -2) for (let x = s.x + 1; x < s.x + s.w - 1; x += 3) if (r() < .9) poser([[x, y]], { t: s.rang, x: (x + .5) * T, y: (y + .5) * T, tourne: nord ? 0 : Math.PI }, true); }
   for (const s of [...zone.salles, { ...zone.centre, obj: zone.hall }]) {
-    const aire = s.w * s.h * (s.densite || zone.densite || 1), GR = s.grands || zone.grands; let grands = s.nb ?? (s.rang ? 1 : Math.round(aire / 32)), petits = s.rang ? 3 : Math.round(aire / 9.5);
+    const aire = s.w * s.h * (s.densite || zone.densite || 1), GR = s.grands || zone.grands; let grands = s.nb ?? (s.rang ? 1 : Math.round(aire / 32)), petits = s.rang ? 3 : Math.round(aire / 11.5);
     for (let e = 0; e < 60 && grands; e++) {
       const x = s.x + 1 + Math.floor(r() * (s.w - 3)), y = s.y + 1 + Math.floor(r() * (s.h - 2));
       if (poser([[x, y], [x + 1, y]], { t: GR[r() < .5 ? 0 : 1], x: (x + 1) * T, y: (y + 1) * T, haut: true })) grands--;
