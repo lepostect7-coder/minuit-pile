@@ -196,11 +196,11 @@ const infos = k => {
   if (k[0] === 't') { const p = i >> 4, t = i & 15, n = PERSOS[p].nom; return { nom: TENUES[t], prix: PRIX_TENUES[t], aToi: aMoiSkin(p) && aMoiTenue(t, p), manque: aMoiSkin(p) ? '' : n, texte: `${TENUES[t]}, pour ${n} seulement.` }; }
   if (k[0] === 's') return { nom: PERSOS[i].nom, prix: PRIX_SKINS[i], aToi: a, texte: `${PERSOS[i].nom}, ${PERSOS[i].espece}. Caché : ${PERSOS[i].proie[1].toLowerCase()}. Chasseur : ${PERSOS[i].chasse[1].toLowerCase()}.` };
   if (k[0] === 'e') return { nom: EMOTES[i].nom, prix: EMOTES[i].prix, aToi: a, texte: EMOTES[i].texte }; if (k[0] === 'c') return { nom: CRIS[i].nom, prix: CRIS[i].prix, aToi: a || !CRIS[i].prix, texte: CRIS[i].texte };
-  // Pack : on ne paye que ce qu'on n'a pas encore, avec un quart de remise.
-  const reste = dansPack(i).filter(q => !infos(q).aToi); return { nom: PACKS[i].nom, prix: Math.round(reste.reduce((n, q) => n + infos(q).prix, 0) * .075) * 10, aToi: !reste.length, texte: `${PACKS[i].texte} Dedans : ${dansPack(i).map(q => infos(q).nom).join(', ')}.` };
+  // Pack : le prix affiché dans PACKS, réduit en proportion de ce qu'on a déjà.
+  const reste = dansPack(i).filter(q => !infos(q).aToi); return { nom: PACKS[i].nom, prix: Math.round(PACKS[i].prix / 10 * reste.reduce((n, q) => n + infos(q).prix, 0) / dansPack(i).reduce((n, q) => n + (q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] * POUR_TOUS : infos(q).prix), 0)) * 10, aToi: !reste.length, texte: `${PACKS[i].texte} Dedans : ${dansPack(i).map(q => infos(q).nom).join(', ')}.` };
 };
 const ARTICLES = { p: PACKS.map((p, i) => i), s: PRIX_SKINS, e: EMOTES.map(e => e.prix), c: CRIS.map(c => c.prix) };
-const contenu = l => l === 't' ? PERSOS.map((q, p) => p).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 16 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
+const contenu = l => l === 'p' ? PACKS.map((p, i) => 'p' + i).sort((a, b) => PACKS[+a.slice(1)].prix - PACKS[+b.slice(1)].prix) : l === 't' ? PERSOS.map((q, p) => p).sort((a, b) => (b === devant) - (a === devant) || a - b).flatMap(p => PRIX_TENUES.map((c, t) => t).slice(1).sort((a, b) => PRIX_TENUES[a] - PRIX_TENUES[b]).map(t => 't' + (p * 16 + t))) : ARTICLES[l].map((p, i) => l + i).filter(k => l === 'p' || infos(k).prix).sort((a, b) => l === 'p' ? 0 : infos(a).prix - infos(b).prix);
 const dansK = (k, l) => { const c = k[0] === 'p' ? dansPack(+k.slice(1)) : [k], T = c.find(q => q[0] === 'T'); return l === 't' && T ? 't' + (moi.perso * 16 + +T.slice(1)) : c.find(q => q[0] === l); }, dansVu = l => dansK(vu, l);
 // Premier appui : on essaye. Deuxième appui : on achète, ou on enfile ce qui est déjà à soi.
 function essayer(k) {
