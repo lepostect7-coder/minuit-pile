@@ -43,6 +43,14 @@
     <div id="tenues"></div>
     <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
     </div></div>
+    <div class="onglet boite" id="ongletGongs" role="tabpanel" hidden><h2>Gongs</h2></div>
+    <div class="onglet boite" id="ongletEspace" role="tabpanel" hidden>
+      <h2>Mon espace</h2>
+      <label class="ligne"><span>Ton nom</span><input class="nom" maxlength="10" autocomplete="off" placeholder="Ton nom"></label>
+      <h3>Ta collection</h3><dl id="collection"></dl>
+      <h3>Tes parties</h3><dl id="exploits"></dl>
+      <p class="note">Tout est gardé sur cet appareil. Les autres joueurs ne voient que ton nom, ton skin et ta tenue.</p>
+    </div>
     <div class="onglet boite" id="ongletReglages" role="tabpanel" hidden>
       <h2>Paramètres</h2>
       <div class="ligne"><span>Musique</span><button class="petit son" data-son="musique" aria-pressed="true"></button></div>
@@ -69,7 +77,7 @@
       <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 20 pièces. Il faut avoir joué au moins 3 manches.</p>
     </div>
   </div>
-  <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button></nav>
+  <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Gongs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 22V2h18v20M8 2v3M16 2v3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Gongs</button><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button><button role="tab" data-onglet="Espace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="7.5" r="5"/><path d="M2.5 22c.6-5.3 4.4-8 9.5-8s8.900 2.700 9.5 8z"/></svg>Mon espace</button></nav>
 </section>
 
 <section id="contre" class="ecran panneau" hidden>
