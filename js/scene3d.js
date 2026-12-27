@@ -4,6 +4,7 @@ import * as THREE from '../libs/three.module.min.js';
 import { faireMonde, cadrer, ZONES, T, W, H, LARG, HAUT, OBJETS, VUE, rayon, hasard, voit } from './monde.js';
 import { personnage, NB_PERSOS, main3D, lanterne, meuble3D, gardien3D, dame3D, mannequin3D, Moule } from './modeles.js';
 import { poser, DUREE } from './emotes.js';
+import { INFOS2 } from './modeles2.js';
 import { solDe, etoile } from './dessin.js';
 const PI = Math.PI, MUR = 118, PORTE = 92;
 // La petite planète : le monde se courbe avec la distance. La courbure voyage dans une case inutilisée de la caméra,
@@ -263,13 +264,15 @@ const ronde = new THREE.CircleGeometry(14, 18).rotateX(-PI / 2), rondeM = new TH
 
 // --- Portraits : les personnages 3D photographiés pour les menus.
 const photos = new Map(); let studio;
+// Les skins à grandes ailes ou à grandes cornes : on recule un peu pour tout voir.
+const RECUL = { 53: 1.06, 56: 1.16, 57: 1.18, 58: 1.12, 62: 1.24, 63: 1.08, 69: 1.28, 71: 1.24, 72: 1.1, 75: 1.05, 76: 1.18, 77: 1.06, 78: 1.06, 81: 1.05 };
 export function portrait(n, lampeAllumee = false, tenue = 0) {
   const cle = n + (lampeAllumee ? 'l' : '') + '/' + tenue; if (photos.has(cle)) return photos.get(cle);
   const im = document.createElement('canvas'); im.width = 288; im.height = 324; if (!rendu) return im;
   const avant = styleActuel; appliquer('dessin');
   if (!studio) { studio = new THREE.Scene(); const h = new THREE.HemisphereLight('#fff6e6', '#8a7a86', 2), d = new THREE.DirectionalLight('#fff', 2); d.position.set(-.5, .8, 1); studio.add(h, d); }
   const seul = typeof n === 'string', g = n === 'gardien' || n === 'dame' ? groupeGardien(n === 'dame') : seul ? doubler(meuble3D(n)) : acteur(n, tenue).g, a = seul ? null : dernier; appliquer(avant); if (a) { sc.remove(g); a.lan.visible = lampeAllumee; a.lan.children.forEach(e => { if (e.isSprite) e.visible = false; }); if (lampeAllumee) { a.bras[1].rotation.set(-1.15, 0, .1); a.lan.rotation.x = 1.15; } g.rotation.y = -.32; }
-  studio.add(g); const c = new THREE.PerspectiveCamera(24, 288 / 324, 10, 900); if (a) { c.position.set(0, 42, 172); c.lookAt(0, 31, 0); } else if (n === 'dame') { c.position.set(0, 74, 88); c.lookAt(0, 82, 0); } else if (n === 'gardien') { c.position.set(0, 82, 88); c.lookAt(0, 90, 0); } else if (n === 'horloge') { c.position.set(60, 90, 400); c.lookAt(0, 70, 0); } else { c.position.set(34, 44, 82); c.lookAt(0, 15, 0); }
+  studio.add(g); const c = new THREE.PerspectiveCamera(24, 288 / 324, 10, 900); if (a) { const q = RECUL[n] || 1; c.position.set(0, 42, 172 * q); c.lookAt(0, 31 * q ** .6, 0); } else if (n === 'dame') { c.position.set(0, 74, 88); c.lookAt(0, 82, 0); } else if (n === 'gardien') { c.position.set(0, 82, 88); c.lookAt(0, 90, 0); } else if (n === 'horloge') { c.position.set(60, 90, 400); c.lookAt(0, 70, 0); } else { c.position.set(34, 44, 82); c.lookAt(0, 15, 0); }
   rendu.setPixelRatio(1); rendu.setSize(288, 324, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(g);
   if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); if (photos.size > 60) photos.delete(photos.keys().next().value); return im;
 }
@@ -311,8 +314,8 @@ const affiche = (nom, l, h, f) => { if (!affiches.has(nom)) affiches.set(nom, to
 const mot = m => affiche(m, 40 + m.length * 66, 128, c => { c.font = '400 104px Ranchers, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const x = c.canvas.width / 2; c.lineWidth = 20; c.strokeStyle = '#17131c'; c.strokeText(m, x, 68); c.fillStyle = { 6: '#ff8f7a', 7: '#8fe6d2', Z: '#bfe0ff', OUIN: '#8fd3ff' }[m] || '#ffd45e'; c.fillText(m, x, 68); });
 const etiquette = (tex, ombre) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); o.rapport = tex.image.width / tex.image.height; o.renderOrder = ombre; return o; };
 // Les yeux fermés : une paupière de la couleur du pelage, et un trait courbé. sens 1 : il dort ou pleure ; -1 : il rit.
-const PELAGE = ['#4d4a55', '#2f2b38', '#e9cf9a', '#7fae5c', '#f1e2cd', '#e8e2d6', '#e8813a', '#8fb573', '#8a5cb8', '#efe0cc', '#5f4632', '#d9b48a', '#7a5238', '#4a3f63', '#f0a860', '#c9d4f2', '#e6c79c', '#f4a9c0', '#9aa3b0', '#fbf6ec', '#f7f4ee', '#2c2a33', '#5fcdb4', '#4f8f5a', '#6f8fb0', '#d9503a', '#3f8f8a', '#17131f', '#2e3040', '#ff8fc4', '#ecc88c', '#ee7b26'];
-const paupieres = (a, sens) => { const m = new Moule(), [e, y, z, r] = a.oeil, k = a.tenue === 6 ? '#e0a92e' : a.tenue === 5 ? '#eef3f4' : a.pelage || PELAGE[a.n], noir = [0, 1, 10, 12, 13, 21, 27, 28].includes(a.n) && a.tenue !== 6 && a.tenue !== 5 ? '#f7ecce' : '#17131c'; for (const s of [-1, 1]) { m.boule(r * 1.12, r * 1.12, r * .98, k, s * e, y, z); m.mettre(new THREE.TorusGeometry(r * .72, r * .17, 6, 12, PI), noir, s * e, y + sens * r * .25, z + r * .95, 0, 0, sens > 0 ? PI : 0); } return new THREE.Mesh(m.fin(), toon); };
+const PELAGE = ['#4d4a55', '#2f2b38', '#e9cf9a', '#7fae5c', '#f1e2cd', '#e8e2d6', '#e8813a', '#8fb573', '#8a5cb8', '#efe0cc', '#5f4632', '#d9b48a', '#7a5238', '#4a3f63', '#f0a860', '#c9d4f2', '#e6c79c', '#f4a9c0', '#9aa3b0', '#fbf6ec', '#f7f4ee', '#2c2a33', '#5fcdb4', '#4f8f5a', '#6f8fb0', '#d9503a', '#3f8f8a', '#17131f', '#2e3040', '#ff8fc4', '#ecc88c', '#ee7b26', ...INFOS2.map(i => i[2])];
+const paupieres = (a, sens) => { const m = new Moule(), [e, y, z, r] = a.oeil, k = a.tenue === 6 ? '#e0a92e' : a.tenue === 5 ? '#eef3f4' : a.pelage || PELAGE[a.n], noir = ([0, 1, 10, 12, 13, 21, 27, 28].includes(a.n) || INFOS2[a.n - 32]?.[3]) && a.tenue !== 6 && a.tenue !== 5 ? '#f7ecce' : '#17131c'; for (const s of [-1, 1]) { m.boule(r * 1.12, r * 1.12, r * .98, k, s * e, y, z); m.mettre(new THREE.TorusGeometry(r * .72, r * .17, 6, 12, PI), noir, s * e, y + sens * r * .25, z + r * .95, 0, 0, sens > 0 ? PI : 0); } return new THREE.Mesh(m.fin(), toon); };
 const formes = {
   larme: () => { const o = new THREE.Mesh(formes.boule ??= new THREE.SphereGeometry(1, 12, 9), formes.eau ??= plat('#58bdf5')), b = new THREE.Mesh(formes.boule, formes.bord ??= plat('#123a5e', { side: THREE.BackSide })), r = new THREE.Mesh(formes.boule, formes.blanc ??= plat('#f2fbff')); b.scale.setScalar(1.3); r.scale.setScalar(.34); r.position.set(-.35, .4, .85); o.add(b, r); return o; },
   bulle: () => { const o = new THREE.Mesh(formes.boule ??= new THREE.SphereGeometry(1, 12, 9), plat('#bfe9ff', { transparent: true, opacity: .55, depthWrite: false })), b = new THREE.Mesh(formes.boule, formes.bord ??= plat('#123a5e', { side: THREE.BackSide })), r = new THREE.Mesh(formes.boule, formes.blanc ??= plat('#f2fbff')); b.scale.setScalar(1.12); r.scale.setScalar(.24); r.position.set(-.4, .45, .75); o.add(b, r); return o; },

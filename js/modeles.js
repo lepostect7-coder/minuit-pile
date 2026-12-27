@@ -2,6 +2,7 @@
 // Unités du jeu : une case = 40, un personnage = environ 52 de haut. L'avant regarde vers +Z.
 import * as THREE from '../libs/three.module.min.js';
 import { OBJETS } from './monde.js';
+import { suite, INFOS2, TENUES2 } from './modeles2.js';
 const PI = Math.PI, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), N = new THREE.Vector3(), N3 = new THREE.Matrix3();
 
 // Assemble des morceaux colorés en une seule géométrie : une seule chose à dessiner pour le téléphone.
@@ -269,11 +270,12 @@ const FAIRE = [
     const q = new Moule(); for (let i = 0; i < 6; i++) q.boule(1.5, 1.5, 2.4, V, Math.sin(i * 1.2) * 2, 2 + i * 1.7, -2 - i * 2.8); q.boule(4, 1, 2.6, V, 2, 12, -17, .5); return { corps: c, queue: q, qy: 9, bras: B, main: P1, pied: '#5a3a24' };
   },
 ];
+FAIRE.push(...suite(Moule, yeux)); // Les 50 skins suivants.
 // --- Tenues : des accessoires posés sur la tête et le corps, ou une nouvelle couleur pour tout le personnage.
-const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50, 58, 49, 49, 48, 50, 49, 48, 50, 49, 47, 49, 49, 50, 50, 50, 50, 52, 49, 52, 49, 51, 53, 48, 50];
+const HAUT_TETE = [49, 49, 50, 48, 47, 51, 49, 50, 58, 49, 49, 48, 50, 49, 48, 50, 49, 47, 49, 49, 50, 50, 50, 50, 52, 49, 52, 49, 51, 53, 48, 50, ...INFOS2.map(i => i[0])];
 const abs1 = Math.abs;
 // Les plus ronds ont besoin d'un habit plus large, et Gaston d'un chapeau posé plus haut que ses yeux.
-const ROND = { 2: 1.12, 3: 1.32, 5: 1.26, 12: 1.06, 13: 1.02, 16: 1.06, 19: 1.04, 21: 1.14, 23: 1.12, 24: 1.1, 25: 1.08, 26: 1.06, 28: 1.2, 29: 1.02, 31: 1.05 };
+const ROND = { 2: 1.12, 3: 1.32, 5: 1.26, 12: 1.06, 13: 1.02, 16: 1.06, 19: 1.04, 21: 1.14, 23: 1.12, 24: 1.1, 25: 1.08, 26: 1.06, 28: 1.2, 29: 1.02, 31: 1.05, ...Object.fromEntries(INFOS2.map((i, n) => [n + 32, i[1]])) };
 const TENUES = [
   null,
   (m, h) => { m.cyl(9, 8.4, 6, '#f2c13c', 0, h - 1, 0, 0, 0, 0, 12); for (let i = 0; i < 6; i++) { const a = i * PI / 3; m.cyl(0, 2.6, 6, '#f2c13c', Math.sin(a) * 8, h + 4, Math.cos(a) * 8, 0, 0, 0, 5); m.boule(1.3, 1.3, 1.3, i % 2 ? '#d8463f' : '#2f8f83', Math.sin(a) * 9, h + 2, Math.cos(a) * 9); } m.boite(27, 25, 2.4, '#b3131f', 0, 3, -13.5, .12); m.boule(13, 3, 9, '#fbf6ea', 0, 27.5, -2); for (const x of [-8, 0, 8]) m.boule(1.1, 1.4, 1, NOIR, x, 27.4, 6.4 - Math.abs(x) * .3); },
@@ -314,6 +316,7 @@ Object.assign(TENUES, {
   40: (m, h, w) => { const R = '#e02f3a', O = '#ffd95e', N1 = '#1d1a22', e = (w - 1) * 13; m.boule(14.2, 7.6, 13.8, R, 0, h - 1.4, -1.6); m.cyl(14.4, 14.6, 4, R, 0, h - 7, -1.4, 0, 0, 0, 18); m.boite(14, 4, 1.6, '#ffffff', 0, h - 4.6, 12.6, -.2); for (const s of [-1, 1]) { m.boule(3, 7.6, 7, R, s * 13.4, 38, 3); m.boule(7, 7, 7.4, R, s * 17.4, 13, 11); m.boule(3, 3.4, 3.4, R, s * 12.6, 15, 14); m.cyl(5, 5, 3, '#ffffff', s * 17, 17, 6.4, .9); } m.cyl(14.6 * w, 15 * w, 4.4, N1, 0, 6.6, 0, 0, 0, 0, 18); m.cyl(6.8, 6.8, 2, O, 0, 8.6, 14 + e, PI / 2, 0, 0, 18); m.cyl(5, 5, 2.4, R, 0, 8.6, 14.2 + e, PI / 2, 0, 0, 16); m.mettre(new THREE.OctahedronGeometry(3), O, 0, 8.6, 15.8 + e); for (const s of [-1, 1]) m.boite(6, 5, 1.4, O, s * 9.6, 6.4, 11.4 + e, 0, s * .6); },
   41: (m, h, w) => { const B = '#26407a', O = '#e8b93c', R = '#d8463f', e = (w - 1) * 13; m.cyl(12.6, 11.4, 6.6, B, 0, h - 1.4, -1, 0, 0, 0, 18); m.cyl(14, 12.6, 2.6, R, 0, h + 4.6, -1, 0, 0, 0, 18); m.boule(9.4, 1.5, 5.6, NOIR, 0, h - 1, 11, .25); m.anneau(11.8, 1, O, 0, h + .4, -1, PI / 2); m.cyl(2.8, 2.8, 1.4, O, 0, h + 3, 11.4, PI / 2, 0, 0, 12); for (const s of [-1, 1]) { m.boite(9, 17, 2, B, s * 5.4, 7.6, 12 + e, -.14, s * .3); m.boite(3.6, 8, 1, '#1b2f5c', s * 3.6, 18, 12 + e, -.3, 0, s * .5); m.boule(5, 2.4, 5, O, s * 12.4, 25, 0); for (const y of [11, 15.6]) m.boule(1.1, 1.1, .8, O, s * 3, y, 14.4 + e - y * .06); } m.boule(3, 2, 1.6, R, 0, 24.4, 10); m.cyl(3.6, 3.6, 1.6, O, 6.6, 6.4, 15 + e, PI / 2, 0, 0, 14); m.cyl(2.8, 2.8, 1.9, '#fffaf0', 6.6, 6.4, 15.2 + e, PI / 2, 0, 0, 14); m.boite(1.6, 17, 1.6, '#a87c45', -17, 6, 13); m.cyl(5.6, 5.6, 1.6, R, -17, 26, 13.4, PI / 2, 0, 0, 18); m.cyl(3.8, 3.8, 1.9, '#ffffff', -17, 26, 13.6, PI / 2, 0, 0, 18); },
   42: (m, h, w) => { const B = '#ece2c6', S = '#cdbf98'; for (let i = 0; i < 8; i++) m.cyl((14.4 - i * .72) * w, (15 - i * .72) * w, 2.5, i % 2 ? S : B, 0, 4 + i * 2.8, 0, (i % 3 - 1) * .07, 0, (i % 2 ? 1 : -1) * .07, 18); for (const [y, q] of [[h - 1.6, 11], [h - 4.4, 13], [h - 7.4, 14]]) m.cyl(q - .8, q + .4, 3.1, y === h - 4.4 ? S : B, 0, y, -.8, .06, 0, y === h - 4.4 ? .08 : -.07, 18); m.cyl(14.2, 13.6, 3, B, 0, 30.4, .4, 0, 0, .06, 18); m.boite(3, 13, 1.2, B, 13.6, h - 15, -8, -.2, 0, .3); m.boite(3, 10, 1.2, S, -9, 1, -15, -.3, 0, -.2); m.boite(2.8, 9, 1.2, B, 12, 3, 12, .2, 0, .3); m.mettre(new THREE.OctahedronGeometry(2.6), '#4fe0a0', 0, h - 2, 12.4); } });
+Object.assign(TENUES, TENUES2);
 const TEINTES = { 5: (r, g, b) => { const l = .3 * r + .59 * g + .11 * b; return l < .02 ? [.012, .02, .035] : [.42 + l * .5, .66 + l * .36, .74 + l * .34]; }, 6: (r, g, b) => { const l = Math.pow(.3 * r + .59 * g + .11 * b, .55); return l < .14 ? [.05, .025, .004] : [Math.min(1, .34 + l * .85), .13 + l * .62, .01 + l * .16]; } };
 const teindre = (m, t) => { const k = TEINTES[t]; if (k) for (let i = 0; i < m.coul.length; i += 3) [m.coul[i], m.coul[i + 1], m.coul[i + 2]] = k(m.coul[i], m.coul[i + 1], m.coul[i + 2]); return m; };
 const faits = new Map();

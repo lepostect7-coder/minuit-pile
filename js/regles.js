@@ -1,6 +1,7 @@
 // Les règles du jeu. Seul l'hôte fait tourner cette partie ; les autres reçoivent une « photo ».
 import { CRIS, REPOS_CRI } from './boutique.js';
 import { EMOTES } from './emotes.js';
+import { PERSOS2 } from './persos2.js';
 import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
 export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE = 14, MAX_JOUEURS = 6;
@@ -41,6 +42,7 @@ export const PERSOS = [
   { nom: 'Méline', espece: 'méduse', mot: 'Molle, mais rancunière.', proie: ['flemme', 'Mer calme', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['ultrasons', 'Grosse décharge', 'Les cachés proches se dévoilent et ralentissent une seconde.', 0] },
   { nom: 'Sirocco', espece: 'fennec', mot: 'T’a entendu ouvrir le jeu.', proie: ['galop', 'Coup de vent', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['flair', 'Pistes de sable', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
   { nom: 'Potiron', espece: 'épouvantail', mot: 'Les corbeaux l’adorent. C’est vexant.', proie: ['deguise', 'Bon à rien', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['lueur', 'Bougie collante', 'Le caché le plus proche que tu vois brille : tu le suis à la trace 5 secondes.', 0] },
+  ...PERSOS2,
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -61,7 +63,7 @@ export const GADGETS = {
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
 export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon', 'Ninja', 'Fée', 'Disco', 'Samouraï', 'Pompier', 'Licorne', 'Démon', 'Roi de minuit',
   'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée', // De 24 à 33 : les variantes de Séléné.
-  'Horloger', 'Somnambule', 'Comète', 'DJ', 'Plongeur', 'Jardinier', 'Boxeur', 'Chef de gare', 'Momie']; // Données dès l'achat du Pass.
+  'Horloger', 'Somnambule', 'Comète', 'DJ', 'Plongeur', 'Jardinier', 'Boxeur', 'Chef de gare', 'Momie', 'Viking', 'Facteur', 'Apiculteur', 'Skateur', 'Gladiateur', 'Dompteur', 'Alpiniste', 'Justicier', 'Clown', 'Peintre']; // Données dès l'achat du Pass.
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.

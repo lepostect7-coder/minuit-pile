@@ -172,7 +172,8 @@ function solo(n, role = -1, surprise = '') {
   for (let i = 0; i < n; i++) ajouterRobot();
   partie.total = manches; partie.choisir(choixMap, surprise); if (role >= 0) partie.chefVoulu = role === 0 ? 0 : 1; partie.nouveauMatch(); lancee = true; va('jeu'); son.musique('partie');
 }
-function ajouterRobot() { const pris = partie.joueurs.map(j => j.perso), p = PERSOS.map((_, i) => i).filter(i => !pris.includes(i))[Math.floor(Math.random() * (PERSOS.length - new Set(pris).size))] ?? 0, id = 'robot' + Date.now().toString(36) + robots.length; if (partie.ajouter(id, 'Bot ' + PERSOS[p].nom, p, true, COMMUNES[Math.floor(Math.random() * COMMUNES.length)], Math.floor(Math.random() * 12), Math.floor(Math.random() * CINEMATIQUES.length))) robots.push(new Robot(id, moi.dif)); }
+const HASARD_BANS = BANNIERES.map((b, i) => i).filter(i => !BANNIERES[i].e); // Les robots ne portent jamais une bannière d'exploit.
+function ajouterRobot() { const pris = partie.joueurs.map(j => j.perso), p = PERSOS.map((_, i) => i).filter(i => !pris.includes(i))[Math.floor(Math.random() * (PERSOS.length - new Set(pris).size))] ?? 0, id = 'robot' + Date.now().toString(36) + robots.length; if (partie.ajouter(id, 'Bot ' + PERSOS[p].nom, p, true, COMMUNES[Math.floor(Math.random() * COMMUNES.length)], HASARD_BANS[Math.floor(Math.random() * HASARD_BANS.length)], Math.floor(Math.random() * CINEMATIQUES.length))) robots.push(new Robot(id, moi.dif)); }
 
 function quitter() { jeton++; lien?.quitter(); lien = null; mode = null; partie = null; robots = []; lancee = false; nettoyer(); }
 const accueil = m => { quitter(); $('avis').textContent = m || ''; va(m ? 'enligne' : 'accueil'); son.musique('menu'); };
