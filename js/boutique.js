@@ -2,23 +2,30 @@
 // Les tenues et les skins suivent l'ordre de TENUES et PERSOS (regles.js).
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 import { RARETE2 } from './persos2.js';
+import { BANNIERES } from './presentation.js';
 export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170];
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.
-export const RARETES = [{ nom: 'Commun', p: 75, g: 150, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 450, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 900, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 1800, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 3500, k: '#4fe0ff' }];
+export const RARETES = [{ nom: 'Commun', p: 150, g: 100, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 250, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 500, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 900, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 1500, k: '#4fe0ff' }];
 export const RARETE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 4, 2, 2, 0, 0, 1, 1, 1, 2, 3, 3, 4, 4, 3, 3, 2, 2, ...RARETE2];
 export const PRIX_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].p);
 // 1000 Gongs vaudront 10 €. Une pièce vaut environ un demi-Gong.
 export const enGongs = p => Math.max(30, Math.round(p / 20) * 10);
 export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].g);
-// --- Les packs surprise : plusieurs cadeaux, en pièces seulement. parts : bannière, tenue, cinématique, sur 100. skins : de commun à ultra nuit, sur 100.
-export const SURPRISES_PACKS = [{ nom: 'Pack Minuit', prix: 500, cadeaux: 3, parts: [45, 30, 15], skins: [5.5, 2.5, 1.2, .5, .3] }, { nom: 'Pack Pleine lune', prix: 1000, cadeaux: 5, parts: [35, 30, 17], skins: [8, 5, 2.8, 1.4, .8] }];
-export const GARANTI = 50, DOUBLES = { b: 30, t: 50, v: 80 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10;
-// Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces.
+// --- Les packs surprise, en pièces seulement. Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique. gains : [code, chance].
+// La règle : à rareté égale, une bannière sort toujours plus souvent qu'un skin (2 points de plus pour les communs).
+export const SURPRISES_PACKS = [
+  { nom: 'Pack Minuit', prix: 500, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5], gains: [['P100', 20], ['P150', 18], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
+  { nom: 'Pack Pleine lune', prix: 1000, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8], gains: [['P100', 12], ['P150', 11], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
+export const GARANTI = 50, DOUBLES = { t: 50, v: 80 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
+// Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
 export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {
   const q = SURPRISES_PACKS[n], un = l => l[Math.floor(hasard() * l.length)]; let h = hasard() * 100;
-  if (!ultra) for (const [i, c] of ['b', 't', 'v'].entries()) { if (h < q.parts[i]) return manque[c].length ? c + un(manque[c]) : 'P' + DOUBLES[c]; h -= q.parts[i]; }
-  let r = 4; if (!ultra) for (r = 0; r < 4 && h >= q.skins[r]; r++) h -= q.skins[r];
-  const l = RARETE.map((x, i) => i).filter(i => RARETE[i] === r && PRIX_SKINS[i]), m = l.filter(i => manque.s.includes(i)); return m.length ? 's' + un(m) : 'P' + doubleSkin(l[0]);
+  const skin = r => { const l = RARETE.map((x, i) => i).filter(i => RARETE[i] === r && PRIX_SKINS[i]), m = l.filter(i => manque.s.includes(i)); return m.length ? 's' + un(m) : 'P' + doubleSkin(l[0]); };
+  if (ultra) return skin(4);
+  for (let r = 0; r < 5; r++) { if (h < q.bans[r]) { const l = BANNIERES.map((b, i) => i).filter(i => BANNIERES[i].r === r), m = l.filter(i => manque.b.includes(i)); return m.length ? 'b' + un(m) : 'P' + doubleBan(l[0]); } h -= q.bans[r]; }
+  for (let r = 0; r < 5; r++) { if (h < q.skins[r]) return skin(r); h -= q.skins[r]; }
+  for (const [i, c] of ['t', 'v'].entries()) { if (h < q.parts[i]) return manque[c].length ? c + un(manque[c]) : 'P' + DOUBLES[c]; h -= q.parts[i]; }
+  for (const [c, p] of q.gains) { if (h < p) return c; h -= p; } return q.gains[0][0];
 }
 // Les bruits : la catégorie est prête, la liste est vide en attendant ceux de Tim et Iwan.
 // Pour en ajouter un : { nom, prix, mot (affiché en jeu), texte } ici, et le son dans son.js sous le nom cri0, cri1… (16 au plus).

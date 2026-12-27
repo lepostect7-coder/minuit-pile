@@ -127,6 +127,15 @@ function planifier() {
 
 // Dans le film muet, seuls la musique et les menus font du bruit.
 const PERMIS = ['clic', 'roulette', 'arrive', 'point', 'cloche'];
+// Les sons d'Iwan : de vrais fichiers, chargés au premier besoin. Un seul à la fois : le nouveau coupe l'ancien. duree : le son tourne en boucle pendant ce temps.
+const fichiers = new Map(), enCours = new Map();
+export function charger(nom) { if (!ac) return Promise.resolve(null); if (!fichiers.has(nom)) fichiers.set(nom, fetch(`sons/${nom}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, non) => ac.decodeAudioData(b, ok, non))).catch(() => { fichiers.delete(nom); return null; })); return fichiers.get(nom); }
+export async function fichier(nom, vol = 1, duree = 0) {
+  if (!reglages.sons || !ac) return false; const q = await charger(nom); if (!q || ac.state !== 'running') return false; couper();
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = q; g.gain.value = vol; if (duree) s.loop = true; s.connect(g); g.connect(bruit); s.start(); if (duree) s.stop(ac.currentTime + duree); enCours.set(nom, [s, g]); s.onended = () => { if (enCours.get(nom)?.[0] === s) enCours.delete(nom); }; return true;
+}
+export function couper(nom) { for (const [n, [s, g]] of [...enCours]) if (!nom || n === nom) { enCours.delete(n); g.gain.setTargetAtTime(0, ac.currentTime, .03); s.stop(ac.currentTime + .15); } }
+export const sonsEnCours = () => [...enCours.keys()];
 export function jouer(nom, vol = 1, pan = 0) {
   if (ambiance === 'muet' && piste === 'partie' && !PERMIS.includes(nom)) return;
   if (!ac || ac.state !== 'running' || vol < .02) return;

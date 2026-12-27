@@ -1,6 +1,6 @@
 // Les règles du jeu. Seul l'hôte fait tourner cette partie ; les autres reçoivent une « photo ».
 import { CRIS, REPOS_CRI } from './boutique.js';
-import { EMOTES } from './emotes.js';
+import { EMOTES, PREMIERE, dureeDe } from './emotes.js';
 import { PERSOS2 } from './persos2.js';
 import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
@@ -100,9 +100,9 @@ export class Partie {
   }
   // Deux joueurs du même nom : le second devient « Filou 2 ».
   nomLibre(nom, id) { let n = nom, k = 2; while (this.joueurs.some(j => j.id !== id && j.nom === n)) n = nom + ' ' + k++; return n; }
-  ajouter(id, nom, perso, bot = false, tenue = 0, ban = 0, cin = 0) {
+  ajouter(id, nom, perso, bot = false, tenue = 0, ban = 0, cin = 0, emo = 0) {
     if (this.joueurs.length >= MAX_JOUEURS || this.joueurs.some(j => j.id === id)) return null;
-    const j = { id, nom: this.nomLibre(nom, id), perso: borne(perso | 0, 0, PERSOS.length - 1), bot, x: 0, y: 0, dir: 0, mv: 0, eq: 1, vivant: this.phase === 'attente', score: 0, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, pas: 0, dg: 0, gad: [], vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, stop: 0, regard: 0, bulle: 0, tenue: borne(tenue | 0, 0, TENUES.length - 1), ban: ban & 63, cin: cin & 63, vuF: null, vuP: null, vuG: null, vuH: null };
+    const j = { id, nom: this.nomLibre(nom, id), perso: borne(perso | 0, 0, PERSOS.length - 1), bot, x: 0, y: 0, dir: 0, mv: 0, eq: 1, vivant: this.phase === 'attente', score: 0, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, pas: 0, dg: 0, gad: [], vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, stop: 0, regard: 0, bulle: 0, tenue: borne(tenue | 0, 0, TENUES.length - 1), ban: ban & 63, cin: cin & 63, emo: bot ? this.emoteBot() : emo & 31, vuF: null, vuP: null, vuG: null, vuH: null };
     this.joueurs.push(j); return j;
   }
   retirer(id) {
@@ -292,10 +292,18 @@ export class Partie {
   get regle() { const r = this.monde.zone.regle; return r === 'reve' ? this.reve : r; }
   // Chacun pour soi : le chasseur gagne s'il a trouvé tout le monde, sinon seuls ceux qui n'ont pas été trouvés gagnent.
   aGagne(j) { return this.phase === 'fin' && (this.gagnant >= 0 ? j.eq === this.eqChasse : j.eq !== this.eqChasse && j.vivant); }
+  // Les robots n'ont jamais Choqué.
+  emoteBot() { const l = EMOTES.map((e, i) => i).filter(i => !EMOTES[i].premier); return l[Math.floor(this.r() * l.length)]; }
+  // Qui passe devant : un gagnant au hasard, jamais deux manches de suite, sauf s'il est seul à gagner. Celui qui possède Choqué (emo & 16) passe avant tout le monde.
+  choisirDevant() {
+    const g = this.joueurs.filter(j => this.aGagne(j)), p = g.filter(j => j.emo & 16), l = p.length ? p : g, a = l.filter(j => j.id !== this.devant), q = a.length ? a : l, j = q[Math.floor(this.r() * q.length)];
+    this.devant = j ? j.id : ''; this.devantT = j ? this.temps + 1.5 : 1e9;
+  }
   gererEmotes(entrees) {
+    if (this.phase === 'fin' && this.temps >= this.devantT) { this.devantT = 1e9; const j = this.joueurs.find(q => q.id === this.devant); if (j && this.aGagne(j)) { const e = j.bot ? this.emoteBot() : j.emo & 16 ? PREMIERE : j.emo & 15; this.dire('emote', 0, 0, j.id, EMOTES[e] ? e : 0); j.emoteBot = this.temps + dureeDe(e) + 1; } }
     for (const j of this.joueurs) {
-      if (!EMOTES.length) continue; if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * EMOTES.length)); } continue; }
-      const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && this.aGagne(j) && this.temps > j.emoteT) { j.emoteT = this.temps + .6; this.dire('emote', 0, 0, j.id, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v);
+      if (!EMOTES.length) continue; if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { const e = this.emoteBot(); j.emoteBot = this.temps + dureeDe(e) + 1 + this.r() * 3; this.dire('emote', 0, 0, j.id, e); } continue; }
+      const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && this.aGagne(j) && this.temps > j.emoteT) { j.emoteT = this.temps + .6; if (EMOTES[v % 16]) this.dire('emote', 0, 0, j.id, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v);
     }
   }
   // La partie s'arrête quand les joueurs le décident, à la majorité.
@@ -311,7 +319,7 @@ export class Partie {
     this.phase = 'fin'; this.reste = FIN; this.suivante = this.force ?? this.choix ?? this.tirer(); this.gagnant = equipe; this.leurres = [];
     // Un point par capture (voir attraper). Au bout de la minute, chaque joueur pas attrapé gagne aussi un point.
     for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && j.eq === 1 && j.vivant) { j.score++; j.gain++; } }
-    for (const j of this.joueurs) { j.emoteT = 0; j.emoteBot = this.temps + 1.8 + this.r() * 3; }
+    for (const j of this.joueurs) { j.emoteT = 0; j.emoteBot = this.temps + 2.6 + this.r() * 4; } this.choisirDevant();
     this.dire('fin', 0, 0, equipe);
   }
   bouger(j, e, dt) {
@@ -338,7 +346,7 @@ export class Partie {
     if (v && !vise) j.dir = Math.atan2(my, mx);
     const glace = this.a('glace'), x0 = j.x, y0 = j.y; [j.vx, j.vy] = elan(j, v ? mx / f * v : 0, v ? my / f * v : 0, dt, glace);
     if (Math.hypot(j.vx, j.vy) > 3) { [j.x, j.y] = marcher(this.monde, j.x, j.y, j.vx * dt, j.vy * dt); if (glace) { j.vx = (j.x - x0) / dt; j.vy = (j.y - y0) / dt; } }
-    if (this.a('courant') && !['deguise', 'carapace'].includes(j.eff)) [j.x, j.y] = deplacer(this.monde, j.x, j.y, Math.cos(this.courant) * COURANT * dt, Math.sin(this.courant) * COURANT * dt);
+    if (v && this.a('courant') && !['deguise', 'carapace'].includes(j.eff)) [j.x, j.y] = deplacer(this.monde, j.x, j.y, Math.cos(this.courant) * COURANT * dt, Math.sin(this.courant) * COURANT * dt);
     j.mv = v ? f : 0;
     // Le couloir de l'école : y courir se remarque, sauf pendant la sonnerie.
     if (f > .62 && v && !chasse && this.phase === 'chasse' && !this.recre && this.a('couloir') && !['deguise', 'rikiki', 'invisible', 'feutre'].includes(j.eff) && !(j.cri > this.temps) && this.auCouloir(j)) { j.cri = this.temps + 1.6; this.dire('couloir', j.x, j.y, j.id); }
@@ -435,7 +443,7 @@ export class Partie {
   photo() {
     const a = v => Math.round(v * 10) / 10, c = v => Math.round(v * 100) / 100;
     return {
-      ph: this.phase, re: c(this.reste), at: this.phase === 'cache' ? c(this.attend) : 0, ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant,
+      ph: this.phase, re: c(this.reste), at: this.phase === 'cache' ? c(this.attend) : 0, ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant, dv: this.phase === 'fin' ? this.devant || '' : '',
       jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0, j.ban, j.cin]),
       dm: this.bouges,
       to: this.total, su: this.suivante ?? -1, rg: this.regle || '', sp: this.surprise, co: this.courant, vo: this.votes,
@@ -452,7 +460,7 @@ export function lire(p) {
   if (!p || !Array.isArray(p.jo)) return null;
   const n = nombre, s = (v, l) => String(v ?? '').slice(0, l); cadrer(zoneDe(n(p.gr)));
   return {
-    phase: s(p.ph, 10), reste: n(p.re), attend: n(p.at), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga),
+    phase: s(p.ph, 10), reste: n(p.re), attend: n(p.at), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga), devant: s(p.dv, 40),
     joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21], ban: n(j[22]) & 63, cin: n(j[23]) & 63 })),
     bouges: (Array.isArray(p.dm) ? p.dm : []).slice(0, 120).map(q => [n(q[0]) | 0, n(q[1]) | 0]),
     total: n(p.to), suivante: ZONES[p.su] ? p.su : -1, regle: s(p.rg, 12), surprise: Object.hasOwn(SURPRISES, p.sp) ? p.sp : '', courant: n(p.co), votes: Array.isArray(p.vo) ? [n(p.vo[0]), n(p.vo[1])] : [0, 1],

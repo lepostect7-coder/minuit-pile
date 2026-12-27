@@ -1,20 +1,20 @@
 // Les bannières, les cinématiques, et la carte de chaque joueur au début d'une partie. Tout est dessiné ici, sans aucune image.
 const { sin, cos, PI, abs, min, max, floor } = Math, TAU = PI * 2, part = v => v - floor(v), alea = n => part(sin(n * 127.1 + 311.7) * 43758.5453);
 const N = '#1d1a1c';
-// p : prix en pièces, g : prix en Gongs. 0 : gratuit. null : pas vendu comme ça. m : le motif. k : fond, motif, texte.
+// r : la rareté, comme les skins (0 commun, 4 ultra nuit). p : prix en pièces, g : prix en Gongs. 0 : gratuit. null : pas vendu comme ça. m : le motif. k : fond, motif, texte.
 export const BANNIERES = [
   { nom: 'Simple', p: 0, g: 0, m: 'uni', k: ['#cdbf9b', '#b9a981', N] },
-  { nom: 'Rayures', p: 60, g: 30, m: 'rayures', k: ['#e2503f', '#c93c2d', '#fff'] },
-  { nom: 'Petits pois', p: 80, g: 40, m: 'pois', k: ['#5fcdb4', '#f7ecce', N] },
-  { nom: 'Damier', p: 100, g: 50, m: 'damier', k: ['#f7ecce', '#25387f', N] },
-  { nom: 'Grosse vague', p: 120, g: 60, m: 'vagues', k: ['#1f63d8', '#8fd3f0', '#fff'] },
-  { nom: 'Toits de minuit', p: 160, g: 80, m: 'toits', k: ['#25387f', '#ffd95e', '#fff'] },
-  { nom: 'Pastèque', p: 160, g: 80, m: 'pasteque', k: ['#ff5f6d', '#2f9c56', '#fff'] },
-  { nom: 'Orage', p: 220, g: 110, m: 'eclairs', k: ['#4b3f73', '#ffd95e', '#fff'] },
-  { nom: 'Toile', p: 220, g: 110, m: 'toile', k: ['#2b2333', '#d9d2e6', '#fff'] },
-  { nom: 'Ça brûle', p: null, g: 120, m: 'flammes', k: ['#3a1420', '#ff8f3a', '#fff'] },
-  { nom: 'Pluie de Gongs', p: null, g: 150, m: 'gongs', k: ['#8a5cd8', '#c9a8ff', '#fff'] },
-  { nom: 'Lingot', p: null, g: 200, m: 'lingot', k: ['#f2c13c', '#fff2b8', N] },
+  { nom: 'Rayures', r: 0, p: 60, g: 30, m: 'rayures', k: ['#e2503f', '#c93c2d', '#fff'] },
+  { nom: 'Petits pois', r: 0, p: 60, g: 30, m: 'pois', k: ['#5fcdb4', '#f7ecce', N] },
+  { nom: 'Damier', r: 0, p: 60, g: 30, m: 'damier', k: ['#f7ecce', '#25387f', N] },
+  { nom: 'Grosse vague', r: 1, p: 130, g: 70, m: 'vagues', k: ['#1f63d8', '#8fd3f0', '#fff'] },
+  { nom: 'Toits de minuit', r: 1, p: 130, g: 70, m: 'toits', k: ['#25387f', '#ffd95e', '#fff'] },
+  { nom: 'Pastèque', r: 1, p: 130, g: 70, m: 'pasteque', k: ['#ff5f6d', '#2f9c56', '#fff'] },
+  { nom: 'Orage', r: 2, p: 260, g: 130, m: 'eclairs', k: ['#4b3f73', '#ffd95e', '#fff'] },
+  { nom: 'Toile', r: 2, p: 260, g: 130, m: 'toile', k: ['#2b2333', '#d9d2e6', '#fff'] },
+  { nom: 'Ça brûle', r: 3, p: 500, g: 250, m: 'flammes', k: ['#3a1420', '#ff8f3a', '#fff'] },
+  { nom: 'Pluie de Gongs', r: 4, p: 1000, g: 500, m: 'gongs', k: ['#8a5cd8', '#c9a8ff', '#fff'] },
+  { nom: 'Lingot', r: 4, p: 1000, g: 500, m: 'lingot', k: ['#f2c13c', '#fff2b8', N] },
   // Offertes par les exploits (defis.js).
   { nom: 'Débutant fier', p: null, g: null, m: 'etoiles', k: ['#2f8f83', '#f7ecce', '#fff'], e: 1 },
   { nom: 'Introuvable', p: null, g: null, m: 'yeux', k: ['#14181f', '#f7ecce', '#fff'], e: 1 },
@@ -22,16 +22,21 @@ export const BANNIERES = [
   { nom: 'Jusqu’au bout', p: null, g: null, m: 'drapeau', k: ['#f7ecce', N, N], e: 1 },
   { nom: 'Tout coché', p: null, g: null, m: 'coches', k: ['#1f7a5a', '#8fe6d2', '#fff'], e: 1 },
   { nom: 'Noctambule', p: null, g: null, m: 'lunes', k: ['#0f1a4a', '#ffd95e', '#fff'], e: 1 },
-  { nom: 'Goûter', p: 90, g: 45, m: 'donuts', k: ['#ffd9e6', '#ff8fb0', N] },
-  { nom: 'Briques', p: 100, g: 50, m: 'briques', k: ['#c8603c', '#e07a50', '#fff'] },
-  { nom: 'Traces de pattes', p: 120, g: 60, m: 'pattes', k: ['#8a6a4c', '#f2dfc2', '#fff'] },
-  { nom: 'Labyrinthe', p: 160, g: 80, m: 'dedale', k: ['#2f7a48', '#8fd07a', '#fff'] },
-  { nom: 'Jungle', p: 180, g: 90, m: 'feuilles', k: ['#0f4a3c', '#35b070', '#fff'] },
-  { nom: 'Aquarium', p: 220, g: 110, m: 'poissons', k: ['#1a6f9f', '#ffb04a', '#fff'] },
-  { nom: 'Pièces en vrac', p: 260, g: 130, m: 'pieces', k: ['#6b2f1f', '#ffcf3c', '#fff'] },
-  { nom: 'Rouages', p: null, g: 140, m: 'rouages', k: ['#3a3f4a', '#c98f4a', '#fff'] },
-  { nom: 'Circuit', p: null, g: 160, m: 'circuit', k: ['#0c2a2a', '#4fffc0', '#fff'] },
-  { nom: 'Aurore boréale', p: null, g: 220, m: 'aurore', k: ['#0b1636', '#5fffc8', '#fff'] },
+  { nom: 'Goûter', r: 0, p: 60, g: 30, m: 'donuts', k: ['#ffd9e6', '#ff8fb0', N] },
+  { nom: 'Briques', r: 0, p: 60, g: 30, m: 'briques', k: ['#c8603c', '#e07a50', '#fff'] },
+  { nom: 'Traces de pattes', r: 1, p: 130, g: 70, m: 'pattes', k: ['#8a6a4c', '#f2dfc2', '#fff'] },
+  { nom: 'Labyrinthe', r: 1, p: 130, g: 70, m: 'dedale', k: ['#2f7a48', '#8fd07a', '#fff'] },
+  { nom: 'Jungle', r: 2, p: 260, g: 130, m: 'feuilles', k: ['#0f4a3c', '#35b070', '#fff'] },
+  { nom: 'Aquarium', r: 2, p: 260, g: 130, m: 'poissons', k: ['#1a6f9f', '#ffb04a', '#fff'] },
+  { nom: 'Pièces en vrac', r: 3, p: 500, g: 250, m: 'pieces', k: ['#6b2f1f', '#ffcf3c', '#fff'] },
+  { nom: 'Rouages', r: 3, p: 500, g: 250, m: 'rouages', k: ['#3a3f4a', '#c98f4a', '#fff'] },
+  { nom: 'Circuit', r: 4, p: 1000, g: 500, m: 'circuit', k: ['#0c2a2a', '#4fffc0', '#fff'] },
+  { nom: 'Aurore boréale', r: 4, p: 1000, g: 500, m: 'aurore', k: ['#0b1636', '#5fffc8', '#fff'] },
+  { nom: 'Nuages', r: 0, p: 60, g: 30, m: 'nuages', k: ['#7fc6e8', '#ffffff', N] },
+  { nom: 'Vinyles', r: 1, p: 130, g: 70, m: 'vinyles', k: ['#e8a03c', '#2a2430', '#fff'] },
+  { nom: 'Écailles', r: 2, p: 260, g: 130, m: 'ecailles', k: ['#1a5a4a', '#4fc48a', '#fff'] },
+  { nom: 'Vitrail', r: 3, p: 500, g: 250, m: 'vitrail', k: ['#1d1a1c', '#ffcf4a', '#fff'] },
+  { nom: 'Galaxie', r: 4, p: 1000, g: 500, m: 'galaxie', k: ['#120c30', '#b46aff', '#fff'] },
 ];
 export const CINEMATIQUES = [
   { nom: 'Arrivée simple', p: 0, g: 0, texte: 'Tu arrives. C’est déjà bien.' },
@@ -90,10 +95,15 @@ const MOTIFS = {
   rouages: (x, l, h, c, f) => { for (let i = 0; i * h * .64 < l + h * .3; i++) { const a = i * h * .64 + h * .16, y = i % 2 ? h * .74 : h * .26, r = h * (.2 + alea(i) * .08); x.fillStyle = i % 3 ? c : '#8f98a6'; x.save(); x.translate(a, y); for (let k = 0; k < 9; k++) { x.rotate(TAU / 9); x.fillRect(-r * .16, -r * 1.28, r * .32, r * .5); } x.restore(); rond(x, a, y, r); x.fillStyle = f; rond(x, a, y, r * .42); } },
   circuit: (x, l, h, c) => { x.strokeStyle = c; x.lineWidth = h * .035; for (let i = 0; i * h * .42 < l + h; i++) { const a = i * h * .42, y = h * (.16 + (i * 3 % 5) * .17), d = i % 2 ? .18 : -.18, b = max(h * .1, min(h * .9, y + d * h)); x.globalAlpha = .4 + alea(i) * .6; x.beginPath(); x.moveTo(a - h * .4, y); x.lineTo(a, y); x.lineTo(a + h * .16, b); x.lineTo(a + h * .4, b); x.stroke(); rond(x, a + h * .42, b, h * .05); } x.globalAlpha = 1; },
   aurore: (x, l, h) => { for (const [k, c, a] of [[0, '#5fffc8', .75], [1, '#8f7bff', .6], [2, '#ff7fd0', .42]]) { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c + '00'); g.addColorStop(.75, c); g.addColorStop(1, c + '00'); x.fillStyle = g; x.globalAlpha = a; for (let i = 0; i < l; i += 3) { const y = h * (.12 + k * .15) + sin(i / h * 2.1 + k * 2) * h * .2; x.fillRect(i, y, 3.4, h * .52 + sin(i / h * 5 + k) * h * .1); } } x.globalAlpha = 1; x.fillStyle = '#fff'; for (let i = 0; i * h * .3 < l; i++) rond(x, i * h * .3 + alea(i) * h * .2, alea(i + 40) * h * .5, h * .014); },
+  nuages: (x, l, h, c) => { for (let i = 0; i * h * .9 < l + h; i++) { const a = i * h * .9 + h * .1, y = h * (.32 + (i % 2) * .4); x.globalAlpha = i % 2 ? .95 : .7; x.fillStyle = c; for (const [u, v, r] of [[-.2, .03, .12], [0, -.05, .17], [.2, .03, .13]]) rond(x, a + u * h, y + v * h, r * h); x.fillRect(a - h * .22, y + h * .02, h * .46, h * .12); } x.globalAlpha = 1; },
+  vinyles: (x, l, h, c) => { for (let i = 0; i * h * .82 < l + h * .4; i++) { const a = i * h * .82 + h * .2, y = h * (i % 2 ? .72 : .3), r = h * .34; x.fillStyle = c; rond(x, a, y, r); x.strokeStyle = '#ffffff38'; x.lineWidth = h * .012; for (const k of [.88, .74, .6]) { x.beginPath(); x.arc(a, y, r * k, 0, TAU); x.stroke(); } x.fillStyle = ['#e2503f', '#5fcdb4', '#ffd95e'][i % 3]; rond(x, a, y, r * .4); x.fillStyle = c; rond(x, a, y, r * .08); } },
+  ecailles: (x, l, h, c, f) => { const r = h * .17; for (let j = 0; j < 7; j++) for (let i = -1; i * r * 2 < l + r; i++) { const a = i * r * 2 + (j % 2) * r, y = h - j * r * .95; x.fillStyle = f; rond(x, a, y, r); x.globalAlpha = .55 + alea(i * 3 + j * 7) * .45; x.fillStyle = (i + j) % 5 ? c : '#d8ffb0'; rond(x, a, y - r * .08, r * .84); x.globalAlpha = 1; } },
+  vitrail: (x, l, h) => { const C = ['#e2503f', '#3f7fe0', '#ffcf4a', '#3fbf7a', '#a85fe0', '#ff8f4a', '#5fd8e8'], c = h / 2; for (let i = -1; i * c < l + c; i++) for (let j = 0; j < 2; j++) for (const s of [0, 1]) { const a = i * c, y = j * c, q = (i + j) % 2 ? [[a, y], [a + c, y], s ? [a + c, y + c] : [a, y + c]] : [[a, y + c], [a + c, y + c], s ? [a + c, y] : [a, y]]; if (s) q[(i + j) % 2 ? 0 : 0] = (i + j) % 2 ? [a + c, y] : [a + c, y + c], q[1] = (i + j) % 2 ? [a + c, y + c] : [a + c, y], q[2] = (i + j) % 2 ? [a, y + c] : [a, y]; x.fillStyle = C[floor(alea(i * 5 + j * 11 + s * 3) * 7)]; x.beginPath(); q.forEach(([u, v]) => x.lineTo(u, v)); x.closePath(); x.fill(); x.strokeStyle = N; x.lineWidth = h * .045; x.lineJoin = 'round'; x.stroke(); } const g = x.createLinearGradient(0, 0, l, h); g.addColorStop(.3, '#ffffff00'); g.addColorStop(.45, '#ffffff66'); g.addColorStop(.6, '#ffffff00'); x.fillStyle = g; x.fillRect(0, 0, l, h); },
+  galaxie: (x, l, h) => { for (const [a, y, r, c] of [[.12, .3, 1.1, '#ff5fb0'], [.42, .8, 1.3, '#5f6aff'], [.7, .2, 1.2, '#b46aff'], [.95, .8, 1, '#3fd8ff']]) { const g = x.createRadialGradient(l * a, h * y, 0, l * a, h * y, h * r); g.addColorStop(0, c + 'cc'); g.addColorStop(1, c + '00'); x.fillStyle = g; x.fillRect(0, 0, l, h); } x.fillStyle = '#fff'; for (let i = 0; i < 46; i++) rond(x, alea(i) * l, alea(i + 60) * h, h * (.008 + alea(i + 9) * .016)); x.fillStyle = '#fff6c8'; for (const [a, y, r] of [[.07, .72, .1], [.33, .2, .08], [.9, .3, .12], [.64, .84, .07]]) etoile(x, l * a, h * y, h * r, 0, 4); x.save(); x.translate(l * .8, h * .62); x.rotate(-.4); x.fillStyle = '#ffb45a'; rond(x, 0, 0, h * .13); x.strokeStyle = '#ffe9c0'; x.lineWidth = h * .035; x.beginPath(); x.ellipse(0, 0, h * .25, h * .07, 0, 0, TAU); x.stroke(); x.restore(); },
 };
 export function banniere(x, a, b, l, h, i, nom = '') {
   const B = BANNIERES[i] || BANNIERES[0], [f, c, e] = B.k; x.save(); x.translate(a, b); boite(x, 0, 0, l, h, h * .2); x.clip(); x.fillStyle = f; x.fillRect(0, 0, l, h); x.fillStyle = c; MOTIFS[B.m](x, l, h, c, f); x.restore();
-  x.save(); x.lineWidth = max(2, h * .07); x.strokeStyle = N; boite(x, a, b, l, h, h * .2); x.stroke();
+  x.save(); x.lineWidth = max(2, h * .07); x.strokeStyle = N; boite(x, a, b, l, h, h * .2); x.stroke(); if (B.r > 1) { x.lineWidth = max(1.5, h * .035); x.strokeStyle = ['#ff5f7a', '#ffc93c', '#4fe0ff'][B.r - 2]; boite(x, a + h * .06, b + h * .06, l - h * .12, h * .88, h * .15); x.stroke(); }
   if (nom) { let q = h * .56; const police = () => { x.font = `400 ${q}px Ranchers,Impact,sans-serif`; }; police(); while (q > 8 && x.measureText(nom).width > l * .86) { q *= .93; police(); } x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = q * .24; x.strokeStyle = e === N ? '#fffaf0' : N; x.strokeText(nom, a + l / 2, b + h * .53); x.fillStyle = e; x.fillText(nom, a + l / 2, b + h * .53); } x.restore();
 }
 // Le fond de la carte, puis ce qui se passe derrière et devant le personnage. t : les secondes depuis l'arrivée.

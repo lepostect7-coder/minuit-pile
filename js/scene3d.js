@@ -3,7 +3,7 @@
 import * as THREE from '../libs/three.module.min.js';
 import { faireMonde, cadrer, ZONES, T, W, H, LARG, HAUT, OBJETS, VUE, rayon, hasard, voit } from './monde.js';
 import { personnage, NB_PERSOS, main3D, lanterne, meuble3D, gardien3D, dame3D, mannequin3D, Moule } from './modeles.js';
-import { poser, DUREE } from './emotes.js';
+import { poser, DUREE, dureeDe } from './emotes.js';
 import { INFOS2 } from './modeles2.js';
 import { solDe, etoile } from './dessin.js';
 const PI = Math.PI, MUR = 118, PORTE = 92;
@@ -176,8 +176,8 @@ function decorerEcole(Z, m, mur, piece, mate, jeter, ajoute, anim) {
 function construire(m) {
   cadrer(m.zone);
   if (carte) { sc.remove(carte.g); carte.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh && o.jetable) o.geometry.dispose(); }); for (const t of carte.jeter) t.dispose(); }
-  const g = new THREE.Group(), jeter = [], Z = m.zone, r = hasard(m.graine + 9), premier = Z.style === 'horreur' || !!Z.premiere, dehors = !premier || !!DEHORS[Z.nom], [nuit, ciel, terre, force] = LUMIERES[Z.nom], horreur = Z.style === 'horreur', neon = Z.style === 'neon', bas = { arcade: .36, surveillance: .5, argile: .46, muet: .5, ecole: 1, train: 1 }[Z.style] || (premier ? 1 : .56), planete = Z.style === 'planete', reve = Z.style === 'reve', large = horreur ? 4 : 1, hotel = Z.regle === 'oreille'; appliquer(Z.style);
-  sc.background = new THREE.Color(nuit); sc.fog.color.set(nuit); sc.fog.near = dehors ? 320 : 240; sc.fog.far = dehors ? 1250 : 950; if (horreur) { sc.fog.near = 90; sc.fog.far = 560; } if (Z.style === 'mer') { sc.fog.near = 60; sc.fog.far = 780; } if (Z.style === 'thermique') { soleil.intensity = .1; sc.fog.near = 300; sc.fog.far = 1100; } if (Z.style === 'ecole') { sc.fog.near = 520; sc.fog.far = 2300; } if (Z.style === 'noir') { sc.fog.near = 150; sc.fog.far = 780; } if (bas < 1 || !premier) { sc.fog.near = 2000; sc.fog.far = 4000; } if (horreur) { sc.fog.near = 170; sc.fog.far = 900; } if (Z.premiere) { sc.fog.near = 900; sc.fog.far = 2600; }
+  const g = new THREE.Group(), jeter = [], Z = m.zone, r = hasard(m.graine + 9), premier = Z.style === 'horreur' || !!Z.premiere, dehors = !!DEHORS[Z.nom], [nuit, ciel, terre, force] = LUMIERES[Z.nom], horreur = Z.style === 'horreur', neon = Z.style === 'neon', bas = { arcade: .36, surveillance: .5, argile: .46, muet: .5 }[Z.style] || 1, planete = Z.style === 'planete', reve = Z.style === 'reve', large = horreur ? 4 : 1, hotel = Z.regle === 'oreille'; appliquer(Z.style);
+  sc.background = new THREE.Color(nuit); sc.fog.color.set(nuit); sc.fog.near = dehors ? 320 : 240; sc.fog.far = dehors ? 1250 : 950; if (horreur) { sc.fog.near = 90; sc.fog.far = 560; } if (Z.style === 'mer') { sc.fog.near = 60; sc.fog.far = 780; } if (Z.style === 'thermique') { soleil.intensity = .1; sc.fog.near = 300; sc.fog.far = 1100; } if (Z.style === 'ecole') { sc.fog.near = 520; sc.fog.far = 2300; } if (Z.style === 'noir') { sc.fog.near = 150; sc.fog.far = 780; } if (bas < 1) { sc.fog.near = 2000; sc.fog.far = 4000; } else if (!premier) { sc.fog.near *= 1.6; sc.fog.far *= 1.7; } if (horreur) { sc.fog.near = 170; sc.fog.far = 900; } if (Z.premiere) { sc.fog.near = 900; sc.fog.far = 2600; }
   if (reve) { const f = toileDe(8, 512, c => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#7fc9c0'); g.addColorStop(.4, '#fbe3c6'); g.addColorStop(.62, '#f6b9a6'); g.addColorStop(1, '#ef8f7e'); c.fillStyle = g; c.fillRect(0, 0, 8, 512); }); sc.background = f; jeter.push(f); sc.fog.near = 420; sc.fog.far = 1700; } ambiance.color.set(ciel); ambiance.groundColor.set(terre); ambiance.intensity = force; soleil.intensity = horreur ? 0 : dehors ? .6 : .28;
   const piece = (geo, mat) => { const o = new THREE.Mesh(geo, mat); o.jetable = true; g.add(o); jeter.push(mat); return o; }, mate = o => horreur ? new THREE.MeshStandardMaterial({ ...o, bumpMap: o.map || null, bumpScale: 2.2, roughness: .62 }) : neon && o.map ? new THREE.MeshLambertMaterial({ ...o, emissive: '#fff', emissiveMap: o.map, emissiveIntensity: .8 }) : new THREE.MeshLambertMaterial(o);
   courbure = planete ? .00075 : 0; if (planete) { sc.fog.near = 700; sc.fog.far = 1900; }
@@ -311,7 +311,7 @@ function quitterStudio() { if (!plateau) return; sc.remove(scenes[plateau]); pla
 // Ce qui accompagne les emotes : larmes, flaque, bulles, masque, mots qui sautent. Chaque objet est gardé et resservi.
 const oter = a => { sc.remove(a.g); if (a.fx) sc.remove(a.fx); }, affiches = new Map(), plat = (k, o = {}) => new THREE.MeshBasicMaterial({ color: k, fog: false, ...o });
 const affiche = (nom, l, h, f) => { if (!affiches.has(nom)) affiches.set(nom, toileDe(l, h, f)); return affiches.get(nom); };
-const mot = m => affiche(m, 40 + m.length * 66, 128, c => { c.font = '400 104px Ranchers, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const x = c.canvas.width / 2; c.lineWidth = 20; c.strokeStyle = '#17131c'; c.strokeText(m, x, 68); c.fillStyle = { 6: '#ff8f7a', 7: '#8fe6d2', Z: '#bfe0ff', OUIN: '#8fd3ff' }[m] || '#ffd45e'; c.fillText(m, x, 68); });
+const mot = m => affiche(m, 40 + m.length * 66, 128, c => { c.font = '400 104px Ranchers, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const x = c.canvas.width / 2; c.lineWidth = 20; c.strokeStyle = '#17131c'; c.strokeText(m, x, 68); c.fillStyle = { 6: '#ff8f7a', 7: '#8fe6d2', Z: '#bfe0ff', OUIN: '#8fd3ff', VA: '#ff8f7a', 'PLEURER !': '#ff5f6a' }[m] || '#ffd45e'; c.fillText(m, x, 68); });
 const etiquette = (tex, ombre) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); o.rapport = tex.image.width / tex.image.height; o.renderOrder = ombre; return o; };
 // Les yeux fermés : une paupière de la couleur du pelage, et un trait courbé. sens 1 : il dort ou pleure ; -1 : il rit.
 const PELAGE = ['#4d4a55', '#2f2b38', '#e9cf9a', '#7fae5c', '#f1e2cd', '#e8e2d6', '#e8813a', '#8fb573', '#8a5cb8', '#efe0cc', '#5f4632', '#d9b48a', '#7a5238', '#4a3f63', '#f0a860', '#c9d4f2', '#e6c79c', '#f4a9c0', '#9aa3b0', '#fbf6ec', '#f7f4ee', '#2c2a33', '#5fcdb4', '#4f8f5a', '#6f8fb0', '#d9503a', '#3f8f8a', '#17131f', '#2e3040', '#ff8fc4', '#ecc88c', '#ee7b26', ...INFOS2.map(i => i[2])];
@@ -322,6 +322,15 @@ const formes = {
   flaque: () => { const o = new THREE.Group(), d = (q, k, y) => { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 36).rotateX(-PI / 2), plat(k)); m.position.y = y; o.add(m); }; d(1, '#123a5e', 0); d(.94, '#58bdf5', .012); d(.62, '#8fd8fb', .024); return o; },
   dort: a => paupieres(a, 1), rit: a => paupieres(a, -1),
   masque: a => { const m = new Moule(); m.boite(27, 13, 3, '#ff7a3c', 0, 32.6, 13.4); m.boite(11, 9, 1.6, '#aee6f7', -6.6, 34.6, 16); m.boite(11, 9, 1.6, '#aee6f7', 6.6, 34.6, 16); for (const s of [-1, 1]) { m.boite(2, 5, 16, '#2c2a33', s * 13.6, 36, 5); m.boite(3, 1.6, .6, '#ffffff', s * 6.6 - 2, 40.6, 17); } m.cyl(1.9, 1.9, 34, '#ff7a3c', 16.4, 28, 9, 0, 0, 0, 10); m.cyl(2.2, 2.2, 6, '#f7ecce', 16.4, 60, 9, 0, 0, 0, 10); const o = new THREE.Group(), q = doubler(m.fin()); q.position.set(0, a.oeil[1] - 40, Math.max(-1, a.oeil[2] - 11)); o.add(q); return o; },
+  // La petite fille en colère : un gros nœud, deux couettes, des sourcils froncés et une veine qui bat.
+  couettes: a => { const m = new Moule(), y = a.oeil[1] + 8.6, R = '#ff5fa0', C = '#8a4a2a'; for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) m.boule(4.8 - i * .8, 5.4 - i * .8, 4.6 - i * .7, C, s * (15 + i * 2.6), y - 1 - i * i * 1.5, -3); m.boule(2.6, 2.6, 2.6, '#ffd95e', s * 12.4, y - .4, -2.4); m.boule(6.4, 4.4, 2.6, R, s * 5.8, y + 5, 2, 0, 0, s * .3); } m.boule(2.6, 2.8, 3, '#ff8fc0', 0, y + 5, 3); return doubler(m.fin()); },
+  fronce: a => { const m = new Moule(), [e, y, z, r] = a.oeil; for (const s of [-1, 1]) { m.boite(r * 2.6, r * .75, r * .8, '#1d1a1c', s * e, y + r * .55, z + r * .55, 0, 0, s * .42); m.boule(2.6, 1.6, 1, '#ff6f7a', s * (e + r * 1.1), y - r * 1.5, z - .6, 0, s * .6); } return new THREE.Mesh(m.fin(), toon); },
+  colere: () => etiquette(affiche('colere', 128, 128, c => { c.translate(64, 64); c.lineCap = 'round'; for (const [l, k] of [[24, '#17131c'], [13, '#ff3f4f']]) { c.lineWidth = l; c.strokeStyle = k; for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * PI / 2); c.beginPath(); c.arc(46, 46, 31, PI * 1.08, PI * 1.42); c.stroke(); c.restore(); } } }), 8),
+  // Choqué : les yeux ronds, le rayon venu du ciel, le rond de lumière et les paillettes.
+  choc: a => { const m = new Moule(), [e, y, z, r] = a.oeil; for (const s of [-1, 1]) { m.boule(r * 1.5, r * 1.6, r * .9, '#17131c', s * e * 1.05, y, z - .2); m.boule(r * 1.3, r * 1.4, r * .95, '#ffffff', s * e * 1.05, y, z + .3); m.boule(r * .34, r * .34, r * .3, '#17131c', s * e * 1.05, y, z + r * 1.05); } return new THREE.Mesh(m.fin(), toon); },
+  rayon: () => { const o = new THREE.Group(); for (const [a, b, op, cote] of [[13, 46, .3, THREE.BackSide], [9, 34, .26, THREE.BackSide], [13, 46, .07, THREE.FrontSide]]) { const g = new THREE.CylinderGeometry(a, b, 360, 28, 1, true); g.translate(0, -180, 0); o.add(new THREE.Mesh(g, plat('#ffd84a', { transparent: true, opacity: op, depthWrite: false, side: cote, blending: THREE.AdditiveBlending }))); } o.children.forEach(q => { q.renderOrder = 4; }); return o; },
+  halo: () => { const o = new THREE.Group(); for (const [q, k, y, op] of [[46, '#ffcf3a', 0, .55], [34, '#ffe88a', .1, .6], [20, '#fffbe0', .2, .7]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(q, 40).rotateX(-PI / 2), plat(k, { transparent: true, opacity: op, depthWrite: false })); m.position.y = y; o.add(m); } return o; },
+  paillette: () => etiquette(affiche('paillette', 64, 64, c => { c.translate(32, 32); for (const [q, k] of [[30, '#c98a1a'], [24, '#fff3b0']]) { c.fillStyle = k; c.beginPath(); for (let i = 0; i < 8; i++) { const u = i * PI / 4, d = i % 2 ? q * .3 : q; c.lineTo(Math.cos(u) * d, Math.sin(u) * d); } c.fill(); } }), 6),
   eclat: () => etiquette(affiche('*', 128, 128, c => { c.translate(64, 64); c.lineCap = 'round'; for (const [l, k] of [[15, '#17131c'], [8, '#ffe07a']]) { c.lineWidth = l; c.strokeStyle = k; for (let i = 0; i < 8; i++) { const q = i * PI / 4; c.beginPath(); c.moveTo(Math.cos(q) * 26, Math.sin(q) * 26); c.lineTo(Math.cos(q) * (i % 2 ? 42 : 53), Math.sin(q) * (i % 2 ? 42 : 53)); c.stroke(); } } }), 6),
   pouf: () => etiquette(affiche('pouf', 64, 64, c => { for (const [p, k] of [[3.5, '#17131c'], [0, '#e9dfcb']]) { c.fillStyle = k; for (const [x, y, q] of [[24, 34, 14], [38, 28, 14], [42, 40, 11]]) { c.beginPath(); c.arc(x, y, q + p, 0, 7); c.fill(); } } }), 5) };
 function sortir(a, racine, liste) {
@@ -331,23 +340,28 @@ function sortir(a, racine, liste) {
   }
   for (const [q, l] of racine.stock) for (let i = pris.get(q) || 0; i < l.length; i++) l[i].visible = false;
 }
-function jouer3D(a, x, z, t, emote, ry) { const r = poser(a, x, z, t, emote, ry); if (a.effets.length || a.fx) { if (!a.fx) sc.add(a.fx = new THREE.Group()); a.fx.position.set(x, 0, z); sortir(a, a.fx, a.effets); } if (a.effetsB.length || a.fxB) { if (!a.fxB) a.buste.add(a.fxB = new THREE.Group()); sortir(a, a.fxB, a.effetsB); } return r; }
+// Tout le personnage passe en or massif, puis retrouve ses couleurs.
+let orPur = null; function dorer(a) { if (!!a.dore === a.or) return; a.dore = a.or; orPur ??= new THREE.MeshToonMaterial({ color: '#ffb31a', emissive: '#6a3600', gradientMap: toon.gradientMap }); a.g.traverse(o => { let p = o; while (p && p !== a.fxB) p = p.parent; if (p && a.fxB) return; if (a.or && o.material === toon) { o.avant = o.material; o.material = orPur; } else if (!a.or && o.avant) { o.material = o.avant; o.avant = null; } }); }
+function jouer3D(a, x, z, t, emote, ry) { const r = poser(a, x, z, t, emote, ry); dorer(a); if (a.effets.length || a.fx) { if (!a.fx) sc.add(a.fx = new THREE.Group()); a.fx.position.set(x, 0, z); sortir(a, a.fx, a.effets); } if (a.effetsB.length || a.fxB) { if (!a.fxB) a.buste.add(a.fxB = new THREE.Group()); sortir(a, a.fxB, a.effetsB); } return r; }
 const vedette = (id, perso, tenue, t) => { let a = poseurs.get(id); if (!a || a.n !== perso || a.tenue !== tenue) { if (a) oter(a); a = acteur(perso, tenue); a.tour = t; poseurs.set(id, a); } a.vu = t; return a; };
 const menage = t => { for (const [id, a] of poseurs) if (a.vu !== t) { oter(a); poseurs.delete(id); } };
 // Mon personnage tout seul : casier, ou fond bleu de la boutique.
 export function casier3D(t, perso, tenue = 0, emote = null, bleu = false, lieu = '') {
   if (!rendu || !LL) return; entrer(lieu || (bleu ? 'boutique' : 'casier'), t);
-  const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = jouer3D(a, 0, 0, t, emote && t - emote.t < DUREE ? emote : bleu ? null : { e: 0, t: t - t % 9, muet: true }, Math.sin(t * .8) * (emote && t - emote.t < DUREE ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
+  const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = jouer3D(a, 0, 0, t, emote && t - emote.t < dureeDe(emote.e) ? emote : bleu ? null : { e: 0, t: t - t % 9, muet: true }, Math.sin(t * .8) * (emote && t - emote.t < dureeDe(emote.e) ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
   const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
-  lampe.color.set('#fff0d0'); lampe.intensity = 4.4; lampe.position.set(-70, 130, 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
+  ambiance.intensity = a.or ? .7 : 1.35; lampe.color.set(a.or ? '#ffd24a' : '#fff0d0'); lampe.intensity = a.or ? 6 : 4.4; lampe.position.set(a.or ? 0 : -70, a.or ? 220 : 130, a.or ? 60 : 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
 }
 // Les gagnants de la manche sur l'estrade : ceux qui ont tenu devant, les autres derrière.
-export function victoire3D(t, gens, chasseur) {
+// p.seul : celui qui passe devant cette fois. C'est sa musique qu'on entend.
+let glisse = 0;
+export function victoire3D(t, gens, chasseur, cote = false) {
   if (!rendu || !LL) return; entrer(chasseur ? 'chasseur' : 'caches', t); scenes[plateau].anim(t);
-  const dev = gens.filter(p => p.devant), der = gens.filter(p => !p.devant), large = LL > HH * 1.05, pas = 62; let l = 1;
-  for (const [r, z] of [[dev, 30], [der, dev.length ? -46 : 30]]) { l = Math.max(l, r.length + (r === der && dev.length % 2 === der.length % 2 ? .6 : 0)); r.forEach((p, i) => { const x = (i - (r.length - 1) / 2) * pas + (r === der && dev.length && dev.length % 2 === der.length % 2 ? pas / 2 : 0); jouer3D(vedette(p.id, p.perso, p.tenue, t), x, z, t, p.emote, -x * .0022); }); } menage(t);
-  if (cam.fov !== fovBase) cam.fov = fovBase; decaler(0, large ? -.03 : -.04); const d = large ? 165 + Math.max(0, l - 3) * 30 : 122 + l * 50; cam.position.set(Math.sin(t * .3) * 14, 78, d); cam.lookAt(0, 40, 0); cam.updateMatrixWorld();
-  lampe.color.set('#fff0d0'); lampe.intensity = 4.6; lampe.position.set(-110, 210, 250); lampe.target.position.set(0, 20, 0); moiLum.position.set(90, 110, 150); moiLum.intensity = 1.5; rendre(t);
+  const un = gens.filter(p => p.seul), dev = gens.filter(p => p.devant && !p.seul), der = gens.filter(p => !p.devant && !p.seul), large = LL > HH * 1.05, pas = 62; let l = 1, or = false;
+  // Le premier est au milieu, devant tout le monde. Les autres s'écartent pour qu'on les voie.
+  for (const [r, z] of [[un, dev.length ? 48 : 34], [dev, un.length ? -18 : 30], [der, dev.length ? -66 : un.length ? -30 : 30]]) { l = Math.max(l, r.length + (r === der && dev.length % 2 === der.length % 2 ? .6 : 0)); r.forEach((p, i) => { const x = (i - (r.length - 1) / 2) * pas * (r === dev && un.length ? 1.12 : 1) + (r === dev && un.length && r.length % 2 ? pas * .56 : 0) + (r === der && dev.length && dev.length % 2 === der.length % 2 ? pas / 2 : 0), a = vedette(p.id, p.perso, p.tenue, t); jouer3D(a, x, z, t, p.emote, -x * .0022); if (a.or) or = true; }); } menage(t);
+  if (cam.fov !== fovBase) cam.fov = fovBase; glisse += ((cote && large ? -.21 : 0) - glisse) * .09; if (!cote && glisse > -.004) glisse = 0; decaler(glisse, large ? -.03 : -.04); const d = (large ? 165 + Math.max(0, l - 3) * 30 : 122 + l * 50) + (un.length && dev.length ? 8 : 0) + (or ? 14 : 0); cam.position.set(Math.sin(t * .3) * 14, 78, d); cam.lookAt(0, or ? 48 : 40, 0); cam.updateMatrixWorld();
+  ambiance.intensity = or ? .62 : 1.35; lampe.color.set(or ? '#ffd24a' : '#fff0d0'); lampe.intensity = or ? 6.5 : 4.6; if (or) lampe.position.set(0, 300, 95); else lampe.position.set(-110, 210, 250); lampe.target.position.set(0, 20, or ? 40 : 0); moiLum.position.set(90, 110, 150); moiLum.intensity = or ? .9 : 1.5; rendre(t);
 }
 
 let fovBase = 60, renverse = 0; const vigie = { x: -1, z: -1, a: -1.2 };
@@ -359,25 +373,22 @@ export function dessiner3D(c, dpr, s, dt) {
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 
   // Caméra : derrière la cible, et jamais dans un mur.
-  const X = s.cible.x, Z = s.cible.y, cp = Math.cos(vise.haut), sp = Math.sin(vise.haut), veut = 128 * cp; let d = veut, mur = veut; for (const e of [-.16, 0, .16]) { const q = Math.max(14, rayon(m, X, Z, vise.a + PI + e, veut + 14) - 12); d = Math.min(d, q); if (!e) mur = Math.min(mur, q); }
+  const X = s.cible.x, Z = s.cible.y, cp = Math.cos(vise.haut), sp = Math.sin(vise.haut), zoom = s.zoom || 1.35, veut = 128 * cp * zoom; let d = veut, mur = veut; for (const e of [-.16, 0, .16]) { const q = Math.max(14, rayon(m, X, Z, vise.a + PI + e, veut + 14) - 12); d = Math.min(d, e ? Math.max(q, veut * .6) : q); if (!e) mur = Math.min(mur, q); }
   if (s.saute) camera.d = d; camera.d = Math.min(mur, camera.d + (d - camera.d) * (1 - Math.exp(-dt * (d < camera.d ? 15 : 6)))); // Elle s'approche en glissant, mais ne traverse jamais le mur.
-  const serre = 1 - camera.d / veut;
-  const hc = Math.min(DEHORS[m.zone.nom] ? 170 : MUR - 9, 44 + 128 * sp * (1 - serre) + serre * 20); cam.position.set(X - Math.cos(vise.a) * camera.d, Math.max(16, hc), Z - Math.sin(vise.a) * camera.d); // Coincée contre un mur, la caméra passe au-dessus de l'épaule et continue de regarder devant.
-  const zoom = s.zoom || 1.5, premier = styleActuel === 'horreur' || !!m.zone.premiere, haute = !s.menu && !premier;
+  const serre = Math.max(0, 1 - camera.d / (128 * cp * Math.min(1, zoom)));
+  const hc = Math.min(DEHORS[m.zone.nom] ? 170 : MUR - 9, 44 + 128 * sp * zoom * (1 - serre) + serre * 20 + Math.max(0, zoom - 1) * 22 * (1 - serre)); cam.position.set(X - Math.cos(vise.a) * camera.d, Math.max(16, hc), Z - Math.sin(vise.a) * camera.d); // Coincée contre un mur, la caméra passe au-dessus de l'épaule et continue de regarder devant.
+  const premier = styleActuel === 'horreur' || !!m.zone.premiere;
   const loin = 46 + serre * 150; cam.lookAt(X + Math.cos(vise.a) * loin, 40 - sp * 8 * (1 + serre * 3), Z + Math.sin(vise.a) * loin); cam.updateMatrixWorld();
 
-  // La vue normale : au-dessus et derrière, par-dessus les murs bas. On voit toujours son personnage. Le zoom choisit la distance.
-  if (haute) { const D = 205 * zoom, p = Math.min(1.35, (['ecole', 'train'].includes(styleActuel) ? 1.02 : .66) + sp * .75 + Math.max(0, zoom - 1.5) * .12); camera.d = D * Math.cos(p); cam.position.set(X - Math.cos(vise.a) * camera.d, 24 + D * Math.sin(p), Z - Math.sin(vise.a) * camera.d); cam.lookAt(X + Math.cos(vise.a) * 26 * zoom, 22, Z + Math.sin(vise.a) * 26 * zoom); cam.updateMatrixWorld(); }
-
   // Un petit objet entre la caméra et le personnage s'efface.
-  const ca = Math.cos(vise.a), sa = Math.sin(vise.a); for (const [o, [a, b, i]] of carte.lieux) { if (o.haut) continue; const dx = X - o.x, dz = Z - o.y, long = dx * ca + dz * sa, cote = Math.abs(dz * ca - dx * sa), gene = !haute && long > 16 && long < camera.d + 34 && cote < 24 && !s.menu && !['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel); if (gene !== !!o.efface) { o.efface = gene; mt.makeRotationY(o.tourne); if (gene) mt.scale(new THREE.Vector3(.001, .001, .001)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; } }
+  const ca = Math.cos(vise.a), sa = Math.sin(vise.a); for (const [o, [a, b, i]] of carte.lieux) { if (o.haut) continue; const dx = X - o.x, dz = Z - o.y, long = dx * ca + dz * sa, cote = Math.abs(dz * ca - dx * sa), gene = long > 16 && long < camera.d + 34 && cote < 24 && !s.menu && !['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel); if (gene !== !!o.efface) { o.efface = gene; mt.makeRotationY(o.tourne); if (gene) mt.scale(new THREE.Vector3(.001, .001, .001)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; } }
 
   // Au muséum, on voit par les yeux du personnage, sauf quand il est déguisé.
   const yeux = premier && !s.tout && s.eff !== 'deguise', moiA = gens.find(p => p.moi);
   if (yeux) { const hh = s.eff === 'rikiki' ? 15 : 44, b = moiA ? Math.sin(moiA.pas * 1) * 1.7 * moiA.mv : 0, bas = Math.tan(vise.haut - .3) * 100; camera.d = 14; cam.position.set(X + ca * 5, hh + Math.abs(b), Z + sa * 5); cam.lookAt(X + ca * 105 - sa * b * .6, hh - 6 - bas, Z + sa * 105 + ca * b * .6); if (s.fige) cam.rotateZ(Math.sin(t * 9) * .07); cam.updateMatrixWorld(); }
   // Les zones à caméra fixe : la borne vue en biais de très haut, le supermarché par ses caméras.
   const fixe = ['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel), fo = fovBase * ({ arcade: .42, surveillance: .74, muet: .56, argile: .46 }[s.menu ? '' : styleActuel] || 1); if (cam.fov !== fo) { cam.fov = fo; cam.updateProjectionMatrix(); }
-  const zk = s.menu ? 1 : zoom / 1.5; if (styleActuel === 'arcade') { cam.position.set(X - ca * 500 * zk, 600 * zk, Z - sa * 500 * zk); cam.lookAt(X, 12, Z); }
+  const zk = s.menu ? 1 : zoom / 1.35; if (styleActuel === 'arcade') { cam.position.set(X - ca * 500 * zk, 600 * zk, Z - sa * 500 * zk); cam.lookAt(X, 12, Z); }
   if (styleActuel === 'argile') { cam.position.set(X, 620 * zk, Z + 470 * zk); cam.lookAt(X, 10, Z - 10); }
   if (styleActuel === 'muet') { cam.position.set(X + Math.sin(t * .3) * 6, 285 * zk, Z + 450 * zk); cam.lookAt(X, 32, Z - 20); }
   if (styleActuel === 'surveillance') {
@@ -490,7 +501,7 @@ function calque(c, dpr, s) {
   const { t, m } = s, f = HH / 2 / Math.tan(cam.fov * PI / 360); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, LL, HH);
   const pose = (x, h, y, fait) => { v3.set(x, h, y).applyMatrix4(cam.matrixWorldInverse); if (v3.z > -12) return; v3.y -= courbure * v3.z * v3.z; const k = f / -v3.z, X = LL / 2 + v3.x * k, Y = HH / 2 - v3.y * k; if (X < -300 || X > LL + 300) return; c.save(); c.translate(X, Y); c.scale(k, k); fait(k); c.restore(); };
   const point = (x, h, y) => { v3.set(x, h, y).applyMatrix4(cam.matrixWorldInverse); v3.y -= courbure * v3.z * v3.z; return v3.z > -8 ? null : [LL / 2 + v3.x * f / -v3.z, HH / 2 - v3.y * f / -v3.z]; };
-  dessus(c, s, pose, point, (x, y) => cam.position.y > 120 || voit(m, cam.position.x, cam.position.z, x, y));
+  dessus(c, s, pose, point, (x, y) => voit(m, cam.position.x, cam.position.z, x, y));
 }
 // Partagé avec le cahier : seule la façon de placer les choses à l'écran change.
 export function dessus(c, s, pose, point, visible) {

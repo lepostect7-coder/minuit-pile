@@ -66,8 +66,12 @@ export class Robot {
     const cx = Math.floor(j.x / T), cy = Math.floor(j.y / T); let mi = null, md = 1e9;
     for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = (cy + dy) * W + cx + dx, d = this.carte[i]; if (d >= 0 && d < md) { md = d; mi = [cx + dx, cy + dy]; } }
     if (!mi) { this.but = null; return this.vers(0, 0, 0); }
+    // On regarde quelques cases plus loin et on coupe tout droit quand c'est dégagé : fini les zigzags d'une case à l'autre.
+    let c = mi; for (let n = 0; n < 7 && md > 0; n++) { let s = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.carte[(c[1] + dy) * W + c[0] + dx] === md - 1) { s = [c[0] + dx, c[1] + dy]; break; } if (!s) break; md--; c = s; if (this.degage(m, j.x, j.y, (c[0] + .5) * T, (c[1] + .5) * T)) mi = c; }
     return this.vers((mi[0] + .5) * T - j.x, (mi[1] + .5) * T - j.y, chasse ? (this.vuT < Math.max(1.5, this.n.memoire) ? this.n.poursuit : this.n.cherche) : (this.vuT < 2.5 || P.phase === 'cache' ? this.n.fuit : .55));
   }
+  // Un couloir large comme un personnage, sans mur ni meuble, entre deux points.
+  degage(m, x, y, a, b) { const d = Math.hypot(a - x, b - y) || 1, px = -(b - y) / d * 16, py = (a - x) / d * 16, n = Math.ceil(d / 10); for (let i = 1; i <= n; i++) for (const s of [-1, 1]) if (m.occ[Math.floor((y + (b - y) * i / n + py * s) / T) * W + Math.floor((x + (a - x) * i / n + px * s) / T)]) return false; return true; }
   coin(x, y) { return Math.floor(x / T / 6) * 100 + Math.floor(y / T / 6); }
   case(m, q) { const i = this.sous(m, q.x, q.y); return [i % W, Math.floor(i / W)]; }
   // Où chercher ensuite : au hasard pour les distraits, vers le coin oublié le plus proche pour les autres.

@@ -123,7 +123,7 @@ export const ZONES = [
       { nom: 'La boulangerie', x: 1, y: 17, w: 10, h: 6, sol: '#b0a898', style: 'damier', obj: [4, 11, 22] },
       { nom: 'La banque', x: 25, y: 17, w: 10, h: 6, sol: '#9a9384', style: 'dalles', obj: [32, 3, 12] }],
     centre: { x: 1, y: 8, w: 34, h: 8, style: 'dalles' } },
-  { nom: 'Sous la mer', style: 'mer', regle: 'courant', genre: 'Plongée', consigne: 'Le courant pousse tout le monde. Il tourne sans prévenir.', nuit: '', mur: ['#3f8f9a', '#e8836b', '#1c4f63'], sol: ['#d9c69a', '#d9c69a'], hall: [33, 34, 35, 18], grands: ['epave', 'rocher'],
+  { nom: 'Sous la mer', style: 'mer', regle: 'courant', genre: 'Plongée', consigne: 'Le courant dévie ceux qui nagent. Il tourne sans prévenir.', nuit: '', mur: ['#3f8f9a', '#e8836b', '#1c4f63'], sol: ['#d9c69a', '#d9c69a'], hall: [33, 34, 35, 18], grands: ['epave', 'rocher'],
     V: [[8, 2, 8, [5]], [27, 2, 8, [5]], [8, 15, 21, [18]], [27, 15, 21, [18]]], Z: [[6, 13, 22, [17, 18]], [17, 13, 22, [17, 18]], [11, 2, 6, []], [12, 29, 33, []]],
     salles: [
       { nom: 'Les abysses', x: 1, y: 1, w: 7, h: 10, sol: '#a89c80', style: 'gravier', obj: [33, 35, 34] },
@@ -212,7 +212,7 @@ export const ZONES = [
       { nom: 'Les ruches', x: 23, y: 17, w: 5, h: 6, sol: '#d8b04a', style: 'herbe', obj: [11, 2, 4], nb: 2 },
       { nom: 'Le bout du monde', x: 29, y: 17, w: 6, h: 6, sol: '#9fb86a', style: 'herbe', obj: [9, 2, 6], nb: 2 }],
     centre: { x: 8, y: 9, w: 20, h: 7, style: 'gravier', nb: 4 } },
-  { nom: 'L’usine à bonbons', style: 'dessin', regle: 'courant', genre: 'Gourmandise', consigne: 'Le tapis roulant emporte tout le monde. Il change de sens sans prévenir.', nuit: '', mur: ['#ff9fc4', '#fff2e6', '#ff6f9f'], sol: ['#ffe3ec', '#ffd0df'], hall: [23, 24, 10, 9], grands: ['gateau', 'stand'],
+  { nom: 'L’usine à bonbons', style: 'dessin', regle: 'turbo', genre: 'Gourmandise', consigne: 'Trop de sucre : les pouvoirs reviennent en 4 secondes.', nuit: '', mur: ['#ff9fc4', '#fff2e6', '#ff6f9f'], sol: ['#ffe3ec', '#ffd0df'], hall: [23, 24, 10, 9], grands: ['gateau', 'stand'],
     V: [[9, 1, 7, [4]], [26, 1, 7, [4]], [9, 16, 22, [19]], [26, 16, 22, [19]], [14, 9, 14, [11]], [21, 9, 14, [12]]],
     Z: [[7, 1, 9, [4, 5]], [7, 26, 34, [30, 31]], [16, 1, 9, [4, 5]], [16, 26, 34, [30, 31]], [7, 13, 22, [17, 18]], [16, 13, 22, [17, 18]]],
     salles: [
