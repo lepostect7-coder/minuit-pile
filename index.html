@@ -38,11 +38,12 @@
       <button class="gros" id="jouer">Jouer</button>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
       <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
+      <button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button>
       <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
-    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><button class="gros" id="versMesSkins">Mes skins<small id="mesSkinsEtat"></small></button><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><h3>Ta bannière</h3><div class="rang glisse" id="mesBans"></div><h3>Ta cinématique</h3><div class="rang glisse" id="mesCins"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" data-cas="Skins" hidden><div class="rang" id="casiers" role="tablist"></div><button class="gros" id="versMesSkins">Mes skins<small id="mesSkinsEtat"></small></button><div class="rang glisse" id="mesBans"></div><div class="rang glisse" id="mesCins"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
     <div id="choix"></div>
-    <h3>Sa tenue</h3>
+    <h3 id="titreTenues">Sa tenue</h3>
     <div id="tenues"></div>
     <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
     </div></div>
@@ -80,7 +81,7 @@
       <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 40 pièces. Il faut avoir joué au moins 3 manches.</p>
     </div>
   </div>
-  <canvas id="apercuCarte" hidden></canvas>
+  <canvas id="apercuCarte" hidden></canvas><canvas id="apercuRoue" hidden></canvas>
   <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Gongs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 22V2h18v20M8 2v3M16 2v3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Gongs</button><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button><button role="tab" data-onglet="Espace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="7.5" r="5"/><path d="M2.5 22c.6-5.3 4.4-8 9.5-8s8.900 2.700 9.5 8z"/></svg>Mon espace</button></nav>
 </section>
 
@@ -134,8 +135,13 @@
   <div id="tableau"><button class="fleche" id="pageAvant" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="rangees"><div class="rangee haut" id="rangHaut"></div><div id="numeros"></div><div class="rangee bas" id="rangBas"></div></div>
     <button class="fleche" id="pageApres" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="mystereBtn" hidden><span>Ouvrir mon cadeau </span>mystère</button><button class="petit" id="versApres">Après-pass</button></div>
+  <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="versApres">Après-pass</button></div>
   <div id="lotInfo"><canvas id="lotImage" width="144" height="162" hidden></canvas><p id="lotTexte" aria-live="polite"></p></div>
+</section>
+<section id="roue" class="ecran" hidden>
+  <header><button class="petit" id="roueRetour">Retour</button><h2 id="roueTitre"></h2><b id="roueBourse"></b></header>
+  <canvas id="roueDessin" aria-hidden="true"></canvas>
+  <div id="rouePied"><button class="petit" id="roueChances">Les chances</button><div><p id="roueTexte" aria-live="polite"></p><div id="roueGains"></div></div><button class="gros" id="roueTourner"></button></div>
 </section>
 <section id="defis" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Défis du jour</h2><b id="defisTemps"></b></header>
@@ -178,6 +184,7 @@
   <div id="haut"><div id="role"></div><div id="temps"><b id="chrono"></b><span id="quoi"></span></div><div id="manche"></div><div id="scores"></div></div>
   <canvas id="plan" width="144" height="96"></canvas>
   <button id="pause" aria-label="Menu de la partie">Menu</button>
+  <div id="zoom"><button id="zoomPlus" aria-label="Rapprocher">+</button><button id="zoomMoins" aria-label="Éloigner">−</button></div>
   <button id="crier" class="action" aria-label="Crier"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5v5h3.5L15 19V5L7.5 9.5z" fill="currentColor"/><path d="M18 9.2c1.3 1.700 1.3 3.900 0 5.600M20.5 7c2.3 3 2.3 7 0 10"/></svg><b></b></button>
   <div id="stick"><i></i></div>
   <button id="attraper" class="action">Attraper</button>
@@ -216,16 +223,14 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
-    <section class="offre"><h3>Pass normal</h3><p class="sous">2 tenues et 500 pièces tout de suite</p><div class="orSkins" id="orNormal"></div><ul><li>Toute la rangée des Gongs, avec 8 autres tenues introuvables ailleurs</li><li>Nox tout de suite, Lulu au niveau 50, Séléné au niveau 100</li><li>900 Gongs à gagner en tout</li></ul><p class="prix" id="prixNormal">Prix à venir</p><button class="petit" id="prendreNormal" disabled>Pas encore en vente</button></section>
-    <section class="offre premium"><h3>Pass premium</h3><p class="sous">3 tenues, 1000 pièces et 1 cadeau mystère tout de suite</p><div class="orSkins" id="orPremium"></div><ul><li>Tout le Pass normal</li><li>1700 Gongs à gagner en tout</li><li>1,5 fois plus de pièces à chaque partie finie</li><li>1,5 fois plus d'XP</li></ul><p class="prix" id="prixPremium">Prix à venir</p><button class="petit" id="prendrePremium" disabled>Pas encore en vente</button></section>
+    <section class="offre"><h3>Pass normal</h3><p class="sous">2 tenues et 500 pièces tout de suite</p><div class="orSkins" id="orNormal"></div><ul><li>Toute la rangée des Gongs, avec 8 autres tenues introuvables ailleurs</li><li>Nox tout de suite, Lulu au niveau 50, Séléné au niveau 100</li><li>900 Gongs et 3 packs Minuit à gagner</li></ul><p class="prix" id="prixNormal">Prix à venir</p><button class="petit" id="prendreNormal" disabled>Pas encore en vente</button></section>
+    <section class="offre premium"><h3>Pass premium</h3><p class="sous">3 tenues et 1000 pièces tout de suite</p><div class="orSkins" id="orPremium"></div><ul><li>Tout le Pass normal</li><li>1 pack Pleine lune dès le niveau 3</li><li>1700 Gongs à gagner en tout</li><li>1,5 fois plus de pièces à chaque partie finie</li><li>1,5 fois plus d'XP</li></ul><p class="prix" id="prixPremium">Prix à venir</p><button class="petit" id="prendrePremium" disabled>Pas encore en vente</button></section>
   </div><div><button class="petit" id="rendrePass" hidden>Rendre le Pass pour réessayer</button><button class="petit" id="orOk">Fermer</button></div></dialog>
 <dialog id="recu" class="fenetre" aria-labelledby="recuTitre"><h2 id="recuTitre"></h2>
   <p id="recuNombre"></p><div class="orSkins" id="recuSkins"></div><p id="recuTexte" aria-live="polite"></p>
   <div><button class="petit" id="recuNon"></button><button class="petit" id="recuOui"></button></div></dialog>
-<dialog id="mystere" class="fenetre" aria-labelledby="mystereTitre"><h2 id="mystereTitre">Ouvrir mon cadeau mystère ?</h2>
-  <div id="scene"><i id="rayons2"></i><canvas id="mystereImage" width="288" height="324" hidden></canvas><svg id="mystereBoite" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#17131c" stroke-width="5" stroke-linejoin="round"><rect x="16" y="50" width="88" height="62" rx="6" fill="#d15fd3"/><path d="M52 50h16v62H52z" fill="#ffd95e"/><g id="couvercle"><rect x="9" y="32" width="102" height="22" rx="6" fill="#e58be6"/><path d="M52 32h16v22H52z" fill="#ffd95e"/><path d="M60 32C44 34 30 26 34 16s22-4 26 16c4-20 22-26 26-16s-10 18-26 16z" fill="#ffd95e"/></g><text x="60" y="98" text-anchor="middle" font-family="Ranchers,Impact,sans-serif" font-size="46" fill="#fffaf0" stroke-width="7" paint-order="stroke">?</text></g></svg></div>
-  <p id="mystereTexte" aria-live="polite"></p><details id="mystereListe"><summary>Ce qu'il peut y avoir dedans</summary><p></p></details>
-  <div><button class="petit" id="mystereNon">Plus tard</button><button class="petit" id="mystereOui">Ouvrir</button></div></dialog>
+<dialog id="animPass" aria-label="Le Pass est à toi"><canvas></canvas></dialog>
+<dialog id="chances" class="fenetre" aria-labelledby="chancesTitre"><h2 id="chancesTitre">Les vraies chances</h2><table></table><p></p><div><button class="petit" id="chancesOk">Fermer</button></div></dialog>
 <dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button><button class="petit" id="confirmerG" hidden></button></div></dialog>
 </body>
 </html>

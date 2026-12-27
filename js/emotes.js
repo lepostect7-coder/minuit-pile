@@ -1,17 +1,8 @@
 // Les emotes d'après-manche. La première est offerte à tout le monde, les autres s'achètent avec les pièces du jeu.
 // Pour en ajouter une : une ligne dans EMOTES, un geste au même rang dans GESTES.
 export const GAIN = 40, MANCHES_MINI = 3, DUREE = 4;
-export const EMOTES = [
-  { nom: 'Bye bye', prix: 0, texte: 'Un petit au revoir à ceux qui sont partis trop tôt. Offert.' },
-  { nom: 'Six-sept', prix: 110, texte: 'Six ? Sept ? Personne ne sait. Ça énerve quand même.' },
-  { nom: 'Plongée', prix: 90, texte: 'On se bouche le nez et on coule. Tranquille.' },
-  { nom: 'Ouin ouin', prix: 50, texte: 'Une grosse larme pour les perdants.' },
-  { nom: 'Mort de rire', prix: 130, texte: 'Par terre, les pieds en l’air.' },
-  { nom: 'Trop facile', prix: 70, texte: 'Tellement dur qu’il s’endort.' },
-  { nom: 'Bravo…', prix: 60, texte: 'Clap. Clap. Clap. Très lentement.' },
-  { nom: 'Popotin', prix: 170, texte: 'Il te tourne le dos. Exprès.' },
-  { nom: 'Poussière', prix: 80, texte: 'Un coup sur l’épaule. Même pas transpiré.' },
-  { nom: 'Pompes', prix: 210, texte: 'Pendant que les autres pleurent, lui s’entraîne.' }];
+// Plus d'emotes pour l'instant (demande d'Iwan) : elles reviendront avec ses propres sons. Les gestes restent plus bas, seul le salut (0) sert encore dans le menu.
+export const EMOTES = [];
 const { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
 const env = (k, a = .25, b = .25) => doux(k / a) * doux((DUREE - k) / b), part = x => x - floor(x), saute = (p, s) => s * (p < .2 ? 1.25 * doux(p / .2) : p < .32 ? 1.25 - .25 * (p - .2) / .12 : 1);
 // Chaque geste règle : m, où vont les deux mains (gauche de l'écran, puis droite) ; j, les jambes ; x y z rx ry rz, le corps ; h l, sa taille ; br, le buste.

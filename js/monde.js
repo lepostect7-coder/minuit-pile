@@ -196,6 +196,33 @@ export const ZONES = [
       { nom: 'Niveau 3', x: 1, y: 13, w: 9, h: 10, sol: '#4a3a24', obj: [3, 4, 11] },
       { nom: 'Le boss', x: 26, y: 13, w: 9, h: 10, sol: '#38224a', obj: [2, 11, 4] }],
     centre: { x: 11, y: 1, w: 14, h: 22 } },
+  { nom: 'Le labyrinthe', style: 'dessin', regle: 'portails', premiere: true, genre: 'Aventure, première personne', consigne: 'Des haies partout. Les cadres dorés sont des raccourcis.', nuit: '', mur: ['#4f9a4a', '#3b7f3e', '#6fb85a'], sol: ['#d9c48a', '#cdb678'], hall: [2, 30, 24, 9], grands: ['arbre', 'stand'], densite: .8,
+    // Cinq allées, quinze coins, et toujours au moins deux sorties.
+    V: [[7, 1, 22, [4, 11, 12, 19]], [13, 1, 8, [2, 6]], [13, 16, 22, [17, 21]], [22, 1, 8, [3, 7]], [22, 16, 22, [18, 21]], [28, 1, 22, [5, 11, 12, 20]]],
+    Z: [[8, 1, 6, [3]], [8, 14, 21, [16, 17]], [8, 29, 34, [32]], [16, 1, 6, [4]], [16, 14, 21, [18, 19]], [16, 29, 34, [30]]],
+    salles: [
+      { nom: 'Le potager', x: 1, y: 1, w: 6, h: 7, sol: '#a9824f', style: 'herbe', obj: [2, 22, 24], nb: 2 },
+      { nom: 'Les épouvantails', x: 8, y: 1, w: 5, h: 8, sol: '#c9a65c', style: 'herbe', obj: [11, 2, 22], nb: 2 },
+      { nom: 'La roseraie', x: 14, y: 1, w: 8, h: 7, sol: '#d98f8f', style: 'gravier', obj: [2, 3, 2], nb: 2 },
+      { nom: 'Le verger', x: 23, y: 1, w: 5, h: 8, sol: '#8fb85a', style: 'herbe', obj: [24, 22, 2], nb: 2 },
+      { nom: 'Le bassin', x: 29, y: 1, w: 6, h: 7, sol: '#7fb0b8', style: 'gravier', obj: [16, 2, 3], nb: 2 },
+      { nom: 'La cabane', x: 1, y: 17, w: 6, h: 6, sol: '#b08a5a', style: 'planches', obj: [4, 11, 0], nb: 2 },
+      { nom: 'Les citrouilles', x: 8, y: 17, w: 5, h: 6, sol: '#c98a4a', style: 'herbe', obj: [22, 11, 4], nb: 2 },
+      { nom: 'Le goûter', x: 14, y: 17, w: 8, h: 6, sol: '#e2b8a0', style: 'herbe', obj: [23, 0, 24], nb: 2 },
+      { nom: 'Les ruches', x: 23, y: 17, w: 5, h: 6, sol: '#d8b04a', style: 'herbe', obj: [11, 2, 4], nb: 2 },
+      { nom: 'Le bout du monde', x: 29, y: 17, w: 6, h: 6, sol: '#9fb86a', style: 'herbe', obj: [9, 2, 6], nb: 2 }],
+    centre: { x: 8, y: 9, w: 20, h: 7, style: 'gravier', nb: 4 } },
+  { nom: 'L’usine à bonbons', style: 'dessin', regle: 'courant', genre: 'Gourmandise', consigne: 'Le tapis roulant emporte tout le monde. Il change de sens sans prévenir.', nuit: '', mur: ['#ff9fc4', '#fff2e6', '#ff6f9f'], sol: ['#ffe3ec', '#ffd0df'], hall: [23, 24, 10, 9], grands: ['gateau', 'stand'],
+    V: [[9, 1, 7, [4]], [26, 1, 7, [4]], [9, 16, 22, [19]], [26, 16, 22, [19]], [14, 9, 14, [11]], [21, 9, 14, [12]]],
+    Z: [[7, 1, 9, [4, 5]], [7, 26, 34, [30, 31]], [16, 1, 9, [4, 5]], [16, 26, 34, [30, 31]], [7, 13, 22, [17, 18]], [16, 13, 22, [17, 18]]],
+    salles: [
+      { nom: 'Les guimauves', x: 1, y: 1, w: 8, h: 6, sol: '#ffc2d8', style: 'damier', obj: [23, 9, 24] },
+      { nom: 'Le caramel', x: 10, y: 1, w: 16, h: 6, sol: '#e8b06a', style: 'dalles', obj: [11, 4, 10] },
+      { nom: 'Les sucettes', x: 27, y: 1, w: 8, h: 6, sol: '#b8e0d0', style: 'damier', obj: [9, 24, 10] },
+      { nom: 'La réglisse', x: 1, y: 17, w: 8, h: 6, sol: '#8f7fa8', style: 'damier', obj: [4, 11, 23] },
+      { nom: 'L’emballage', x: 10, y: 17, w: 16, h: 6, sol: '#f2d27a', style: 'dalles', obj: [4, 32, 6] },
+      { nom: 'La dégustation', x: 27, y: 17, w: 8, h: 6, sol: '#ffb8a0', style: 'damier', obj: [0, 23, 24] }],
+    centre: { x: 1, y: 8, w: 34, h: 8, style: 'dalles' } },
 ];
 
 export function hasard(graine) {

@@ -292,7 +292,7 @@ export class Partie {
   aGagne(j) { return this.phase === 'fin' && (this.gagnant >= 0 ? j.eq === this.eqChasse : j.eq !== this.eqChasse && j.vivant); }
   gererEmotes(entrees) {
     for (const j of this.joueurs) {
-      if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * EMOTES.length)); } continue; }
+      if (!EMOTES.length) continue; if (j.bot) { if (this.temps > j.emoteBot && this.aGagne(j)) { j.emoteBot = this.temps + 4 + this.r() * 3; this.dire('emote', 0, 0, j.id, Math.floor(this.r() * EMOTES.length)); } continue; }
       const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && this.aGagne(j) && this.temps > j.emoteT) { j.emoteT = this.temps + .6; this.dire('emote', 0, 0, j.id, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v);
     }
   }

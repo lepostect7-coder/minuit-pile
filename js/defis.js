@@ -10,7 +10,7 @@ export const DEFIS = [
   D('rafle', 1, 'Chasseur : trouve tout le monde dans une manche', 90, 35, 2),
   D('gadgets', 3, 'Ramasse 3 gadgets', 30, 10, 0), D('gadgets', 8, 'Ramasse 8 gadgets', 60, 25, 1),
   D('pouvoirs', 4, 'Utilise 4 fois ton pouvoir', 30, 10, 0), D('pouvoirs', 12, 'Utilise 12 fois ton pouvoir', 70, 25, 1),
-  D('emotes', 2, 'Nargue les perdants avec 2 emotes', 40, 15, 1),
+  D('roue', 2, 'Fais tourner la roue 2 fois', 40, 15, 1),
   D('premier', 1, 'Finis premier d’une partie', 80, 30, 1), D('premier', 2, 'Finis premier de 2 parties', 120, 50, 2),
   D('zones', 4, 'Joue sur 4 maps différentes', 40, 15, 1), D('zones', 8, 'Joue sur 8 maps différentes', 90, 35, 2),
   D('peur', 1, 'Joue une manche sur une map qui fait peur', 50, 20, 1), D('peurtenue', 1, 'Reste caché jusqu’au bout sur une map qui fait peur', 100, 40, 2),
