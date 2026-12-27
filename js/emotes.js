@@ -6,8 +6,8 @@ export const GAIN = 40, MANCHES_MINI = 3, DUREE = 4;
 // premier : celui qui la possède passe toujours devant. Seize emotes au plus. Jamais dans les packs ni la roue.
 export const EMOTES = [
   { nom: 'Ouin ouin', prix: 0, geste: 3, son: 'pleure', libre: 1, texte: 'Un gros chagrin. Sans aucune raison, tu viens de gagner.' },
-  { nom: 'Bravo', prix: 0, geste: 6, son: 'bravo', duree: 4.6, texte: 'Tu t’applaudis. Il faut bien que quelqu’un le fasse.' },
-  { nom: 'Plongée', prix: 120, geste: 2, son: 'plongee', duree: 5.6, texte: 'Masque, tuba, et tout droit au fond.' },
+  { nom: 'Bravo', prix: 0, geste: 6, son: 'bravo', libre: 1, duree: 4.6, texte: 'Tu t’applaudis. Il faut bien que quelqu’un le fasse.' },
+  { nom: 'Plongée', prix: 120, geste: 2, son: 'plongee', libre: 1, duree: 5.6, texte: 'Masque, tuba, et tout droit au fond.' },
   { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', libre: 1, duree: 5.58, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
   { nom: 'Va pleurer !', prix: 200, geste: 10, son: 'vapleurer', duree: 8.7, texte: 'Elle est petite, elle est en colère, et c’est contre toi.' },
   { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
