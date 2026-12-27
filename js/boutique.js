@@ -19,8 +19,8 @@ export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? n
 // --- Les packs surprise, en tickets seulement (prix : combien). Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique. gains : [code, chance].
 // La règle : à rareté égale, une bannière sort toujours plus souvent qu'un skin (2 points de plus pour les communs).
 export const SURPRISES_PACKS = [
-  { nom: 'Pack Minuit', prix: 2, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5], gains: [['P100', 20], ['P150', 18], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
-  { nom: 'Pack Pleine lune', prix: 3, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8], gains: [['P100', 12], ['P150', 11], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
+  { nom: 'Pack Minuit', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5], gains: [['P100', 20], ['P150', 18], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
+  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8], gains: [['P100', 12], ['P150', 11], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
 export const GARANTI = 50, DOUBLES = { t: 50, v: 80 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
 // Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
 export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {
@@ -36,8 +36,8 @@ export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {
 export const REPOS_CRI = 8;
 export const CRIS = ['HA HA HA', 'HI HI HI', 'HO HO HO', 'OUIIIN', 'SNIF SNIF', 'BOUHOUHOU', 'PROUUUT', 'PRRT', 'CLAP CLAP', 'AAAAH !', 'YOU-HOU !', 'COIN COIN'].map(mot => ({ nom: mot, mot, prix: 0, texte: '' }));
 // --- Les tickets Pleine lune. Un gratuit chaque jour. Les autres s'achètent en pièces, jamais en Gongs, et le Pass n'en donne pas.
-// Le prix monte dans la journée : 1 ticket revient à 100 pièces, 2 à 500, 3 à 1000. Trois achats par jour au plus.
-export const PRIX_TICKETS = [100, 400, 500];
+// Un ticket coûte toujours le même prix, sans limite par jour. On en achète 1, 5 ou 10 d'un coup.
+export const PRIX_TICKET = 100, LOTS_TICKETS = [1, 5, 10];
 // --- Les packs du jour : quatre nouveaux chaque jour à minuit, les mêmes pour tout le monde. Prix : la somme du contenu, divisée par 2.
 // T : une tenue pour TOUS les skins, b : bannière, v : cinématique, s : skin, avec le numéro. Le nom du pack vient de la tenue.
 const THEMES = {

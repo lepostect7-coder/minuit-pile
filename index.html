@@ -30,16 +30,16 @@
 <section id="accueil" class="ecran">
   <div id="fondGong" aria-hidden="true"><i></i><i></i><i></i><svg><use href="#gong"/></svg></div>
   <button class="coin gauche" data-onglet="Test">Test</button>
-  <button class="coin droite" data-onglet="Reglages" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 1h4l.6 3a8 8 0 0 1 2 .9l2.7-1.6 2.8 2.8-1.6 2.6a8 8 0 0 1 .9 2.1l3 .7v3.9l-3 .7a8 8 0 0 1-.9 2l1.6 2.7-2.8 2.8-2.6-1.6a8 8 0 0 1-2.1.9L14 23h-4l-.6-3a8 8 0 0 1-2-.9l-2.7 1.6-2.8-2.8 1.6-2.6a8 8 0 0 1-.9-2.1L-.4 13V9.5l3-.6a8 8 0 0 1 .9-2L1.9 4.2 4.7 1.4 7.300 3a8 8 0 0 1 2.1-.9zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
+  <button class="coin droite rond" id="versMenu" aria-label="Menu"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button>
   <div class="bourse"><svg role="img" aria-label="Tes pièces"><use href="#piece"/></svg><b>0</b><svg class="g" role="img" aria-label="Tes Gongs"><use href="#gong"/></svg><i id="mesGongs">0</i><svg class="g t" role="img" aria-label="Tes tickets"><use href="#ticket"/></svg><i id="mesTickets">0</i></div>
   <div class="titre"><h1>Minuit Pile</h1><p class="accroche">Cache-toi bien. Le chasseur arrive !</p></div>
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
+      <div id="rangee"><button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button><button class="petit" id="versAmis">Mes amis</button><button class="petit" id="versFeu" aria-label="Tes flammes"><canvas id="feuPetit" width="60" height="72"></canvas><b id="feuNombre">0</b></button></div>
+      <div id="bulles"><button id="bulleJours" aria-label="Récompenses du jour"><span id="bulleQuoi"></span><small id="bulleTexte"></small><i></i><i></i></button></div>
       <button class="gros" id="jouer">Jouer</button>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
       <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
-      <button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button>
-      <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
     <div class="onglet boite" id="ongletSkins" role="tabpanel" data-cas="Skins" hidden><div id="casiers" role="tablist"></div><h3 id="casTitre"></h3><button class="gros" id="versMesSkins">Voir tous les skins<small id="mesSkinsEtat"></small></button><div class="rang glisse" id="mesBans"></div><div class="rang glisse" id="mesCins"></div><div class="rang glisse" id="mesEmotes"></div><h3 class="desBruits" hidden>Ton bruit</h3><div class="rang glisse desBruits" hidden id="mesCris"></div><div id="vestiaire">
     <div id="choix"></div>
@@ -54,15 +54,6 @@
       <h3>Ta collection</h3><dl id="collection"></dl>
       <h3>Tes parties</h3><dl id="exploits"></dl>
       <p class="note">Tout est gardé sur cet appareil. Les autres joueurs ne voient que ton nom, ton skin et ta tenue.</p>
-    </div>
-    <div class="onglet boite" id="ongletReglages" role="tabpanel" hidden>
-      <h2>Paramètres</h2>
-      <div class="ligne"><span>Musique</span><button class="petit son" data-son="musique" aria-pressed="true"></button></div>
-      <div class="ligne"><span>Bruitages</span><button class="petit son" data-son="sons" aria-pressed="true"></button></div>
-      <div class="ligne"><span>Sursauts<small>Cris et images qui font peur</small></span><button class="petit son" data-son="sursauts" aria-pressed="true"></button></div>
-      <div class="ligne"><span>Bruits des autres<small>Les cris et les rires pendant la partie</small></span><button class="petit son" data-son="cris" aria-pressed="true"></button></div>
-      <div class="ligne"><span>Caméra<small>Vitesse quand tu glisses le doigt</small></span><button class="petit allureCam"></button></div>
-      <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     </div>
     <div class="onglet boite" id="ongletTest" role="tabpanel" hidden>
       <h2 id="mapVue"></h2>
@@ -144,6 +135,16 @@
   <canvas id="roueDessin" aria-hidden="true"></canvas>
   <div id="rouePied"><button class="petit" id="roueChances">Les chances</button><div><p id="roueTexte" aria-live="polite"></p><div id="roueGains"></div></div><button class="gros" id="roueTourner"></button></div>
 </section>
+<section id="feu" class="ecran" hidden>
+  <canvas id="feuDessin" aria-hidden="true"></canvas>
+  <div id="feuHaut"><div id="feuBoucliers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l9 3v7c0 5.500-3.800 9.300-9 11-5.200-1.700-9-5.500-9-11v-7z" fill="#7fc4ff" stroke="#1d1a1c" stroke-width="2.200" stroke-linejoin="round"/><path d="M12 5v13.500c-3-1.300-5.400-3.700-5.400-7V6.800z" fill="#d6eeff"/></svg><b id="feuB"></b></div><div id="feuCompte"><canvas id="feuFlamme" width="100" height="120"></canvas><b id="feuN"></b></div></div>
+  <div id="feuBas"><p id="feuTexte" aria-live="polite"></p><button class="gros" id="feuBouton"></button></div>
+</section>
+<section id="amis" class="ecran" hidden>
+  <header><button class="petit" data-va="accueil">Retour</button><h2>Mes amis</h2><b>Bientôt</b></header>
+  <div id="amisPage"><div class="boiteA"><h3>Ajouter un ami</h3><p>Tu écriras son code ici, et il recevra ta demande.</p><div class="ajout"><input type="text" placeholder="Code de ton ami" disabled aria-label="Code de ton ami"><button class="petit" disabled>Ajouter</button></div><h3>Ton code</h3><div class="monCode" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="boiteA"><h3>Ta liste</h3><div id="amisVides"></div><p>Personne pour l’instant : la page n’est pas encore ouverte. En attendant, crée une partie et envoie le lien.</p><button class="petit" id="amisInviter">Créer une partie</button></div></div>
+</section>
 <section id="defis" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Défis du jour</h2><b id="defisTemps"></b></header>
   <div id="defisListe"></div>
@@ -221,6 +222,24 @@
   <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div></div></div>
 </section>
 <script type="module" src="js/main.js"></script>
+<dialog id="tiroir" aria-label="Menu"><nav role="tablist"><button role="tab" data-t="Infos" aria-selected="true">Infor&shy;mations</button><button role="tab" data-t="Reglages" aria-selected="false">Para&shy;mètres</button></nav><button class="croix" id="tiroirCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <div class="page" id="tirInfos"><h2>Informations</h2>
+    <h3>Le but</h3><p>Tu te caches 12 secondes, puis tu tiens une minute. Chacun pour soi. Celui qui a le plus de points gagne la nuit.</p>
+    <button class="petit" data-va="aide">Lire les règles du jeu</button>
+    <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
+    <h3>Les flammes</h3><p>Une flamme par jour où tu viens. Toutes les 10 flammes, tu gagnes un bouclier, 2 au plus. Un jour raté casse un bouclier. Sans bouclier, le feu s’éteint et tu repars de zéro.</p>
+    <h3>L’argent</h3><p>Les pièces, les Gongs et les tickets se gagnent en jouant. Rien ne se paie en vrai argent. Les chances de la roue et des packs sont affichées à côté.</p>
+    <h3>Tes données</h3><p>Tout est gardé sur cet appareil. Si tu effaces les données du navigateur, tu perds ta partie. Les autres joueurs ne voient que ton nom, ton skin et ta tenue.</p>
+    <h3>Les sons</h3><p>Pixabay, LaSonothèque et des voix faites maison.</p></div>
+  <div class="page" id="tirReglages" hidden><h2>Paramètres</h2>
+      <div class="ligne"><span>Musique</span><button class="petit son" data-son="musique" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Bruitages</span><button class="petit son" data-son="sons" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Sursauts<small>Cris et images qui font peur</small></span><button class="petit son" data-son="sursauts" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Bruits des autres<small>Les cris et les rires pendant la partie</small></span><button class="petit son" data-son="cris" aria-pressed="true"></button></div>
+      <div class="ligne"><span>Caméra<small>Vitesse quand tu glisses le doigt</small></span><button class="petit allureCam"></button></div>
+      <div class="manches"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div></div>
+</dialog>
+<dialog id="jours" class="fenetre" aria-labelledby="joursTitre"><button class="croix" id="joursCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="joursTitre">Tes récompenses</h2><p id="joursTexte"></p><div id="joursCases"></div><button class="gros" id="joursPrendre"></button></dialog>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><button class="croix" id="orOk" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
     <section class="offre"><h3>Pass normal</h3><div class="orSkins" id="orNormal"></div><ul><li>2 tenues et 500 pièces tout de suite</li><li>Nox, puis Lulu au 50 et Séléné au 100</li><li>11 autres tenues à gagner</li><li>900 Gongs à gagner</li></ul><p class="prix" id="prixNormal"></p><button class="petit" id="prendreNormal" disabled></button></section>
@@ -232,6 +251,6 @@
   <div><button class="petit" id="recuNon"></button><button class="petit" id="recuOui"></button></div></dialog>
 <dialog id="animPass" aria-label="Le Pass est à toi"><canvas></canvas></dialog>
 <dialog id="chances" class="fenetre" aria-labelledby="chancesTitre"><h2 id="chancesTitre">Les vraies chances</h2><table></table><p></p><div><button class="petit" id="chancesOk">Fermer</button></div></dialog>
-<dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button><button class="petit" id="confirmerG" hidden></button></div></dialog>
+<dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><div id="achatLots" hidden></div><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button><button class="petit" id="confirmerG" hidden></button></div></dialog>
 </body>
 </html>
