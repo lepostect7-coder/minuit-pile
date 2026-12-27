@@ -185,7 +185,7 @@ const MESSAGES = {
 };
 const monEmote = () => (moi.danses.includes(moi.emote) ? moi.emote : 0) + (moi.danses.includes(PREMIERE) ? 16 : 0);
 // Le son d'une emote. Sans droit confirmé, il ne sort que sur la page de test privée.
-const jouerEmote = (i, vol) => { const e = EMOTES[i]; if (e?.son && (e.libre || surClaude())) son.fichier(e.son, vol, e.boucle ? dureeDe(i) : 0); };
+const jouerEmote = (i, vol) => { const e = EMOTES[i]; son.couper(); if (e?.son && (e.libre || surClaude())) son.fichier(e.son, vol, e.boucle ? dureeDe(i) : 0); };
 const direQui = () => { if (lien && mode === 'invite') lien.publier({ n: nomDe(), c: moi.perso, k: moi.tenue, b: moi.ban, v: moi.cin, o: monEmote() }); if (partie && mode === 'hote') { const j = partie.joueurs.find(q => q.id === monId); if (j && !lancee) { j.perso = moi.perso; j.tenue = moi.tenue; j.ban = moi.ban; j.cin = moi.cin; } if (j) j.emo = monEmote(); } if (partie && mode === 'solo') { const j = partie.joueurs.find(q => q.id === monId); if (j) j.emo = monEmote(); } };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
