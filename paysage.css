@@ -144,4 +144,4 @@
 /* La fin : le gagnant fait sa célébration au milieu. */
 #scenePodium{position:relative}#scenePodium canvas{display:block}#finFilm{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:150%;width:auto;aspect-ratio:1;pointer-events:none}
 [hidden].desBruits{display:none!important}
-@media(orientation:landscape){#crier{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}}
+@media(orientation:landscape){#crier{top:auto;bottom:max(22px,env(safe-area-inset-bottom));right:calc(160px + var(--d));width:66px;height:66px}#jeu.chasse #crier{right:calc(262px + var(--d))}}
