@@ -10,7 +10,7 @@ export const EMOTES = [
   { nom: 'Plongée', prix: 120, geste: 2, son: 'plongee', duree: 5.6, texte: 'Masque, tuba, et tout droit au fond.' },
   { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', duree: 4.47, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
   { nom: 'Va pleurer !', prix: 200, geste: 10, son: 'vapleurer', duree: 8.7, texte: 'Elle est petite, elle est en colère, et c’est contre toi.' },
-  { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
+  { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
 ];
 export const PREMIERE = EMOTES.findIndex(e => e.premier), dureeDe = i => EMOTES[i]?.duree || DUREE;
 const { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
