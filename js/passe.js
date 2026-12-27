@@ -17,3 +17,9 @@ export const xpApres = xp => Math.max(0, xp - NIVEAUX_MAX * XP_NIVEAU);
 export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, mystere: false }, premium: { direct: [34, 35, 36], bonus: 1.5, mystere: true } };
 // Le cadeau mystère du premium : un skin ou une tenue de la boutique qu'on n'a pas, tous la même chance. Rien ne manque ? Des pièces.
 export const MYSTERE_PIECES = 400;
+// Les saisons du Pass. Un skin ou une tenue n'appartient qu'à une seule saison, pour toujours. Nouvelle saison : ajouter une ligne, ne jamais en modifier une vieille.
+export const SAISON = 1;
+export const SAISONS = { 1: { skins: [13, 14, 15], tenues: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36] } };
+export const saisonDe = skin => +(Object.keys(SAISONS).find(n => SAISONS[n].skins.includes(skin)) || 0);
+// Ce qui est dans deux saisons à la fois. Doit toujours rester vide : les tests le vérifient avant chaque mise en ligne.
+export const enDouble = (s = SAISONS) => ['skins', 'tenues'].flatMap(q => { const l = Object.values(s).flatMap(x => x[q]); return l.filter((v, i) => l.indexOf(v) !== i).map(v => q + ' ' + v); });
