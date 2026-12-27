@@ -8,7 +8,7 @@ export const EMOTES = [
   { nom: 'Ouin ouin', prix: 0, geste: 3, son: 'pleure', libre: 1, texte: 'Un gros chagrin. Sans aucune raison, tu viens de gagner.' },
   { nom: 'Bravo', prix: 0, geste: 6, son: 'bravo', duree: 4.6, texte: 'Tu t’applaudis. Il faut bien que quelqu’un le fasse.' },
   { nom: 'Plongée', prix: 120, geste: 2, son: 'plongee', duree: 5.6, texte: 'Masque, tuba, et tout droit au fond.' },
-  { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', duree: 4.47, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
+  { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', libre: 1, duree: 5.58, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
   { nom: 'Va pleurer !', prix: 200, geste: 10, son: 'vapleurer', duree: 8.7, texte: 'Elle est petite, elle est en colère, et c’est contre toi.' },
   { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
 ];
@@ -21,7 +21,8 @@ const GESTES = [
   // Bye bye : grand signe du bras, et le mot qui saute.
   k => { const v = sin(k * 9), p = part(k / 1.3), g = floor(k / 1.3) % 2; return { m: [[-13, 15, 9], [24 + v * 8, 52 - abs(v) * 3, 11]], rz: -.1 + v * .05, ry: -.12, br: [0, 0, -.07], y: abs(v) * 1.5, fx: p < .85 ? [[':BYE', g ? 24 : -22, 63 + p * 9, 12, saute(p, 15), g ? -.15 : .15, 1 - doux((p - .6) / .25)]] : [] }; },
   // Six-sept : les deux mains pèsent le pour et le contre, le chiffre grossit du côté qui monte.
-  (k, D) => { const v = sin(k * 8.43), e = env(k, .25, .25, D); return { m: [[-17, 25 + v * 13, 17], [17, 25 - v * 13, 17]], rz: v * .17, br: [0, 0, v * .1], y: abs(v) * 5, j: [v * .45, -v * .45], fx: [[':6', -27, 40 + v * 15, 18, (15 + v * 7) * e, .1 + v * .2], [':7', 27, 40 - v * 15, 18, (15 - v * 7) * e, -.1 + v * .2]] }; },
+  // Le son dit « six » de 0,05 à 0,62 s et « sept » de 0,80 à 1,45 s, puis recommence toutes les 1,86 s.
+  (k, D) => { const q = k % 1.86, v = doux((q + .06) / .14) * doux((.76 - q) / .14) - doux((q - .7) / .14) * doux((1.72 - q) / .2), e = env(k, .25, .25, D); return { m: [[-17, 25 + v * 13, 17], [17, 25 - v * 13, 17]], rz: v * .17, br: [0, 0, v * .1], y: abs(v) * 5, j: [v * .45, -v * .45], fx: [[':6', -27, 40 + v * 15, 18, (15 + v * 7) * e, .1 + v * .2], [':7', 27, 40 - v * 15, 18, (15 - v * 7) * e, -.1 + v * .2]] }; },
   // Plongée : masque, tuba, nez bouché. Il coule dans une flaque et ressort d'un bond.
   k => {
     k *= DUREE / dureeDe(2); const sous = doux((k - .5) / 1.35) * (1 - doux((k - 2.75) / .28)), bond = k > 2.9 && k < 3.5 ? sin((k - 2.9) / .6 * PI) * 15 : 0, e = env(k, .3, .3), fx = [['flaque', 0, 1.1, 0, 27 * e * (1 + sin(k * 7) * .04)]];
