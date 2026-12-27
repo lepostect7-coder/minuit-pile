@@ -138,3 +138,10 @@
 @media(orientation:landscape) and (max-height:360px){#orInfo h2{min-height:26px;font-size:21px}#orInfo{padding:6px 10px 10px!important}#orInfo .orSkins b{display:none}.offre h3{font-size:19px!important}#offres{margin-top:3px!important}.offre{padding:5px 9px 8px!important;gap:3px!important}.offre ul{font-size:13px!important;line-height:1.12}#orInfo .offre button{min-height:38px;font-size:19px}}
 @media(orientation:landscape) and (max-width:740px){#casiers button{font-size:10.5px}}
 @media(min-width:1000px) and (min-height:600px){#ongletSkins #mesEmotes,#ongletSkins #mesCins{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}#ongletSkins :is(#mesEmotes,#mesCins,#mesBans,#choix,#tenues) button{font-size:17px}#ongletSkins #mesCins canvas{width:104px}.rar{font-size:14px!important}#casiers button{font-size:14.5px;min-height:66px}#casiers svg{width:28px;height:28px}#grilleSkins{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))!important}#grilleSkins canvas{width:104px!important}#grilleSkins button{font-size:18px}#grandInfos{padding:24px 26px;gap:11px!important}#grandInfos p{font-size:21px}#grandPouvoirs div{font-size:18px;padding:11px 13px}#grandPouvoirs b{font-size:26px}#grandBoutons button{min-height:76px;font-size:28px}#lotTexte{font-size:20px!important}}
+
+/* Les tickets Pleine lune. */
+.bourse i#mesTickets{color:#9fc4ff}.enTickets{background:#2f55b8!important;color:#fff!important}#rayon button>svg{display:block;width:84px;height:84px;margin:0 auto}
+/* La fin : le gagnant fait sa célébration au milieu. */
+#scenePodium{position:relative}#scenePodium canvas{display:block}#finFilm{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:150%;width:auto;aspect-ratio:1;pointer-events:none}
+[hidden].desBruits{display:none!important}
+@media(orientation:landscape){#crier{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}}

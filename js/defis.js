@@ -1,25 +1,25 @@
 // Les défis du jour : cinq par jour, les mêmes pour tout le monde, tirés de la date. Et les exploits, qui donnent des bannières.
 import { hasardDuJour } from './boutique.js';
-// quoi : ce qu'on compte (voir compterDefi dans main.js). n : combien. p : pièces. x : XP pour le Pass. d : 0 facile, 1 moyen, 2 corsé.
+// quoi : ce qu'on compte (voir compterDefi dans main.js). n : combien. p : pièces. x : XP pour le Pass, à zéro : l'XP ne vient que des parties, sinon le niveau 100 arriverait bien avant 20 jours. d : 0 facile, 1 moyen, 2 corsé.
 const D = (quoi, n, nom, p, x, d) => ({ quoi, n, nom, p, x, d });
 export const DEFIS = [
-  D('manches', 3, 'Joue 3 manches', 30, 10, 0), D('manches', 6, 'Joue 6 manches', 50, 20, 1), D('manches', 12, 'Joue 12 manches', 90, 40, 2),
-  D('parties', 1, 'Va au bout d’une partie', 40, 15, 0), D('parties', 3, 'Va au bout de 3 parties', 100, 40, 2),
-  D('tenues', 1, 'Ne te fais pas trouver une fois', 30, 10, 0), D('tenues', 3, 'Ne te fais pas trouver 3 fois', 60, 25, 1), D('tenues', 5, 'Ne te fais pas trouver 5 fois', 100, 40, 2),
-  D('prises', 2, 'Attrape 2 joueurs', 40, 15, 0), D('prises', 5, 'Attrape 5 joueurs', 70, 25, 1), D('prises', 10, 'Attrape 10 joueurs', 110, 45, 2),
-  D('rafle', 1, 'Chasseur : trouve tout le monde dans une manche', 90, 35, 2),
-  D('gadgets', 3, 'Ramasse 3 gadgets', 30, 10, 0), D('gadgets', 8, 'Ramasse 8 gadgets', 60, 25, 1),
-  D('pouvoirs', 4, 'Utilise 4 fois ton pouvoir', 30, 10, 0), D('pouvoirs', 12, 'Utilise 12 fois ton pouvoir', 70, 25, 1),
-  D('roue', 2, 'Fais tourner la roue 2 fois', 40, 15, 1),
-  D('premier', 1, 'Finis premier d’une partie', 80, 30, 1), D('premier', 2, 'Finis premier de 2 parties', 120, 50, 2),
-  D('zones', 4, 'Joue sur 4 maps différentes', 40, 15, 1), D('zones', 8, 'Joue sur 8 maps différentes', 90, 35, 2),
-  D('peur', 1, 'Joue une manche sur une map qui fait peur', 50, 20, 1), D('peurtenue', 1, 'Reste caché jusqu’au bout sur une map qui fait peur', 100, 40, 2),
-  D('expert', 1, 'Ne te fais pas trouver contre des robots Experts ou pires', 90, 35, 2),
-  D('amis', 1, 'Joue une manche avec un ami', 50, 20, 1),
-  D('habille', 3, 'Joue 3 manches avec une tenue', 30, 10, 0), D('perso', 2, 'Joue avec 2 skins différents', 40, 15, 1),
-  D('immobile', 1, 'Survis à une manche sans aucun gadget en poche', 60, 25, 1), D('serie', 2, 'Pas trouvé 2 fois de suite', 80, 30, 2),
+  D('manches', 3, 'Joue 3 manches', 30, 0, 0), D('manches', 6, 'Joue 6 manches', 50, 0, 1), D('manches', 12, 'Joue 12 manches', 90, 0, 2),
+  D('parties', 1, 'Va au bout d’une partie', 40, 0, 0), D('parties', 3, 'Va au bout de 3 parties', 100, 0, 2),
+  D('tenues', 1, 'Ne te fais pas trouver une fois', 30, 0, 0), D('tenues', 3, 'Ne te fais pas trouver 3 fois', 60, 0, 1), D('tenues', 5, 'Ne te fais pas trouver 5 fois', 100, 0, 2),
+  D('prises', 2, 'Attrape 2 joueurs', 40, 0, 0), D('prises', 5, 'Attrape 5 joueurs', 70, 0, 1), D('prises', 10, 'Attrape 10 joueurs', 110, 0, 2),
+  D('rafle', 1, 'Chasseur : trouve tout le monde dans une manche', 90, 0, 2),
+  D('gadgets', 3, 'Ramasse 3 gadgets', 30, 0, 0), D('gadgets', 8, 'Ramasse 8 gadgets', 60, 0, 1),
+  D('pouvoirs', 4, 'Utilise 4 fois ton pouvoir', 30, 0, 0), D('pouvoirs', 12, 'Utilise 12 fois ton pouvoir', 70, 0, 1),
+  D('roue', 1, 'Fais tourner la roue', 30, 0, 1),
+  D('premier', 1, 'Finis premier d’une partie', 80, 0, 1), D('premier', 2, 'Finis premier de 2 parties', 120, 0, 2),
+  D('zones', 4, 'Joue sur 4 maps différentes', 40, 0, 1), D('zones', 8, 'Joue sur 8 maps différentes', 90, 0, 2),
+  D('peur', 1, 'Joue une manche sur une map qui fait peur', 50, 0, 1), D('peurtenue', 1, 'Reste caché jusqu’au bout sur une map qui fait peur', 100, 0, 2),
+  D('expert', 1, 'Ne te fais pas trouver contre des robots Experts ou pires', 90, 0, 2),
+  D('amis', 1, 'Joue une manche avec un ami', 50, 0, 1),
+  D('habille', 3, 'Joue 3 manches avec une tenue', 30, 0, 0), D('perso', 2, 'Joue avec 2 skins différents', 40, 0, 1),
+  D('immobile', 1, 'Survis à une manche sans aucun gadget en poche', 60, 0, 1), D('serie', 2, 'Pas trouvé 2 fois de suite', 80, 0, 2),
 ];
-export const DEFIS_PAR_JOUR = 5, BONUS_DEFIS = { p: 100, x: 50 };
+export const DEFIS_PAR_JOUR = 5, BONUS_DEFIS = { p: 100, x: 0 };
 // Un facile, deux moyens, un corsé, et un au hasard. Jamais deux fois le même sujet, et rien de la veille.
 export function defisDuJour(jour) {
   let l = [];

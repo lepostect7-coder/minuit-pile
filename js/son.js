@@ -135,10 +135,13 @@ export async function fichier(nom, vol = 1, duree = 0) {
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = q; g.gain.value = vol; if (duree) s.loop = true; s.connect(g); g.connect(bruit); s.start(); if (duree) s.stop(ac.currentTime + duree); enCours.set(nom, [s, g]); s.onended = () => { if (enCours.get(nom)?.[0] === s) enCours.delete(nom); }; return true;
 }
 export function couper(nom) { for (const [n, [s, g]] of [...enCours]) if (!nom || n === nom) { enCours.delete(n); g.gain.setTargetAtTime(0, ac.currentTime, .03); s.stop(ac.currentTime + .15); } }
+// Les bruits des joueurs : plusieurs à la fois, plus ou moins forts, à gauche ou à droite.
+async function cri(nom, vol, pan) { const q = await charger(nom); if (!q || ac.state !== 'running') return; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner?.(); s.buffer = q; g.gain.value = vol; s.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(bruit); } else g.connect(bruit); s.start(); }
 export const sonsEnCours = () => [...enCours.keys()];
 export function jouer(nom, vol = 1, pan = 0) {
   if (ambiance === 'muet' && piste === 'partie' && !PERMIS.includes(nom)) return;
   if (!ac || ac.state !== 'running' || vol < .02) return;
+  if (/^cri\d/.test(nom)) return void cri(nom, vol, pan);
   const t = ac.currentTime + .005, N = (f, dt, d, v, ty, gl) => note(f, t + dt, d, v * vol, ty, bruit, gl, pan), S = (dt, d, v, f, q, vers) => souffle(t + dt, d, v * vol, f, bruit, pan, q, vers);
   ({
     pas: () => { S(0, .05, .3, 260 + Math.random() * 120, 1.5); N(95, 0, .05, .18, 'sine', .6); },

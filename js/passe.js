@@ -1,6 +1,7 @@
+import { HAB } from './boutique.js';
 // Le Pass des Nuits : 100 niveaux, cinq par page. Rangée du bas : gratuite. Rangée du haut : pour les Gongs, fermée tant qu'on ne peut pas en acheter.
 export const NIVEAUX_MAX = 100, PAR_PAGE = 5;
-// XP gagné. Jamais plus de XP_PARTIE par partie, même avec le premium.
+// XP gagné. Au plus XP_PARTIE par partie, sauf avec le premium : 1,5 fois plus et pas de limite.
 export const XP = { manche: 3, survie: 3, prise: 2, partie: 10 }, XP_PARTIE = 30;
 // Chaque niveau demande 1 XP de plus que celui d'avant : 11, 12, 13… 110 pour le centième, et ça continue. En tout 6050 XP pour 100 niveaux :
 // 202 parties au maximum d'XP, soit 20 jours à 10 parties par jour. moi.passe.xp compte tout l'XP depuis le début.
@@ -10,9 +11,10 @@ export const xpDuNiveau = n => 10 + n, xpPour = n => 10 * n + n * (n + 1) / 2;
 // En bas, seulement les cinq tenues les moins chères de la boutique, de 50 à 120 pièces.
 const BAS = { 20: 'T5', 40: 'T8', 60: 'T12', 80: 'T1', 100: 'T9' };
 const HAUT = { 10: 'T16', 20: 'T17', 30: 'T18', 40: 'T19', 50: 's14', 60: 'T20', 70: 'T21', 80: 'T22', 90: 'T23', 100: 's15' };
-// X : un pack surprise à ouvrir (0 Minuit, 1 Pleine lune). Tous les 35 niveaux en gratuit, 3 dans le normal, et un gros au niveau 3 du premium.
-const PACKS_BAS = { 35: 'X0', 70: 'X0' }, PACKS_HAUT = { 15: 'X0', 45: 'X0', 85: 'X0' }, PACK_PREMIUM = { 3: 'X1' };
-export const lot = (n, or = false) => (!or ? PACKS_BAS[n] : or !== 'normal' && PACK_PREMIUM[n] || PACKS_HAUT[n]) || (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
+// Des tenues pour un skin que tout le monde a, à la place des anciens packs surprise : pas de hasard dans le Pass.
+const pourSkin = (p, t) => 't' + (p * HAB + t);
+const TENUES_BAS = { 35: pourSkin(0, 61), 70: pourSkin(2, 65) }, TENUES_HAUT = { 15: pourSkin(1, 70), 45: pourSkin(6, 69), 85: pourSkin(5, 72) }, TENUE_PREMIUM = { 3: pourSkin(0, 74) };
+export const lot = (n, or = false) => (!or ? TENUES_BAS[n] : or !== 'normal' && TENUE_PREMIUM[n] || TENUES_HAUT[n]) || (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
 // Le skin reçu tout de suite avec le Pass des Gongs. Son prix n'est pas décidé, et les Gongs ne sont pas en vente.
 export const SKIN_ACHAT = 13;
 // Un palier s'achète aussi en Gongs, dans l'ordre. Du niveau n au niveau k, il faut payer tous ceux qu'il y a entre les deux.

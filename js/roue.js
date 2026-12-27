@@ -2,7 +2,8 @@
 // Les packs surprise s'ouvrent avec le même dessin. Le tirage est vrai : il est fait avant que la roue tourne, et rien n'est arrangé pour faire croire qu'on a « presque » gagné.
 import { BANNIERES } from './presentation.js';
 import { hasardDuJour, RARETE, RARETES, PRIX_SKINS } from './boutique.js';
-export const ROUE = { prix: 100, garanti: 30, ultra: 250, parJour: [6, 5, 4, 3, 2] };
+// prix : en tickets.
+export const ROUE = { prix: 1, garanti: 30, ultra: 250, parJour: [6, 5, 4, 3, 2] };
 // De la case à la chance, sur 100. Chaque groupe partage sa part entre ses cases.
 export const GROUPES = [
   { nom: '10 à 30 pièces', part: 27, l: [10, 15, 20, 25, 30].map(n => 'P' + n) },

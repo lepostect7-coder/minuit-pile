@@ -385,6 +385,15 @@ export function photoEmote(i, perso = 0, tenue = 0) {
   rendu.setPixelRatio(1); rendu.setSize(300, 300, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(a.g); if (a.fx) studio.remove(a.fx);
   if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); return im;
 }
+// L'emote en mouvement, dans un petit canvas : on dessine dans un coin de la grande toile, on copie, et la suite de l'image repasse dessus.
+let vive = null;
+export function filmerEmote(toile, i, perso, tenue, k) {
+  if (!rendu || !LL) return; const cle = perso + '/' + tenue, S = Math.min(260, HH, LL); portrait(perso, false, tenue);
+  if (!vive || vive.cle !== cle) { if (vive) { studio.remove(vive.a.g); } const avant = styleActuel; appliquer('dessin'); const a = acteur(perso, tenue); appliquer(avant); a.lan.visible = false; sc.remove(a.g); studio.add(a.g); vive = { cle, a }; }
+  const a = vive.a; a.g.visible = true; jouer3D(a, 0, 0, 100 + k, { e: i, t: 100 }, 0); if (a.fx && a.fx.parent !== studio) { a.fx.parent?.remove(a.fx); studio.add(a.fx); }
+  const c = new THREE.PerspectiveCamera(26, 1, 10, 900), r = rendu.getPixelRatio(), n = Math.floor(S * r), x = toile.getContext('2d'); c.position.set(0, 54, 262); c.lookAt(0, 42, 0);
+  rendu.setViewport(0, 0, S, S); rendu.setClearColor(0, 0); rendu.render(studio, c); x.clearRect(0, 0, toile.width, toile.height); x.drawImage(rendu.domElement, 0, rendu.domElement.height - n, n, n, 0, 0, toile.width, toile.height); rendu.setViewport(0, 0, LL, HH); a.g.visible = false; if (a.fx) studio.remove(a.fx);
+}
 // Les gagnants de la manche sur l'estrade : ceux qui ont tenu devant, les autres derrière.
 // p.seul : celui qui passe devant cette fois. C'est sa musique qu'on entend.
 let glisse = 0;

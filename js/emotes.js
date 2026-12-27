@@ -3,14 +3,14 @@
 export const GAIN = 40, MANCHES_MINI = 3, DUREE = 4;
 // son : un fichier du dossier sons/, fourni par Iwan. geste : son rang dans GESTES. prix 0 : offerte à tout le monde. duree : en secondes. boucle : le son tourne tant que l'emote dure.
 // libre : on sait d'où vient le son et on a le droit de le mettre sur le site public. Sinon il ne sort que sur la page de test privée (et public.sh ne le copie pas).
-// premier : celui qui la possède passe toujours devant. Seize emotes au plus. Jamais dans les packs ni la roue.
+// premier : la plus rare, les robots ne l'ont jamais. Seize emotes au plus. Jamais dans les packs ni la roue.
 export const EMOTES = [
   { nom: 'Ouin ouin', prix: 0, geste: 3, son: 'pleure', libre: 1, texte: 'Un gros chagrin. Sans aucune raison, tu viens de gagner.' },
   { nom: 'Bravo', prix: 0, geste: 6, son: 'bravo', libre: 1, duree: 4.6, texte: 'Tu t’applaudis. Il faut bien que quelqu’un le fasse.' },
   { nom: 'Plongée', prix: 120, geste: 2, son: 'plongee', libre: 1, duree: 5.6, texte: 'Masque, tuba, et tout droit au fond.' },
   { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', libre: 1, duree: 5.58, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
   { nom: 'Va pleurer !', prix: 200, geste: 10, son: 'vapleurer', libre: 1, duree: 6.6, texte: 'Elle est petite, elle est en colère, et c’est contre toi.' },
-  { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
+  { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Personne ne regardera les autres.' },
   { nom: 'Sieste', prix: 120, geste: 12, son: 'sieste', libre: 1, duree: 6.4, texte: 'Gagner, ça fatigue. Regarder les autres perdre aussi.' },
   { nom: 'Fou rire', prix: 150, geste: 4, son: 'fourire', libre: 1, texte: 'Il rit de toi. Avec toi, si tu insistes.' },
   { nom: 'Prout', prix: 150, geste: 13, son: 'prout', libre: 1, duree: 4.4, texte: 'C’était pas lui. C’est ce qu’il dit.' },
