@@ -3,10 +3,13 @@
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 import { RARETE2 } from './persos2.js';
 import { BANNIERES } from './presentation.js';
-export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170];
+export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null];
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.
 export const RARETES = [{ nom: 'Commun', p: 150, g: 100, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 250, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 500, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 900, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 1500, k: '#4fe0ff' }];
 export const RARETE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 4, 2, 2, 0, 0, 1, 1, 1, 2, 3, 3, 4, 4, 3, 3, 2, 2, ...RARETE2];
+// La rareté des tenues vient de leur prix. Celles du Pass ont la leur : rangée des Gongs, variantes de lune, puis celles données dès l'achat.
+const RARETE_PASS = t => t < 24 ? 2 : t < 34 ? 3 : 4;
+export const RARETE_T = PRIX_TENUES.map((p, t) => p === null ? RARETE_PASS(t) : p <= 100 ? 0 : p <= 160 ? 1 : p <= 220 ? 2 : p <= 290 ? 3 : 4);
 export const PRIX_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].p);
 // 1000 Gongs vaudront 10 €. Une pièce vaut environ un demi-Gong.
 export const enGongs = p => Math.max(30, Math.round(p / 20) * 10);

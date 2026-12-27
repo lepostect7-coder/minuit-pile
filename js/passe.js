@@ -11,18 +11,20 @@ const PACKS_BAS = { 35: 'X0', 70: 'X0' }, PACKS_HAUT = { 15: 'X0', 45: 'X0', 85:
 export const lot = (n, or = false) => (!or ? PACKS_BAS[n] : or !== 'normal' && PACK_PREMIUM[n] || PACKS_HAUT[n]) || (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
 // Le skin reçu tout de suite avec le Pass des Gongs. Son prix n'est pas décidé, et les Gongs ne sont pas en vente.
 export const SKIN_ACHAT = 13;
+// Un palier s'achète aussi en Gongs, dans l'ordre. Du niveau n au niveau k, il faut payer tous ceux qu'il y a entre les deux.
+export const PRIX_PALIER = 25, coutPaliers = (n, k) => Math.max(0, k - n) * PRIX_PALIER;
 export const niveauDe = xp => Math.min(NIVEAUX_MAX, Math.floor(xp / XP_NIVEAU));
 // L'après-pass : une variante du skin de fin tous les 100 XP, une fois les 100 niveaux passés.
 export const APRES = { skin: 15, xp: 100, premiere: 24, nombre: 10 };
 export const xpApres = xp => Math.max(0, xp - NIVEAUX_MAX * XP_NIVEAU);
 // Les deux versions du Pass. prix : en Gongs, qui se gagnent en jouant. Rien ne se paie en argent réel. direct : les tenues données dès l'achat. bonus : pièces de fin de partie et XP.
-export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, pieces: 500, prix: 1000, gongs: { tous: 25, nombre: 175 } }, premium: { direct: [34, 35, 36], bonus: 1.5, pieces: 1000, prix: 1500, gongs: { tous: 5, nombre: 75 } } };
+export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, pieces: 500, prix: 1000, gongs: { tous: 25, nombre: 175 } }, premium: { direct: [34, 35, 36, 53], bonus: 1.5, pieces: 1000, prix: 1500, gongs: { tous: 5, nombre: 75 } } };
 // Les Gongs, en plus du cadeau de la case. Rangée du bas : 200 en tout. Avec celle du haut : 900 (normal) ou 1700 (premium), les deux rangées comprises.
 export const GRATUIT = { gongs: { tous: 25, nombre: 50 } };
 export const gongsDe = (v, n) => { const g = v === 'gratuit' ? GRATUIT.gongs : VERSIONS[v]?.gongs; return g && n % g.tous === 0 ? g.nombre : 0; };
 // Les saisons du Pass. Un skin ou une tenue n'appartient qu'à une seule saison, pour toujours. Nouvelle saison : ajouter une ligne, ne jamais en modifier une vieille.
 export const SAISON = 1;
-export const SAISONS = { 1: { skins: [13, 14, 15], tenues: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36] } };
+export const SAISONS = { 1: { skins: [13, 14, 15], tenues: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 53] } };
 export const saisonDe = skin => +(Object.keys(SAISONS).find(n => SAISONS[n].skins.includes(skin)) || 0);
 // Ce qui est dans deux saisons à la fois. Doit toujours rester vide : les tests le vérifient avant chaque mise en ligne.
 export const enDouble = (s = SAISONS) => ['skins', 'tenues'].flatMap(q => { const l = Object.values(s).flatMap(x => x[q]); return l.filter((v, i) => l.indexOf(v) !== i).map(v => q + ' ' + v); });

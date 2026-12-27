@@ -3,7 +3,7 @@
 import * as THREE from '../libs/three.module.min.js';
 import { faireMonde, cadrer, ZONES, T, W, H, LARG, HAUT, OBJETS, VUE, rayon, hasard, voit } from './monde.js';
 import { personnage, NB_PERSOS, main3D, lanterne, meuble3D, gardien3D, dame3D, mannequin3D, Moule } from './modeles.js';
-import { poser, DUREE, dureeDe } from './emotes.js';
+import { poser, DUREE, dureeDe, EMOTES } from './emotes.js';
 import { INFOS2 } from './modeles2.js';
 import { solDe, etoile } from './dessin.js';
 const PI = Math.PI, MUR = 118, PORTE = 92;
@@ -373,6 +373,15 @@ export function casier3D(t, perso, tenue = 0, emote = null, bleu = false, lieu =
   const a = vedette('moi', perso, tenue, t), n = t - a.tour, saut = Math.max(0, 1 - n * 1.8), joue = jouer3D(a, 0, 0, t, emote && t - emote.t < dureeDe(emote.e) ? emote : bleu ? null : { e: 0, t: t - t % 9, muet: true }, Math.sin(t * .8) * (emote && t - emote.t < dureeDe(emote.e) ? 0 : .35) + saut * saut * PI * 2); menage(t); if (!joue) a.g.position.y = Math.sin(Math.min(1, n * 1.8) * PI) * 16;
   const large = LL > HH * 1.05; if (cam.fov !== fovBase) cam.fov = fovBase; decaler(large ? -.23 : 0, large ? 0 : .26); cam.position.set(0, 52, large ? 128 : HH < 800 ? 178 : 150); cam.lookAt(0, 38, 0); cam.updateMatrixWorld();
   ambiance.intensity = a.or ? .7 : 1.35; lampe.color.set(a.or ? '#ffd24a' : '#fff0d0'); lampe.intensity = a.or ? 6 : 4.4; lampe.position.set(a.or ? 0 : -70, a.or ? 220 : 130, a.or ? 60 : 130); lampe.target.position.set(0, 26, 0); moiLum.position.set(70, 90, 90); moiLum.intensity = 1.3; rendre(t);
+}
+// La photo d'une emote, pour le casier et la boutique : le personnage figé au meilleur moment, avec ses accessoires.
+const POSES = { 3: 1.4, 6: 1.1, 2: 1.6, 1: .7, 10: 1.6, 11: 6, 12: 2.6, 4: 1.2, 13: 1.1, 14: 2.4, 15: 2.2, 16: 1.3, 17: 1.9, 18: 1.6 };
+export function photoEmote(i, perso = 0, tenue = 0) {
+  const cle = `e${i}/${perso}/${tenue}`; if (photos.has(cle)) return photos.get(cle); portrait(perso, false, tenue); if (!rendu) return portrait(perso);
+  const avant = styleActuel; appliquer('dessin'); const a = acteur(perso, tenue); appliquer(avant); a.lan.visible = false; jouer3D(a, 0, 0, 100, { e: i, t: 100 - (POSES[EMOTES[i].geste] || 1.2) }, 0); sc.remove(a.g); studio.add(a.g); if (a.fx) { sc.remove(a.fx); studio.add(a.fx); }
+  const im = document.createElement('canvas'); im.width = 300; im.height = 300; const c = new THREE.PerspectiveCamera(24, 1, 10, 900); c.position.set(0, 50, 222); c.lookAt(0, 37, 0);
+  rendu.setPixelRatio(1); rendu.setSize(300, 300, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(a.g); if (a.fx) studio.remove(a.fx);
+  if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); return im;
 }
 // Les gagnants de la manche sur l'estrade : ceux qui ont tenu devant, les autres derrière.
 // p.seul : celui qui passe devant cette fois. C'est sa musique qu'on entend.
