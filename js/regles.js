@@ -3,7 +3,7 @@ import { CRIS, REPOS_CRI } from './boutique.js';
 import { EMOTES } from './emotes.js';
 import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
-export const CACHE = 12, CHASSE = 60, FIN = 13, RECHARGE = 14, MAX_JOUEURS = 6;
+export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE = 14, MAX_JOUEURS = 6;
 
 export const PERSOS = [
   { nom: 'Filou', espece: 'raton laveur', mot: 'Vole tout, sauf la vedette.', proie: ['deguise', 'Déguisement', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
@@ -34,6 +34,13 @@ export const PERSOS = [
   { nom: 'Marcel', espece: 'crocodile', mot: 'Sourit tout le temps. C’est ça, le problème.', proie: ['glissade', 'Glissade', 'Tu files sur le ventre, très vite, tout droit.', .6], chasse: ['lasso', 'Grande mâchoire', 'Vise un caché devant toi et tire-le jusqu’à toi.', 0] },
   { nom: 'Dentifrice', espece: 'requin', mot: 'Trois cents dents. Toutes brossées.', proie: ['terrier', 'Plongeon', 'Tu disparais et tu ressors loin du chasseur.', 0], chasse: ['flair', 'Nez de requin', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
   { nom: 'Braise', espece: 'dragonne', mot: 'Interdite de barbecue.', proie: ['encrier', 'Rideau de fumée', 'Un nuage te cache et aveugle les adversaires tout proches.', 0], chasse: ['crache', 'Lave collante', 'De la lave froide tombe sous les pieds du caché le plus proche que tu vois.', 0] },
+  // Les skins à Gongs. On les trouve aussi dans les packs surprise. Pouvoirs déjà connus, en paires inédites : ils ne sont pas plus forts.
+  { nom: 'Cadran', espece: 'coucou d’horloge', mot: 'Toujours à l’heure. Surtout la mauvaise.', proie: ['retour', 'Marche arrière', 'Tu reviens d’un coup là où tu étais il y a 4 secondes, invisible un instant.', 0], chasse: ['seisme', 'Douze coups', 'Tout tremble : les déguisés et les invisibles se dévoilent.', 0] },
+  { nom: 'Éclipse', espece: 'panthère de midi', mot: 'Il fait nuit quand elle le décide.', proie: ['invisible', 'Éclipse totale', 'Invisible 4 secondes. Tes pas s’entendent encore.', 4], chasse: ['rayons', 'Grand jour', 'Tu vois les cachés à travers les murs 3 secondes.', 3] },
+  { nom: 'Orage', espece: 'bélier', mot: 'Ne compte pas les moutons. Les défonce.', proie: ['grogne', 'Coup de tonnerre', 'Les adversaires tout proches reculent et restent sonnés.', 0], chasse: ['savon', 'Averse', 'Ceux que tu vois de près glissent et tombent.', 0] },
+  { nom: 'Méline', espece: 'méduse', mot: 'Molle, mais rancunière.', proie: ['flemme', 'Mer calme', 'Les adversaires proches marchent au ralenti pendant 3 secondes.', 0], chasse: ['ultrasons', 'Grosse décharge', 'Les cachés proches se dévoilent et ralentissent une seconde.', 0] },
+  { nom: 'Sirocco', espece: 'fennec', mot: 'T’a entendu ouvrir le jeu.', proie: ['galop', 'Coup de vent', 'Tu cours presque deux fois plus vite pendant 2 secondes et demie.', 2.5], chasse: ['flair', 'Pistes de sable', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
+  { nom: 'Potiron', espece: 'épouvantail', mot: 'Les corbeaux l’adorent. C’est vexant.', proie: ['deguise', 'Bon à rien', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['lueur', 'Bougie collante', 'Le caché le plus proche que tu vois brille : tu le suis à la trace 5 secondes.', 0] },
 ];
 
 // Les gadgets se trouvent dans les boîtes. On en garde deux, d'une manche à l'autre. [nom, mode d'emploi court, règle]
@@ -54,7 +61,7 @@ export const GADGETS = {
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
 export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon', 'Ninja', 'Fée', 'Disco', 'Samouraï', 'Pompier', 'Licorne', 'Démon', 'Roi de minuit',
   'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée', // De 24 à 33 : les variantes de Séléné.
-  'Horloger', 'Somnambule', 'Comète']; // Données dès l'achat du Pass.
+  'Horloger', 'Somnambule', 'Comète', 'DJ', 'Plongeur', 'Jardinier', 'Boxeur', 'Chef de gare', 'Momie']; // Données dès l'achat du Pass.
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.
@@ -85,15 +92,15 @@ const nombre = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 export class Partie {
   constructor(graine = Date.now()) {
     this.r = hasard(graine); this.joueurs = []; this.manche = 0; this.tour = 0;
-    this.phase = 'attente'; this.reste = 0; this.eqChasse = 0;
+    this.phase = 'attente'; this.reste = 0; this.attend = 0; this.eqChasse = 0;
     this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.choix = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1;
     this.monde = faireMonde(1);
   }
   // Deux joueurs du même nom : le second devient « Filou 2 ».
   nomLibre(nom, id) { let n = nom, k = 2; while (this.joueurs.some(j => j.id !== id && j.nom === n)) n = nom + ' ' + k++; return n; }
-  ajouter(id, nom, perso, bot = false, tenue = 0) {
+  ajouter(id, nom, perso, bot = false, tenue = 0, ban = 0, cin = 0) {
     if (this.joueurs.length >= MAX_JOUEURS || this.joueurs.some(j => j.id === id)) return null;
-    const j = { id, nom: this.nomLibre(nom, id), perso: borne(perso | 0, 0, PERSOS.length - 1), bot, x: 0, y: 0, dir: 0, mv: 0, eq: 1, vivant: this.phase === 'attente', score: 0, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, pas: 0, dg: 0, gad: [], vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, stop: 0, regard: 0, bulle: 0, tenue: borne(tenue | 0, 0, TENUES.length - 1), vuF: null, vuP: null, vuG: null, vuH: null };
+    const j = { id, nom: this.nomLibre(nom, id), perso: borne(perso | 0, 0, PERSOS.length - 1), bot, x: 0, y: 0, dir: 0, mv: 0, eq: 1, vivant: this.phase === 'attente', score: 0, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, pas: 0, dg: 0, gad: [], vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, stop: 0, regard: 0, bulle: 0, tenue: borne(tenue | 0, 0, TENUES.length - 1), ban: ban & 63, cin: cin & 63, vuF: null, vuP: null, vuG: null, vuH: null };
     this.joueurs.push(j); return j;
   }
   retirer(id) {
@@ -115,7 +122,7 @@ export class Partie {
   dire(type, x, y, a = 0, b = 0) { this.bruit(type, x, y); this.ev.push([++this.evId, type, Math.round(x), Math.round(y), a, b, this.temps]); }
 
   // total : nombre de manches choisi par les joueurs. 0 = sans fin.
-  nouveauMatch(garder = false) { this.joueurs.forEach(j => { if (!garder) j.score = 0; j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); if (!this.manche) { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = ZONES.map((_, k) => k).filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.nouvelleManche(); }
+  nouveauMatch(garder = false) { this.joueurs.forEach(j => { if (!garder) j.score = 0; j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); if (!this.manche) { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = ZONES.map((_, k) => k).filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.presente = !this.sansIntro; this.nouvelleManche(); }
   // On pioche les zones au hasard, sans remise. Quand toutes sont passées, on remélange et ça repart, sans fin.
   tirer() {
     if (!this.sac.length) { this.sac = ZONES.map((_, i) => i); for (let i = this.sac.length - 1; i > 0; i--) { const k = Math.floor(this.r() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } if (this.sac.at(-1) === this.zone) this.sac.unshift(this.sac.pop()); }
@@ -126,7 +133,7 @@ export class Partie {
     this.zone = this.force ?? this.choix ?? this.suivante ?? this.tirer(); this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
     const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = this.choix !== null ? (sur.includes(this.surpriseVoulue) ? this.surpriseVoulue : '') : passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
     this.monde = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.zone);
-    this.phase = 'cache'; this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
+    this.phase = 'cache'; this.attend = PRET + (this.presente ? PRESENTE : 0); this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
       Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [] });
@@ -136,7 +143,7 @@ export class Partie {
     });
     for (let k = 0; k < BOITES * W / 36; k++) this.boite();
     if (this.a('portails')) for (let k = 0; k < 6; k++) { const c = this.choses.filter(q => q.t === 'portail'), [x, y] = this.caseLoin(c, 240); this.poser('portail', x, y, 9999, k >> 1); }
-    this.dire('debut', 0, 0);
+    if (!this.presente) this.dire('debut', 0, 0); this.presente = false;
   }
   // Rester sur une seule map (choix), ou revenir au hasard (null). Sans surprise : on la joue telle quelle.
   choisir(i, surprise = '') { this.choix = ZONES[i] ? i : null; this.surpriseVoulue = surprise; this.suivante = null; }
@@ -245,6 +252,8 @@ export class Partie {
     this.ev = this.ev.filter(e => this.temps - e[6] < .9);
     if (this.phase === 'attente' || this.phase === 'match') return;
     this.voter(entrees); if (this.phase === 'match') return;
+    // Trois, deux, un : personne ne bouge, puis le chasseur commence à compter.
+    if (this.phase === 'cache' && this.attend > 0) { const a = this.attend; this.attend = Math.max(0, a - dt); if (a > PRET && this.attend <= PRET) this.dire('debut', 0, 0); if (!this.attend) this.dire('partez', 0, 0); return; }
     this.reste -= dt;
     if (this.phase === 'fin') {
       this.gererEmotes(entrees);
@@ -424,8 +433,8 @@ export class Partie {
   photo() {
     const a = v => Math.round(v * 10) / 10, c = v => Math.round(v * 100) / 100;
     return {
-      ph: this.phase, re: c(this.reste), ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant,
-      jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0]),
+      ph: this.phase, re: c(this.reste), at: this.phase === 'cache' ? c(this.attend) : 0, ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant,
+      jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0, j.ban, j.cin]),
       dm: this.bouges,
       to: this.total, su: this.suivante ?? -1, rg: this.regle || '', sp: this.surprise, co: this.courant, vo: this.votes,
       gd: this.gardien && [a(this.gardien.x), a(this.gardien.y), c(this.gardien.dir), this.gardien.repos > 0 ? 0 : this.gardien.colere > 0 ? 2 : 1],
@@ -441,8 +450,8 @@ export function lire(p) {
   if (!p || !Array.isArray(p.jo)) return null;
   const n = nombre, s = (v, l) => String(v ?? '').slice(0, l); cadrer(zoneDe(n(p.gr)));
   return {
-    phase: s(p.ph, 10), reste: n(p.re), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga),
-    joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21] })),
+    phase: s(p.ph, 10), reste: n(p.re), attend: n(p.at), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga),
+    joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21], ban: n(j[22]) & 63, cin: n(j[23]) & 63 })),
     bouges: (Array.isArray(p.dm) ? p.dm : []).slice(0, 120).map(q => [n(q[0]) | 0, n(q[1]) | 0]),
     total: n(p.to), suivante: ZONES[p.su] ? p.su : -1, regle: s(p.rg, 12), surprise: Object.hasOwn(SURPRISES, p.sp) ? p.sp : '', courant: n(p.co), votes: Array.isArray(p.vo) ? [n(p.vo[0]), n(p.vo[1])] : [0, 1],
     gardien: Array.isArray(p.gd) ? { x: borne(n(p.gd[0]), T, (W - 1) * T), y: borne(n(p.gd[1]), T, (H - 1) * T), dir: n(p.gd[2]), etat: n(p.gd[3]) } : null,

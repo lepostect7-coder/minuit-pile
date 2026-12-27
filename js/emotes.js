@@ -1,6 +1,6 @@
 // Les emotes d'après-manche. La première est offerte à tout le monde, les autres s'achètent avec les pièces du jeu.
 // Pour en ajouter une : une ligne dans EMOTES, un geste au même rang dans GESTES.
-export const GAIN = 20, MANCHES_MINI = 3, DUREE = 4;
+export const GAIN = 40, MANCHES_MINI = 3, DUREE = 4;
 export const EMOTES = [
   { nom: 'Bye bye', prix: 0, texte: 'Un petit au revoir à ceux qui sont partis trop tôt. Offert.' },
   { nom: 'Six-sept', prix: 110, texte: 'Six ? Sept ? Personne ne sait. Ça énerve quand même.' },

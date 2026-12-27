@@ -7,8 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Un cache-cache à pouvoirs en 3D : un chasseur, une minute, et chaque manche change de zone.">
 <meta name="claude:search" content="Minuit Pile, jeu de cache-cache avec des pouvoirs, en 3D à la troisième personne, la nuit, dans dix-neuf zones tirées au hasard, chacune avec son image, sa caméra et sa règle : dessin animé, horreur, néon, cahier 2D, vidéosurveillance, rêve, arcade, film noir, pâte à modeler, petite planète, film muet, fonds marins, vision thermique, train de nuit, peinture à l'huile, grande école. Tenues et gadgets. Partie sans fin avec classement. Un chasseur, une minute : les joueurs pas attrapés marquent un point et on change de zone. Se joue au doigt ou au clavier, contre des robots ou en ligne avec un code. Huit personnages animaux, des gadgets à ramasser, musique et bruitages. Genre prop hunt, hide and seek.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="paysage.css">
 <link rel="icon" type="image/png" sizes="48x48" href="images/icone-48.png">
 <link rel="apple-touch-icon" href="images/icone-180.png">
 <link rel="manifest" href="manifest.json">
@@ -22,6 +23,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gong" viewBox="0 0 200 200"><g stroke="#17131c" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"><path d="M14 66C4 88 4 116 14 138M186 66c10 22 10 50 0 72" fill="none" stroke-width="13"/><path d="M14 66C4 88 4 116 14 138M186 66c10 22 10 50 0 72" fill="none" stroke="#ffd45e" stroke-width="5"/><path d="M68 34C70 12 84 6 100 6s30 6 32 28" fill="none" stroke-width="15"/><path d="M68 34C70 12 84 6 100 6s30 6 32 28" fill="none" stroke="#f7ecce" stroke-width="5"/><circle cx="100" cy="112" r="76" fill="#4f2f96"/><circle cx="100" cy="105" r="76" fill="#8a5be0"/><circle cx="100" cy="106" r="58" fill="#a67af0" stroke-width="5"/><path d="M46 80a60 60 0 0 1 38-32" stroke="#e2d0ff" stroke-width="8" fill="none"/><ellipse cx="77" cy="98" rx="16" ry="18" fill="#fff"/><ellipse cx="123" cy="98" rx="16" ry="18" fill="#fff"/><circle cx="82" cy="101" r="7" fill="#17131c" stroke-width="0"/><circle cx="118" cy="101" r="7" fill="#17131c" stroke-width="0"/><path d="M56 76l34 12M144 76l-34 12" stroke-width="11"/><path d="M74 136c8-12 44-12 52 0 2 12-8 16-26 16s-28-4-26-16z" fill="#2a1450"/><path d="M82 131h36l-3 8H85z" fill="#fff" stroke-width="4"/></g></symbol><symbol id="rire" viewBox="0 0 40 40"><path d="M20 3c10 0 17 6.5 17 14.5S30 32 20 32c-1.5 0-3-.1-4.3-.4L7 37l1.6-8C5 26.4 3 22.3 3 17.5 3 9.5 10 3 20 3z" fill="#5fcdb4" stroke="#1d1a1c" stroke-width="2.8" stroke-linejoin="round"/><path d="M10 15l5-3M30 15l-5-3" stroke="#1d1a1c" stroke-width="2.8" stroke-linecap="round"/><path d="M12 19h16c0 5-3.5 8-8 8s-8-3-8-8z" fill="#1d1a1c"/></symbol><symbol id="cadenas" viewBox="0 0 40 40"><path d="M12 18v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#1d1a1c" stroke-width="8"/><path d="M12 18v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#f7ecce" stroke-width="3"/><rect x="7" y="17" width="26" height="19" rx="4" fill="#f7ecce" stroke="#1d1a1c" stroke-width="2.8"/><path d="M20 24v5" stroke="#1d1a1c" stroke-width="4" stroke-linecap="round"/></symbol><symbol id="piece" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="18" fill="#8a5a12"/><circle cx="20" cy="19" r="18" fill="#e8b93c" stroke="#1d1a1c" stroke-width="2.5"/><circle cx="20" cy="19" r="12.5" fill="#ffd95e" stroke="#b98420" stroke-width="2"/><path d="M20 19V10M20 19l-3.2-5.6" stroke="#1d1a1c" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="19" r="2.2" fill="#e2503f"/></symbol></svg>
+<div id="tourne" role="alert"><svg viewBox="0 0 200 200" aria-hidden="true"><g><rect x="62" y="22" width="76" height="136" rx="14" fill="#f7ecce" stroke="#1d1a1c" stroke-width="7"/><rect x="72" y="38" width="56" height="98" fill="#25387f" stroke="#1d1a1c" stroke-width="4"/><path d="M106 60a24 24 0 1 0 14 40a20 20 0 0 1-14-40z" fill="#ffd95e"/></g></svg><b>Tourne ton téléphone</b><span>Minuit Pile se joue couché.</span></div>
 <canvas id="scene3d"></canvas>
 <canvas id="toile"></canvas>
 
@@ -35,15 +37,16 @@
     <div class="onglet" id="ongletJeu" role="tabpanel">
       <button class="gros" id="jouer">Jouer</button>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
+      <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
       <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
-    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><button class="gros" id="versMesSkins">Mes skins<small id="mesSkinsEtat"></small></button><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><button class="gros" id="versMesSkins">Mes skins<small id="mesSkinsEtat"></small></button><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><h3>Ta bannière</h3><div class="rang glisse" id="mesBans"></div><h3>Ta cinématique</h3><div class="rang glisse" id="mesCins"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
     <div id="choix"></div>
     <h3>Sa tenue</h3>
     <div id="tenues"></div>
     <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
     </div></div>
-    <div class="onglet boite" id="ongletGongs" role="tabpanel" hidden><h2>Gongs</h2></div>
+    <div class="onglet boite" id="ongletGongs" role="tabpanel" hidden><h2>Gongs</h2><p>Une monnaie rare. Tu en gagnes avec le Pass des Nuits, même gratuit.</p><button class="gros" id="gongsPass">Voir le Pass</button><button id="gongsBoutique">Voir la boutique</button><p class="note">Ils ne se vendent pas encore.</p></div>
     <div class="onglet boite" id="ongletEspace" role="tabpanel" hidden>
       <h2>Mon espace</h2>
       <label class="ligne"><span>Ton nom</span><input class="nom" maxlength="10" autocomplete="off" placeholder="Ton nom"></label>
@@ -74,17 +77,18 @@
       <div class="rang glisse" id="rayons" role="tablist" aria-label="Rayons de la boutique"></div>
       <p id="bqTexte" aria-live="polite"></p>
       <div id="rayon"></div>
-      <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 20 pièces. Il faut avoir joué au moins 3 manches.</p>
+      <p class="note">Termine une partie, jusqu'au classement final, et tu gagnes 40 pièces. Il faut avoir joué au moins 3 manches.</p>
     </div>
   </div>
+  <canvas id="apercuCarte" hidden></canvas>
   <nav id="onglets" role="tablist" aria-label="Menu"><button role="tab" data-onglet="Gongs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 22V2h18v20M8 2v3M16 2v3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Gongs</button><button role="tab" data-onglet="Skins"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="2" width="16" height="19" rx="1.5"/><path d="M12 2v19M6.5 21v1.5M17.5 21v1.5M6.5 6h3M6.5 9h3M14.5 6h3M14.5 9h3M9.5 13v2M14.5 13v2"/></svg>Casier</button><button role="tab" data-onglet="Jeu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg>Jeu</button><button role="tab" data-onglet="Boutique"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Boutique</button><button role="tab" data-onglet="Espace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="7.5" r="5"/><path d="M2.5 22c.6-5.3 4.4-8 9.5-8s8.900 2.700 9.5 8z"/></svg>Mon espace</button></nav>
 </section>
 
 <section id="avecQui" class="ecran panneau" hidden>
   <div class="carte"><h2>Tu joues avec qui ?</h2>
-    <button class="gros" id="seul">Des robots<small>Tout de suite, sans attendre</small></button>
-    <button class="gros" id="inviterAmis">Mes amis<small>Je crée un salon et je leur donne le code</small></button>
-    <button class="gros" data-va="enligne">J'ai un code<small>Je rejoins le salon d'un ami</small></button>
+    <button class="gros" id="seul"><canvas width="288" height="216"></canvas>Des robots<small>Tout de suite, sans attendre</small></button>
+    <button class="gros" id="inviterAmis"><canvas width="288" height="216"></canvas>Mes amis<small>Je crée un salon et je leur donne le code</small></button>
+    <button class="gros" data-va="enligne"><i class="lettres" aria-hidden="true"><b>M</b><b>I</b><b>N</b><b>U</b></i>J'ai un code<small>Je rejoins le salon d'un ami</small></button>
     <button class="petit" data-va="accueil">Retour</button></div>
 </section>
 
@@ -114,7 +118,7 @@
     </ol>
     <p id="tour">Après, c'est toi qui cherches.</p>
     <button class="gros" data-va="retour">J'ai compris</button>
-    <details><summary>Toutes les règles</summary><p>Tu as 12 secondes pour te cacher, puis le chasseur a 1 minute pour trouver tout le monde. Dans l'école, c'est plus long, car elle est plus grande.</p><p>Le chasseur gagne 1 point par joueur attrapé. Toi, tu gagnes 1 point si personne ne t'a trouvé. Ensuite, on change de chasseur et d'endroit. À chaque endroit, une règle change.</p><p>À la fin d'une partie, tu gagnes 20 pièces pour la boutique.</p><p>Quelques endroits font peur, avec des cris. Tu peux couper ça : roue en haut à droite, puis « Sursauts ».</p></details>
+    <details><summary>Toutes les règles</summary><p>Tu as 12 secondes pour te cacher, puis le chasseur a 1 minute pour trouver tout le monde. Dans l'école, c'est plus long, car elle est plus grande.</p><p>Le chasseur gagne 1 point par joueur attrapé. Toi, tu gagnes 1 point si personne ne t'a trouvé. Ensuite, on change de chasseur et d'endroit. À chaque endroit, une règle change.</p><p>À la fin d'une partie, tu gagnes 40 pièces pour la boutique.</p><p>Quelques endroits font peur, avec des cris. Tu peux couper ça : roue en haut à droite, puis « Sursauts ».</p></details>
     <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Tape deux fois à droite pour un demi-tour. Vitesse de la caméra : dans le menu de la partie. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, F pour le demi-tour, R et T pour les gadgets, C pour crier.</p></details>
     <details><summary>Pouvoirs et gadgets</summary><p>Chaque personnage a deux pouvoirs, un pour se cacher et un pour chasser. Passe sur un paquet rouge pour prendre un gadget, puis touche son bouton. Tu en gardes deux, même d'une manche à l'autre :</p><ul id="listeGadgets"></ul></details>
     <details class="desBruits"><summary>Faire du bruit</summary><p>Le petit haut-parleur en haut à droite lance ton bruit. Tout le monde l'entend, donc tout le monde sait où tu es. Il faut attendre 8 secondes entre deux bruits. Tu choisis ton bruit dans le casier.</p></details>
@@ -132,6 +136,11 @@
     <button class="fleche" id="pageApres" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="mystereBtn" hidden><span>Ouvrir mon cadeau </span>mystère</button><button class="petit" id="versApres">Après-pass</button></div>
   <div id="lotInfo"><canvas id="lotImage" width="144" height="162" hidden></canvas><p id="lotTexte" aria-live="polite"></p></div>
+</section>
+<section id="defis" class="ecran" hidden>
+  <header><button class="petit" data-va="accueil">Retour</button><h2>Défis du jour</h2><b id="defisTemps"></b></header>
+  <div id="defisListe"></div>
+  <aside><h3>Exploits</h3><p>À faire une fois. Chacun donne une bannière.</p><div id="exploitsListe"></div></aside>
 </section>
 <section id="mesSkins" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Mes skins</h2><b id="mesSkinsNombre"></b></header>
@@ -153,15 +162,15 @@
 
 <section id="salon" class="ecran panneau" hidden>
   <div class="carte">
-    <h2>Code <span id="leCode"></span></h2>
+    <div class="col"><h2>Code <span id="leCode"></span></h2>
     <p id="consigne"></p>
     <ul id="gens"></ul>
+    <button id="inviter" hidden>Envoyer le lien</button></div><div class="col">
     <div id="reglesHote"><div class="rang"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div><div class="reglage"><span>Difficulté des robots</span><div class="rang niveaux"></div></div></div>
-    <button id="inviter" hidden>Envoyer le lien</button>
     <button class="petit" data-va="perso">Changer de personnage</button>
     <div class="manches" id="manchesSalon"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
     <button class="gros" id="lancer">Lancer la partie</button>
-    <button class="petit" id="partir">Quitter</button>
+    <button class="petit" id="partir">Quitter</button></div>
   </div>
 </section>
 
@@ -175,6 +184,8 @@
   <button id="pouvoir" class="action"><span></span><b></b></button>
   <button id="gadget0" class="action gad" hidden><canvas width="144" height="144"></canvas><span></span></button>
   <button id="gadget1" class="action gad" hidden><canvas width="144" height="144"></canvas><span></span></button>
+  <div id="depart" hidden></div>
+  <div id="presentation" hidden><h2>Qui joue ce soir ?</h2><div id="cartes"></div><p id="passer">Touche l’écran pour passer</p></div>
   <div id="yeux" hidden><div><h2>Tu es le chasseur</h2><p>Ferme les yeux et écoute les pas.</p><strong></strong></div></div>
   <div id="blanc"></div>
   <div id="plus">+1</div>
@@ -189,24 +200,24 @@
 </section>
 
 <section id="fin" class="ecran panneau" hidden>
-  <div class="carte"><h2 id="finTitre"></h2><canvas id="podium" width="360" height="222"></canvas><ul id="finScores"></ul>
-  <div id="finPieces"><svg aria-hidden="true"><use href="#piece"/></svg><b></b><span></span><em id="finXP"></em></div><p id="finInfo"></p><button class="gros" id="continuer">On continue</button><button id="revanche">Recommencer à zéro</button><button class="petit" id="finMenu">Retour au menu</button></div>
+  <div class="carte"><div class="col"><h2 id="finTitre"></h2><canvas id="podium" width="360" height="222"></canvas>
+  <div id="finPieces"><svg aria-hidden="true"><use href="#piece"/></svg><b></b><span></span><em id="finXP"></em></div></div><div class="col"><ul id="finScores"></ul><p id="finInfo"></p><button class="gros" id="continuer">On continue</button><button id="revanche">Recommencer à zéro</button><button class="petit" id="finMenu">Retour au menu</button></div></div>
 </section>
 
 <section id="menuPause" class="ecran panneau" hidden>
-  <div class="carte"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
+  <div class="carte"><div class="col"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
   <button class="gros" id="reprendre">Reprendre</button>
+  <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button>
+  <p class="note">Va jusqu'au classement final pour gagner 40 pièces.</p></div><div class="col">
   <div class="rang"><button class="petit son" data-son="musique" aria-pressed="true">Musique</button><button class="petit son" data-son="sons" aria-pressed="true">Bruitages</button><button class="petit son" data-son="sursauts" aria-pressed="true">Sursauts</button></div>
   <button class="petit allureCam" id="allureCam">Caméra normale</button>
-  <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div>
-  <p class="note">Va jusqu'au classement final pour gagner 20 pièces.</p>
-  <button id="stop">Arrêter et voir le classement</button><button class="petit" id="abandon">Quitter la partie</button></div>
+  <div id="essai" hidden><label class="map"><span>Map</span><select class="choixMap" id="mapEnJeu"></select></label><div class="rang"><button class="petit" id="mapSuivante">Map suivante</button><button class="petit" id="autreRole">Rejouer en chasseur</button></div></div></div></div>
 </section>
 <script type="module" src="js/main.js"></script>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
-    <section class="offre"><h3>Pass normal</h3><p class="sous">2 tenues et 500 pièces tout de suite</p><div class="orSkins" id="orNormal"></div><ul><li>Toute la rangée des Gongs, avec 8 autres tenues introuvables ailleurs</li><li>Nox tout de suite, Lulu au niveau 50, Séléné au niveau 100</li><li>100 Gongs tous les 25 niveaux</li></ul><p class="prix" id="prixNormal">Prix à venir</p><button class="petit" id="prendreNormal" disabled>Pas encore en vente</button></section>
-    <section class="offre premium"><h3>Pass premium</h3><p class="sous">3 tenues, 1000 pièces et 1 cadeau mystère tout de suite</p><div class="orSkins" id="orPremium"></div><ul><li>Tout le Pass normal</li><li>100 Gongs tous les 5 niveaux</li><li>1,5 fois plus de pièces à chaque partie finie</li><li>1,5 fois plus d'XP</li></ul><p class="prix" id="prixPremium">Prix à venir</p><button class="petit" id="prendrePremium" disabled>Pas encore en vente</button></section>
+    <section class="offre"><h3>Pass normal</h3><p class="sous">2 tenues et 500 pièces tout de suite</p><div class="orSkins" id="orNormal"></div><ul><li>Toute la rangée des Gongs, avec 8 autres tenues introuvables ailleurs</li><li>Nox tout de suite, Lulu au niveau 50, Séléné au niveau 100</li><li>900 Gongs à gagner en tout</li></ul><p class="prix" id="prixNormal">Prix à venir</p><button class="petit" id="prendreNormal" disabled>Pas encore en vente</button></section>
+    <section class="offre premium"><h3>Pass premium</h3><p class="sous">3 tenues, 1000 pièces et 1 cadeau mystère tout de suite</p><div class="orSkins" id="orPremium"></div><ul><li>Tout le Pass normal</li><li>1700 Gongs à gagner en tout</li><li>1,5 fois plus de pièces à chaque partie finie</li><li>1,5 fois plus d'XP</li></ul><p class="prix" id="prixPremium">Prix à venir</p><button class="petit" id="prendrePremium" disabled>Pas encore en vente</button></section>
   </div><div><button class="petit" id="rendrePass" hidden>Rendre le Pass pour réessayer</button><button class="petit" id="orOk">Fermer</button></div></dialog>
 <dialog id="recu" class="fenetre" aria-labelledby="recuTitre"><h2 id="recuTitre"></h2>
   <p id="recuNombre"></p><div class="orSkins" id="recuSkins"></div><p id="recuTexte" aria-live="polite"></p>
@@ -215,6 +226,6 @@
   <div id="scene"><i id="rayons2"></i><canvas id="mystereImage" width="288" height="324" hidden></canvas><svg id="mystereBoite" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#17131c" stroke-width="5" stroke-linejoin="round"><rect x="16" y="50" width="88" height="62" rx="6" fill="#d15fd3"/><path d="M52 50h16v62H52z" fill="#ffd95e"/><g id="couvercle"><rect x="9" y="32" width="102" height="22" rx="6" fill="#e58be6"/><path d="M52 32h16v22H52z" fill="#ffd95e"/><path d="M60 32C44 34 30 26 34 16s22-4 26 16c4-20 22-26 26-16s-10 18-26 16z" fill="#ffd95e"/></g><text x="60" y="98" text-anchor="middle" font-family="Ranchers,Impact,sans-serif" font-size="46" fill="#fffaf0" stroke-width="7" paint-order="stroke">?</text></g></svg></div>
   <p id="mystereTexte" aria-live="polite"></p><details id="mystereListe"><summary>Ce qu'il peut y avoir dedans</summary><p></p></details>
   <div><button class="petit" id="mystereNon">Plus tard</button><button class="petit" id="mystereOui">Ouvrir</button></div></dialog>
-<dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button></div></dialog>
+<dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button><button class="petit" id="confirmerG" hidden></button></div></dialog>
 </body>
 </html>

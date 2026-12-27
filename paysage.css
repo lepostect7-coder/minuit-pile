@@ -1,0 +1,73 @@
+/* Le jeu se joue couché. Ce fichier passe après style.css et range chaque écran pour ce format. */
+:root{--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--rail:88px}
+#tourne{display:none;position:fixed;inset:0;z-index:99;background:#123f41;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}#tourne svg{width:min(56vw,260px);height:auto}#tourne g{transform-origin:100px 90px;animation:couche 2.6s infinite cubic-bezier(.6,0,.3,1)}#tourne b{font:400 38px/1.05 Ranchers,Impact,sans-serif;color:var(--ocre)}#tourne span{font-size:19px}
+@keyframes couche{0%,18%{transform:none}48%,82%{transform:rotate(-90deg)}100%{transform:rotate(-90deg);opacity:0}}@media(prefers-reduced-motion:reduce){#tourne g{animation:none;transform:rotate(-90deg)}}
+@media(orientation:portrait){#tourne{display:grid}dialog[open]{visibility:hidden}}
+@media(orientation:landscape){
+/* L'accueil : les onglets à gauche, le contenu au milieu, le personnage à droite. */
+#accueil{flex-direction:row;justify-content:flex-start;align-items:stretch;padding:0}
+#onglets{order:-1;position:relative;z-index:3;width:calc(var(--rail) + var(--g));grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);border-top:0;border-right:4px solid var(--encre);padding:0 0 0 var(--g)}
+#onglets button{min-height:0;padding:2px;font-size:17px;gap:1px;white-space:normal}#onglets svg{display:block;width:min(34px,8vh);height:min(34px,8vh)}
+#accueil .bloc,#accueil[data-onglet] .bloc{width:min(660px,47vw);height:100%;max-height:none;flex:none;overflow:hidden}
+#accueil .boite{height:100%;border:0;border-right:4px solid var(--encre);border-radius:0;padding:12px 14px calc(12px + var(--b))}
+#accueil[data-onglet=Jeu] .bloc,#accueil[data-onglet=Jeu] #ongletJeu{width:auto;flex:1;position:static}
+#ongletJeu{position:absolute!important;left:calc(var(--rail) + var(--g));right:0;bottom:0;padding:0 calc(14px + var(--d)) calc(14px + var(--b)) 16px;grid-template-columns:1.25fr 1fr;align-items:end;gap:12px}
+#accueil #jouer{order:9;min-height:clamp(74px,21vh,132px);font-size:clamp(40px,11vh,68px)}#accueil #passe{min-height:clamp(62px,17vh,112px)}
+#ongletJeu [data-va=aide]{position:absolute;left:16px;bottom:100%;margin-bottom:12px;width:max-content;min-height:42px!important}
+#accueil .titre{padding-top:6px;left:calc(var(--rail) + var(--g) + 18px)!important;right:auto;top:max(10px,env(safe-area-inset-top))!important;text-align:left;width:auto!important}#accueil h1{font-size:clamp(46px,16vh,112px)!important;transform-origin:0 50%}.accroche{margin:10px 0 0!important}
+#accueil[data-onglet=Jeu]::before{height:42%}
+#ongletGongs{background:none;border:0!important}
+.bourse{right:calc(max(10px,var(--d)) + 122px)}
+/* Les écrans de réglage : larges et bas, tout tient sans glisser. */
+.panneau{padding:10px calc(14px + var(--d)) calc(10px + var(--b)) calc(14px + var(--g))}
+.carte{width:min(880px,100%)!important;max-width:none!important}.col{display:grid;gap:inherit;align-content:start}
+#salon .carte,#menuPause .carte,#fin .carte,#enligne .carte{grid-template-columns:1fr 1fr;column-gap:22px}
+#avecQui .carte{grid-template-columns:repeat(3,1fr)}#avecQui h2{grid-column:1/3}#avecQui .petit{grid-row:1;grid-column:3;justify-self:end;min-width:110px}
+#avecQui .gros{display:grid;justify-items:center;align-content:end;gap:4px;padding:8px 8px 14px;min-height:min(56vh,330px)}#avecQui .gros canvas{width:min(100%,34vh);height:auto}
+#avecQui .gros:nth-of-type(2){background:#25387f}#avecQui .gros:nth-of-type(3){background:#8a5cb8}
+.lettres{display:flex;gap:5px;font-style:normal;margin-bottom:8vh}.lettres b{width:min(46px,5.4vw);aspect-ratio:.8;display:grid;place-items:center;background:var(--creme);color:var(--encre);border:3px solid var(--encre);border-radius:9px;font-size:30px}.lettres b:nth-child(odd){transform:rotate(-5deg)}.lettres b:nth-child(even){transform:rotate(4deg)}
+#contre .carte{grid-template-columns:1fr 1fr;column-gap:22px}#contre h2,#contre .reglage:nth-of-type(2){grid-column:1/-1}#contre .reglage:nth-of-type(1){grid-column:1/-1}#contre .niveaux{grid-template-columns:repeat(4,1fr)}#contre .reglage p{min-height:1.5em}#contre #partir1{order:2}#contre .petit[data-va]{order:1}
+#enligne h2,#enligne .carte>p,#enligne #avis{grid-column:1/-1}#enligne label{grid-column:1;margin:0;align-self:center;text-align:right}#enligne #code{grid-column:2}
+#aide .carte{width:min(980px,100%)!important}#podium{width:min(300px,56vh)!important}
+/* Mes skins et le Pass */
+#mesSkins{padding-left:calc(14px + var(--g));padding-right:calc(14px + var(--d))}
+#nuits{--c:min(calc((100vw - 130px)/5),calc((100vh - 176px)/2.4),165px);gap:clamp(4px,1.3vh,14px);justify-content:safe center;padding-left:var(--g);padding-right:var(--d)}
+#nuits header{padding:0 calc(14px + 350px) 0 14px!important}#nuits h2{padding:0!important;font-size:clamp(26px,6.4vh,48px)}#nuits .case{aspect-ratio:1/1.12}
+#nuits #pied{position:absolute!important;right:calc(12px + var(--d));top:max(10px,env(safe-area-inset-top));flex-wrap:nowrap;padding:0;gap:8px}#nuits #pied button{flex:none;min-height:40px!important;padding:4px 12px;font-size:16px!important}#passeOr span,#mystereBtn span,#pageNum{display:none}
+#lotInfo{min-height:44px!important}#lotImage{width:min(11vh,110px)!important}
+#mystereBtn{text-transform:capitalize}
+/* Pendant la partie */
+#plan{left:calc(10px + var(--g))}#pause{right:calc(10px + var(--d))}#stick{left:calc(104px + var(--g))}#attraper{right:calc(20px + var(--d))}#pouvoir{right:calc(128px + var(--d))}#jeu.proie #pouvoir{right:calc(24px + var(--d))}#gadget0{right:calc(22px + var(--d))}#gadget1{right:calc(112px + var(--d))}
+#annonce{top:33%}#scores{padding:0 160px}
+}
+@media(orientation:landscape) and (max-height:480px){#onglets button{font-size:15px}.boite h2{font-size:26px}#scores{font-size:13px}#manche{display:none}.reglage{gap:4px}#contre .rang button{min-height:44px}#menuPause .carte button,#salon .carte button,#fin .carte button{min-height:40px}#leCode{font-size:34px}#etapes li{padding:4px 8px}}
+@media(orientation:landscape) and (min-width:900px) and (min-height:600px){:root{--rail:124px}.bourse{right:calc(max(10px,var(--d)) + 156px)}.carte{font-size:20px;gap:18px;padding:28px}.carte button{font-size:20px;min-height:58px}.carte .gros{font-size:32px;min-height:76px}#etapes canvas{width:150px}#onglets button{font-size:24px}#onglets svg{width:54px;height:54px}#avecQui .gros{font-size:34px;min-height:380px}#avecQui small{font-size:17px}.lettres b{width:58px;font-size:38px}#accueil .bloc,#accueil[data-onglet] .bloc{width:min(660px,48vw)}}
+#depart{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:5;pointer-events:none;font:400 clamp(90px,27vh,200px)/1 Ranchers,Impact,sans-serif;color:var(--ocre);text-shadow:0 6px 0 var(--encre),0 0 18px #000}#depart.la{animation:depart .95s both}@keyframes depart{0%{opacity:0;transform:translateX(-50%) scale(2)}18%,75%{opacity:1;transform:translateX(-50%)}100%{opacity:.2;transform:translateX(-50%) scale(.7)}}
+#carton.la{animation-duration:3.1s}
+
+/* Défis, bannières, cinématiques, packs surprise */
+@media(orientation:landscape){#ongletJeu{grid-template-columns:1.25fr .85fr 1.15fr}}
+#accueil #versDefis{position:relative;display:flex;align-items:center;gap:8px;min-height:clamp(62px,17vh,112px);padding:8px 12px;background:#1f8f83;color:#fff;text-align:left;font:400 clamp(22px,6.6vh,40px)/1 Ranchers,Impact,sans-serif}#versDefis svg{width:clamp(38px,11vh,66px);height:auto;flex:none}#defisPoint{position:absolute;right:-7px;top:-9px;min-width:30px;height:30px;padding:0 6px;display:grid;place-items:center;border-radius:99px;background:var(--rouge);border:3px solid var(--encre);font:400 18px/1 Ranchers,Impact,sans-serif;font-style:normal}
+#defis{display:grid;grid-template:auto 1fr/1.45fr 1fr;gap:10px 16px;background:#123f41;z-index:5;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) calc(14px + var(--d)) 0 calc(14px + var(--g))}#defis header{grid-column:1/-1;display:flex;align-items:center;gap:14px}#defis h2{flex:1;text-align:center;font-size:clamp(28px,5vw,46px)}#defisTemps{min-width:84px;text-align:right;color:var(--ocre);font:400 24px/1 Ranchers,Impact,sans-serif}
+#defisListe,#defis aside{overflow-y:auto;overscroll-behavior:contain;padding:0 4px calc(14px + var(--b)) 0;display:grid;gap:9px;align-content:start}#defis aside p{margin:0;font-size:15px}
+.defi{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center;background:#0c2224;border:3px solid var(--encre);border-radius:16px;padding:9px 12px}.defi b{display:block;font-size:18px;line-height:1.2}.defi small{color:var(--ocre);font-weight:700;font-size:15px}.defi u{display:block;height:10px;margin-top:6px;border-radius:9px;background:#1c5a5b;overflow:hidden}.defi u i{display:block;height:100%;background:var(--menthe)}.defi.pret{background:#1c5a5b;outline:3px solid #ffd95e;outline-offset:-3px}.defi.pret button{background:#ffd95e}.defi.pris{opacity:.6}.defi button:disabled{opacity:1;background:#8f949c}
+#exploitsListe{display:grid;gap:9px}.exploit{display:grid;grid-template-columns:minmax(110px,1fr) 1.1fr auto;gap:10px;align-items:center;font-size:15px;line-height:1.2}.exploit canvas{width:100%;height:auto;filter:grayscale(1) brightness(.6)}.exploit.pris canvas{filter:none}.exploit b{color:var(--ocre)}
+#mesBans button{padding:2px;background:none;border:0;box-shadow:none;min-height:0;border-radius:12px}#mesBans canvas{display:block;width:150px;height:auto}#mesBans [aria-pressed=true]{outline:4px solid var(--ocre)}#mesCins [aria-pressed=true]{background:var(--ocre)}
+#apercuCarte{position:absolute;z-index:1;right:calc(9vw + var(--d));top:20%;height:74%;width:auto;filter:drop-shadow(0 8px 0 #0005)}
+#rayon small.enGongs,#rayon .enGongs{background:#6a3fc0}#rayon em{display:block;font:500 13px/1.15 Cabin,sans-serif;margin-top:2px}#rayon button.rare em{font-weight:700;color:var(--encre);background:var(--r);border-radius:7px;padding:2px 7px;margin:3px auto 0;width:max-content}#rayon.rb{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#rayon.rb canvas{width:100%;aspect-ratio:auto}#rayon.rv{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#rayon small+small{margin-top:4px}
+#rayon .surprise{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 6px;border:4px solid var(--encre);border-radius:18px;background:#25387f;color:#ffd95e;font:400 58px/1 Ranchers,Impact,sans-serif;box-shadow:inset 0 -9px 0 #131d52}#rayon .surprise.s1{background:#8a5cd8;color:#fff;box-shadow:inset 0 -9px 0 #5a35a0}
+#grilleSkins button{border-bottom:7px solid var(--r,var(--encre))}#rayons2{background:repeating-conic-gradient(var(--r,#ffd95e) 0 10deg,transparent 10deg 20deg)!important}
+#achat #confirmerG{background:#6a3fc0;color:#fff}#achat p{font-size:17px;line-height:1.35}
+#presentation{position:absolute;inset:0;z-index:8;background:#0c2224;display:grid;place-content:center;justify-items:center;gap:10px}#presentation h2{font-size:clamp(28px,8vh,54px);color:var(--ocre)}#cartes{display:flex;gap:10px}#presentation p{margin:0;font-size:15px;opacity:.8}
+@media(orientation:landscape){.fenetre{max-height:calc(100dvh - 16px);overflow-y:auto}#mystere,#achat,#recu{width:min(540px,calc(100vw - 32px))}}
+@media(orientation:landscape) and (max-height:480px){.fenetre{padding:12px 18px}.fenetre h2{font-size:25px}.fenetre p{margin:6px 0 10px;font-size:16px}.fenetre button{min-height:46px}#recuSkins canvas{height:min(31vh,calc(100dvh - 250px))!important}#recuSkins svg{width:min(26vh,calc(100dvh - 292px))!important}#mystere #scene,#mystere #scene canvas{height:min(42vh,calc(100dvh - 200px))}#achat canvas{width:78px;margin-top:4px}.offre{padding:10px;gap:6px}#orInfo .orSkins canvas,.inconnu{max-width:58px!important}#orInfo .orSkins{margin:2px 0 0}#orInfo .orSkins b{font-size:15px}.offre ul{font-size:14px;gap:1px}#orInfo .offre .prix{padding:6px;font-size:21px}#offres{margin:8px 0}#orPremium{flex-wrap:nowrap!important}#orPremium figure{flex:1!important}.defi{padding:6px 10px}}
+#versMesSkins{order:-2}#ongletSkins #vestiaire{order:-1}#rayon.rs,#rayon.rt{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}#rayon:is(.rs,.rt) small{padding:4px 5px;font-size:12.5px}
+/* Le bouton Test ne sert que sur l'onglet Jeu : ailleurs, sa place revient au compteur. */
+@media(orientation:landscape){#accueil:not([data-fond=Jeu]) .coin.gauche{display:none}#accueil:not([data-fond=Jeu]) .bourse{right:calc(max(10px,var(--d)) + 62px)}}
+@media(orientation:landscape) and (max-width:900px){.bourse{height:42px;padding:0 12px 0 6px;gap:5px;top:max(14px,env(safe-area-inset-top))}.bourse svg{width:27px;height:27px}.bourse svg.g{margin-left:4px}.bourse b,.bourse i{font-size:21px}}
+@media(orientation:landscape) and (max-width:740px){:root{--rail:76px}#onglets button{font-size:14px}#accueil .bloc,#accueil[data-onglet] .bloc{width:46vw}}
+@media(orientation:landscape) and (min-width:900px) and (min-height:600px){#accueil:not([data-fond=Jeu]) .bourse{right:calc(max(10px,var(--d)) + 80px)}}
+@media(orientation:landscape) and (max-width:740px){#rayon.rp{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}}
+@media(orientation:landscape) and (max-width:620px){#passeEtat,.accroche{display:none!important}.bourse{padding:0 8px 0 4px}.bourse b,.bourse i{font-size:17px}.bourse svg{width:22px;height:22px}#accueil h1{font-size:34px!important}#defisEtat{font-size:11px!important}}
+@media(orientation:landscape) and (max-width:900px){#listeMaps button{padding:6px 3px;font-size:15px}#listeMaps small{font-size:12px}}
+@media(orientation:landscape) and (max-width:1000px){#ongletTest .niveaux{grid-template-columns:1fr 1fr}}
