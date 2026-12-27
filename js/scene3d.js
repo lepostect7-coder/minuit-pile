@@ -267,7 +267,7 @@ const photos = new Map(); let studio;
 // Les skins à grandes ailes ou à grandes cornes : on recule un peu pour tout voir.
 const RECUL = { 53: 1.06, 56: 1.16, 57: 1.18, 58: 1.12, 62: 1.24, 63: 1.08, 69: 1.28, 71: 1.24, 72: 1.1, 75: 1.05, 76: 1.18, 77: 1.06, 78: 1.06, 81: 1.05, 92: 1.1, 93: 1.06, 94: 1.14, 96: 1.1, 97: 1.06, 98: 1.2, 100: 1.32, 101: 1.36, 102: 1.2, 103: 1.2, 105: 1.3, 106: 1.04 };
 // Les tenues à ailes, à grand chapeau ou à bâton : pareil.
-const RECUL_T = { 53: 1.04, 55: 1.04, 60: 1.14, 66: 1.34, 69: 1.14, 70: 1.1, 71: 1.22, 72: 1.1, 73: 1.14, 74: 1.16, 75: 1.16, 76: 1.06, 78: 1.18 };
+const RECUL_T = { 53: 1.04, 55: 1.04, 60: 1.14, 66: 1.34, 69: 1.14, 70: 1.1, 71: 1.22, 72: 1.1, 73: 1.14, 74: 1.16, 75: 1.16, 76: 1.06, 78: 1.18, 79: 1.1, 80: 1.04, 81: 1.04, 82: 1.22, 83: 1.16, 84: 1.16, 85: 1.04, 86: 1.14, 87: 1.1, 88: 1.32 };
 export function portrait(n, lampeAllumee = false, tenue = 0) {
   const cle = n + (lampeAllumee ? 'l' : '') + '/' + tenue; if (photos.has(cle)) return photos.get(cle);
   const im = document.createElement('canvas'); im.width = 288; im.height = 324; if (!rendu) return im;

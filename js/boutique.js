@@ -5,7 +5,7 @@ import { RARETE2 } from './persos2.js';
 import { BANNIERES } from './presentation.js';
 // Une tenue pour un skin : un seul numéro, skin * HAB + tenue. 128 tenues possibles.
 export const HAB = 128;
-export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500];
+export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null)];
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.
 export const RARETES = [{ nom: 'Commun', p: 150, g: 100, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 250, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 500, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 900, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 1500, k: '#4fe0ff' }];
 export const RARETE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 4, 2, 2, 0, 0, 1, 1, 1, 2, 3, 3, 4, 4, 3, 3, 2, 2, ...RARETE2];
