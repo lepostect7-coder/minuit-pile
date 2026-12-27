@@ -14,7 +14,9 @@ export const niveauDe = xp => Math.min(NIVEAUX_MAX, Math.floor(xp / XP_NIVEAU));
 export const APRES = { skin: 15, xp: 100, premiere: 24, nombre: 10 };
 export const xpApres = xp => Math.max(0, xp - NIVEAUX_MAX * XP_NIVEAU);
 // Les deux versions du Pass. Aucune n'est en vente. direct : les tenues données dès l'achat. bonus : pièces de fin de partie et XP.
-export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, mystere: false }, premium: { direct: [34, 35, 36], bonus: 1.5, mystere: true } };
+export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, mystere: false, pieces: 500, gongs: { tous: 25, nombre: 100 } }, premium: { direct: [34, 35, 36], bonus: 1.5, mystere: true, pieces: 1000, gongs: { tous: 5, nombre: 100 } } };
+// Les Gongs posés sur la rangée du haut, en plus du cadeau de la case : tous les 25 niveaux (normal) ou tous les 5 (premium).
+export const gongsDe = (v, n) => { const g = VERSIONS[v]?.gongs; return g && n % g.tous === 0 ? g.nombre : 0; };
 // Le cadeau mystère du premium : un skin ou une tenue de la boutique qu'on n'a pas, tous la même chance. Rien ne manque ? Des pièces.
 export const MYSTERE_PIECES = 400;
 // Les saisons du Pass. Un skin ou une tenue n'appartient qu'à une seule saison, pour toujours. Nouvelle saison : ajouter une ligne, ne jamais en modifier une vieille.

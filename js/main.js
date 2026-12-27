@@ -3,7 +3,7 @@ import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansL
 import { Partie, PERSOS, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire } from './regles.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI } from './emotes.js';
-import { NIVEAUX_MAX, PAR_PAGE, XP_NIVEAU, XP, lot, niveauDe, SKIN_ACHAT, APRES, xpApres, VERSIONS, MYSTERE_PIECES, SAISON, SAISONS, saisonDe } from './passe.js';
+import { NIVEAUX_MAX, PAR_PAGE, XP_NIVEAU, XP, lot, niveauDe, SKIN_ACHAT, APRES, xpApres, VERSIONS, MYSTERE_PIECES, SAISON, SAISONS, saisonDe, gongsDe } from './passe.js';
 import { PRIX_TENUES, PRIX_SKINS, CRIS, REPOS_CRI, packsDuJour, skinsDuJour, jourDe } from './boutique.js';
 import { refaireSol } from './dessin.js';
 import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, casier3D, victoire3D, dessus, angleVigie, flecheCourant } from './scene3d.js';
@@ -12,7 +12,7 @@ import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
 
 const $ = i => document.getElementById(i), toile = $('toile'), ctx = toile.getContext('2d');
-const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, remise: 2, ancien: null, stats: {}, passe: { xp: 0, pris: [], or: false, prisOr: [], apres: [] }, base: 64 };
+const moi = { nom: '', perso: 0, tenue: 0, cam: 1, dif: 1, bots: 3, pieces: 0, gongs: 0, danses: [0], habits: [], portees: [], skins: [], bruits: [], cri: -1, remise: 2, ancien: null, stats: {}, passe: { xp: 0, pris: [], or: false, prisOr: [], apres: [], recu: 0 }, base: 64 };
 const aMoiSkin = i => PRIX_SKINS[i] === 0 || moi.skins.includes(i);
 // Une tenue s'achète pour un seul skin. Son numéro : skin * 64 + tenue. `portees` retient la tenue de chaque skin.
 const aMoiTenue = (i, p = moi.perso) => PRIX_TENUES[i] === 0 || moi.habits.includes(p * 64 + i);
@@ -26,7 +26,8 @@ try {
   // Remise à zéro demandée par Iwan le 26 décembre : pièces, skins, tenues, emotes et bruits, une seule fois par joueur.
   // Ce qu'il avait reste noté dans `ancien`, sans être utilisé : on peut donc le rendre.
   if (g.remise !== 2) { const { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris } = g; Object.assign(g, { ancien: { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris }, pieces: 0, danses: [0], emotes: [], habits: [], tenues: [], skins: [], bruits: [], cris: [] }); }
-  { const l = (q, n) => Array.isArray(q) ? [...new Set(q.filter(k => Number.isInteger(k) && k > 0 && k <= n))] : [], q = g.passe || {}; moi.passe = { xp: Math.max(0, Math.min(999999, q.xp | 0)), pris: l(q.pris, NIVEAUX_MAX), or: q.or === true ? 'normal' : VERSIONS[q.or] ? q.or : false, mystere: q.mystere === true, vitrine: q.vitrine === 3 ? 3 : 0, prisOr: l(q.prisOr, NIVEAUX_MAX), apres: l(q.apres, APRES.nombre) }; }
+  { const l = (q, n) => Array.isArray(q) ? [...new Set(q.filter(k => Number.isInteger(k) && k > 0 && k <= n))] : [], q = g.passe || {}; moi.passe = { xp: Math.max(0, Math.min(999999, q.xp | 0)), pris: l(q.pris, NIVEAUX_MAX), or: q.or === true ? 'normal' : VERSIONS[q.or] ? q.or : false, mystere: q.mystere === true, vitrine: q.vitrine === 4 ? 4 : 0, recu: Math.max(0, Math.min(1000, q.recu | 0)), prisOr: l(q.prisOr, NIVEAUX_MAX), apres: l(q.apres, APRES.nombre) }; }
+  moi.gongs = Math.max(0, Math.min(999999, g.gongs | 0));
   for (const k of ['parties', 'manches', 'tenues', 'prises']) moi.stats[k] = Math.max(0, g.stats?.[k] | 0); // tenues : manches jamais trouvé ; prises : joueurs attrapés
   if (g.base !== 64 && Array.isArray(g.habits)) g.habits = g.habits.map(k => (k >> 4) * 64 + (k & 15)); // Avant, il n'y avait que 16 tenues possibles.
   moi.ancien = g.ancien && typeof g.ancien === 'object' ? g.ancien : null;
@@ -197,7 +198,7 @@ const essai = { role: 1 };
 // Les pièces et les emotes. Tout est gardé sur l'appareil.
 let finies = 0, surScene = false; const gestes = new Map(), bouger = i => { apercu = { e: i, t: performance.now() / 1000 }; };
 const touche = (nom, f, sous) => { const b = document.createElement('button'); b.className = 'petit'; b.append(nom); if (sous) { const p = document.createElement('small'); p.textContent = sous; b.append(p); } b.addEventListener('click', f); return b; };
-function montrerPieces() {
+function montrerPieces() { $('mesGongs').textContent = moi.gongs;
   document.querySelectorAll('.bourse b').forEach(b => { b.textContent = moi.pieces; });
   $('mesEmotes').replaceChildren(...moi.danses.map(i => touche(EMOTES[i].nom, () => bouger(i))));
   $('emotes').firstElementChild.replaceChildren(...moi.danses.map(i => touche(EMOTES[i].nom, () => { cmd.e = (Math.floor(cmd.e / 16) + 1) * 16 + i; envoi = 0; })));
@@ -265,6 +266,7 @@ function caseLot(r, k) {
   const R = RANGS[r], b = document.createElement('button'), c = R.lot(k), pris = R.pris().includes(k), ouvert = R.ouvert(k), pret = ouvert && !pris, ferme = r === 'haut' && !moi.passe.or || r === 'apres' && !aMoiSkin(APRES.skin); b.className = 'case' + (pris ? ' pris' : pret ? ' pret' : '') + (ferme ? ' ferme' : '');
   b.setAttribute('aria-pressed', !!nuitVue && nuitVue[0] === r && nuitVue[1] === k); b.setAttribute('aria-label', `${r === 'haut' ? 'Rangée des Gongs, n' : 'N'}uméro ${k} : ${nomLot(c)}${pris ? ', pris' : pret ? ', à prendre' : ferme ? ', fermé' : ''}`);
   if (c[0] === 'P') { const q = document.createElement('small'); q.textContent = c.slice(1); b.append(dessinSvg('piece'), q); } else { const q = document.createElement('canvas'); q.width = 144; q.height = 162; q.getContext('2d').drawImage(imageLot(c), 0, 0, 144, 162); b.append(q); }
+  const g = r === 'haut' ? gongsDe(moi.passe.or || 'premium', k) : 0; if (g) { const s = document.createElement('i'); s.className = 'gongs'; s.append(dessinSvg('gong'), g); b.append(s); b.classList.add('double'); b.setAttribute('aria-label', b.getAttribute('aria-label') + `, et ${g} Gongs`); }
   if (ferme) { const v = dessinSvg('cadenas'); v.classList.add('verrou'); b.append(v); } b.addEventListener('click', () => { nuitVue = [r, k]; if (pret) prendreLot(r, k); else montrerPasse(); }); return b;
 }
 function montrerPasse() {
@@ -277,7 +279,7 @@ function montrerPasse() {
   $('pageAvant').disabled = pageNuit === 0; $('pageApres').disabled = pageNuit === pages - 1; $('pageNum').textContent = `Page ${pageNuit + 1} sur ${pages}`; $('versApres').className = 'petit' + (fini ? ' pret' : ''); $('versApres').hidden = apres; $('passeOr').hidden = apres; $('passeOr').firstChild.textContent = moi.passe.or ? 'Voir le Pass' : 'Obtenir le Pass'; $('mystereBtn').hidden = apres || !aMystere();
   const im = $('lotImage'), c = nuitVue && RANGS[nuitVue[0]].lot(nuitVue[1]); im.hidden = !c || c[0] === 'P'; if (!im.hidden) { const x = im.getContext('2d'); x.clearRect(0, 0, 144, 162); x.drawImage(imageLot(c), 0, 0, 144, 162); }
   let t = messageLot; messageLot = ''; if (!t && !c) t = apres ? aMoiSkin(APRES.skin) ? `Une variante de ${PERSOS[APRES.skin].nom} tous les ${APRES.xp} XP.` : `Des variantes de ${PERSOS[APRES.skin].nom}, le skin de la fin de la rangée des Gongs. Il te la faut pour les prendre.` : `Une manche : ${XP.manche} XP. Jamais trouvé : +${XP.survie}. Un joueur attrapé : +${XP.prise}. Partie finie : +${XP.partie}.`;
-  if (!t) { const [r, k] = nuitVue, R = RANGS[r]; t = `${nomLot(c)[0].toUpperCase()}${nomLot(c).slice(1)}. ` + (R.pris().includes(k) ? 'Déjà pris.' : r === 'haut' && !moi.passe.or ? 'Dans la rangée des Gongs, qui ouvre bientôt.' : r === 'apres' ? aMoiSkin(APRES.skin) ? `Encore ${k * APRES.xp - xa} XP.` : `Il te faut d’abord ${PERSOS[APRES.skin].nom}.` : `Encore ${k * XP_NIVEAU - xp} XP.`); }
+  if (!t) { const [r, k] = nuitVue, R = RANGS[r]; t = `${nomLot(c)[0].toUpperCase()}${nomLot(c).slice(1)}. ` + (R.pris().includes(k) ? 'Déjà pris.' : r === 'haut' && !moi.passe.or ? (gongsDe('normal', k) ? 'Et 100 Gongs. ' : gongsDe('premium', k) ? 'Et 100 Gongs avec le premium. ' : '') + 'Il te faut le Pass.' : r === 'apres' ? aMoiSkin(APRES.skin) ? `Encore ${k * APRES.xp - xa} XP.` : `Il te faut d’abord ${PERSOS[APRES.skin].nom}.` : (r === 'haut' && gongsDe(moi.passe.or, k) ? `Et ${gongsDe(moi.passe.or, k)} Gongs. ` : '') + `Encore ${k * XP_NIVEAU - xp} XP.`); }
   $('lotTexte').textContent = t;
 }
 // Déjà acheté à la boutique ? On donne la moitié de son prix en pièces, pour ne pas perdre le cadeau.
@@ -286,6 +288,7 @@ function prendreLot(r, k) {
   if (c[0] === 'P') { moi.pieces += i; messageLot = `+${i} pièces !`; }
   else if (c[0] === 'T' && PERSOS.every((q, p) => aMoiTenue(i, p))) { const v = (PRIX_TENUES[i] || 0) / 2; moi.pieces += v; messageLot = `Tu l’avais déjà : +${v} pièces à la place.`; }
   else { if (c[0] === 'T') PERSOS.forEach((q, p) => ajouter('habits', p * 64 + i)); else if (c[0] === 'v') ajouter('habits', APRES.skin * 64 + i); else ajouter('skins', i); messageLot = `À toi : ${nomLot(c)} ! C’est dans ton casier.`; }
+  const g = r === 'haut' ? gongsDe(moi.passe.or, k) : 0; if (g) { moi.gongs += g; messageLot += ` Et +${g} Gongs !`; }
   garder(); montrerPieces(); montrerPerso(); son.jouer(c[0] === 'P' ? 'point' : 'attrape', .8); montrerPasse();
 }
 const tournerPage = d => { const p = Math.max(0, Math.min((apres ? APRES.nombre : NIVEAUX_MAX) / PAR_PAGE - 1, pageNuit + d)); if (p === pageNuit) return; pageNuit = p; nuitVue = null; $('rangees').classList.remove('g', 'd'); void $('rangees').offsetWidth; $('rangees').classList.add(d > 0 ? 'd' : 'g'); montrerPasse(); };
@@ -300,24 +303,39 @@ $('passeOr').addEventListener('click', () => $('orInfo').showModal()); $('orOk')
 const fichePass = t => { const d = document.createElement('figure'), q = document.createElement('figcaption'), b = document.createElement('b'); b.textContent = t < 0 ? 'Mystère' : TENUES[t]; q.append(b); if (t < 0) { const p = document.createElement('span'); p.className = 'inconnu'; p.textContent = '?'; d.append(p); } else { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.quoi = t; d.append(c); } d.append(q); return d; };
 $('orNormal').replaceChildren(...VERSIONS.normal.direct.map(fichePass)); $('orPremium').replaceChildren(...[...VERSIONS.premium.direct, -1].map(fichePass));
 const habiller = l => l.querySelectorAll('canvas').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 144, 162); x.drawImage(c.quoi === 's' ? portrait(SKIN_ACHAT, false, 0) : portrait(moi.perso, false, c.quoi), 0, 0, 144, 162); });
-// Seulement sur la page de test privée : le premium est gratuit, pour voir ce que fait un achat. Sur le site public, rien ne s'achète.
+// Seulement sur la page de test privée : les deux Pass sont gratuits, pour voir ce que fait un achat. Sur le site public, rien ne s'achète.
+const offre = v => ({ normal: [$('prixNormal'), $('prendreNormal')], premium: [$('prixPremium'), $('prendrePremium')] })[v], dejaPris = v => moi.passe.or === 'premium' || moi.passe.or === v;
 function montrerOffres() {
-  const essai = surClaude(), a = moi.passe.or === 'premium', b = $('prendrePremium'); $('prixPremium').textContent = a ? 'Tu l’as' : essai ? 'Gratuit' : 'Prix à venir'; b.disabled = a || !essai; b.textContent = a ? 'Déjà à toi' : essai ? 'Prendre' : 'Pas encore en vente'; $('rendrePass').hidden = !(essai && a); habiller($('orInfo'));
+  const essai = surClaude(); for (const v in VERSIONS) { const [prix, b] = offre(v), a = dejaPris(v); prix.textContent = a ? 'Tu l’as' : essai ? 'Gratuit' : 'Prix à venir'; b.disabled = a || !essai; b.textContent = a ? 'Déjà à toi' : essai ? 'Prendre' : 'Pas encore en vente'; }
+  $('rendrePass').hidden = !(essai && moi.passe.or); habiller($('orInfo'));
 }
 $('passeOr').addEventListener('click', montrerOffres);
-$('prendrePremium').addEventListener('click', () => {
-  if (!surClaude() || moi.passe.or === 'premium') return; $('orInfo').close(); $('recu').className = 'fenetre'; $('recuTitre').textContent = 'Prendre le Pass premium ?'; $('recuTexte').textContent = 'Prix : gratuit.'; $('recuSkins').replaceChildren(); $('recuNon').textContent = 'Refuser'; $('recuOui').textContent = 'Confirmer'; $('recu').showModal();
-});
+// L'achat : on confirme, tout est donné et enregistré d'un coup, puis les cadeaux passent un par un.
+let achatPass = '', cadeaux = [], numero = -1;
+const figureSvg = (id, n) => { const d = document.createElement('figure'), q = document.createElement('b'); q.textContent = `+${n}`; d.append(dessinSvg(id), q); return d; };
+const figureSkin = quoi => { const d = document.createElement('figure'), c = document.createElement('canvas'); c.width = 288; c.height = 324; c.getContext('2d').drawImage(quoi === 's' ? portrait(SKIN_ACHAT, false, 0) : portrait(moi.perso, false, quoi), 0, 0, 288, 324); d.append(c); return d; };
+const figureMystere = () => { const d = document.createElement('figure'), s = $('mystereBoite').cloneNode(true); s.removeAttribute('id'); s.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); d.append(s); return d; };
+function demanderPass(v) {
+  if (!surClaude() || dejaPris(v)) return; achatPass = v; cadeaux = []; numero = -1; $('orInfo').close(); $('recuTitre').textContent = `Prendre le Pass ${v} ?`; $('recuTexte').textContent = 'Prix : gratuit.'; $('recuNombre').textContent = ''; $('recuSkins').replaceChildren(); $('recuNon').hidden = false; $('recuNon').textContent = 'Refuser'; $('recuOui').textContent = 'Confirmer'; $('recu').showModal();
+}
+function acheterPass(v) {
+  const avant = moi.passe.or, V = VERSIONS[v], neuves = V.direct.filter(t => !VERSIONS[avant]?.direct.includes(t)), pieces = V.pieces - moi.passe.recu, gongs = moi.passe.prisOr.reduce((s, k) => s + gongsDe(v, k) - gongsDe(avant, k), 0);
+  moi.passe.or = v; moi.passe.recu = V.pieces; moi.pieces += pieces; moi.gongs += gongs; donnerDirect(); garder(); messageLot = '';
+  cadeaux = [...(avant ? [] : [[`${PERSOS[SKIN_ACHAT].nom} !`, `Un skin du Pass, saison ${SAISON}. ${PERSOS[SKIN_ACHAT].mot}`, () => figureSkin('s')]]), ...neuves.map(t => [`Tenue ${TENUES[t]} !`, 'Pour tous tes skins.', () => figureSkin(t)]), [`${pieces} pièces !`, 'À dépenser à la boutique.', () => figureSvg('piece', pieces)], ...(gongs ? [[`${gongs} Gongs !`, 'Pour les niveaux que tu avais déjà pris.', () => figureSvg('gong', gongs)]] : []), ...(aMystere() ? [['Un cadeau mystère !', 'Tu l’ouvres maintenant ?', figureMystere]] : [])];
+  montrerPieces(); montrerPerso(); ouvrirPasse(); montrerMesSkins();
+}
+function montrerCadeau() {
+  const [titre, texte, figure] = cadeaux[numero], fin = numero === cadeaux.length - 1, m = fin && aMystere(); $('recuNombre').textContent = `${numero + 1} sur ${cadeaux.length}`; $('recuTitre').textContent = titre; $('recuTexte').textContent = texte; $('recuSkins').replaceChildren(figure()); $('recuNon').hidden = !m; $('recuNon').textContent = 'Plus tard'; $('recuOui').textContent = m ? 'Ouvrir' : fin ? 'Terminer' : 'Continuer'; son.jouer(numero ? 'pouf' : 'attrape', .8);
+}
+$('prendreNormal').addEventListener('click', () => demanderPass('normal')); $('prendrePremium').addEventListener('click', () => demanderPass('premium'));
 $('recuNon').addEventListener('click', () => $('recu').close());
 $('recuOui').addEventListener('click', () => {
-  if (moi.passe.or === 'premium') { $('recu').close(); return demanderMystere(); } if (!surClaude()) return;
-  moi.passe.or = 'premium'; donnerDirect(); garder(); messageLot = ''; const n = fichePass(0); n.querySelector('canvas').quoi = 's'; n.querySelector('b').textContent = PERSOS[SKIN_ACHAT].nom;
-  $('recuTitre').textContent = 'Pass premium, à toi !'; $('recuSkins').replaceChildren(n, ...[...VERSIONS.premium.direct, -1].map(fichePass)); [...$('recuSkins').children].forEach((d, i) => { d.style.animationDelay = `${.25 + i * .28}s`; setTimeout(() => $('recu').open && son.jouer('pouf', .6), 250 + i * 280); }); habiller($('recuSkins'));
-  $('recuTexte').textContent = `${PERSOS[SKIN_ACHAT].nom} et 3 tenues sont dans ton casier. La rangée du haut est ouverte. Il te reste un cadeau à ouvrir.`; $('recuNon').textContent = 'Plus tard'; $('recuOui').textContent = 'Ouvrir le cadeau'; $('recu').classList.add('eu'); son.jouer('attrape', .9); montrerPieces(); montrerPerso(); ouvrirPasse(); montrerMesSkins();
+  if (numero < 0) { if (!surClaude() || dejaPris(achatPass)) return $('recu').close(); acheterPass(achatPass); }
+  if (++numero < cadeaux.length) return montrerCadeau(); $('recu').close(); if (aMystere()) demanderMystere();
 });
-// Page de test : reprend tout ce que le Pass a donné, pour refaire l'achat. Les pièces et le cadeau mystère déjà gagnés restent.
+// Page de test : reprend tout ce que le Pass a donné, pour refaire l'achat. Les pièces des cases et le cadeau mystère déjà gagnés restent.
 function rendrePass() {
-  const { skins, tenues } = SAISONS[SAISON]; Object.assign(moi.passe, { or: false, prisOr: [], apres: [], mystere: false }); moi.skins = moi.skins.filter(s => !skins.includes(s)); moi.habits = moi.habits.filter(k => !tenues.includes(k & 63));
+  const { skins, tenues } = SAISONS[SAISON]; moi.pieces = Math.max(0, moi.pieces - moi.passe.recu); moi.gongs = 0; Object.assign(moi.passe, { or: false, prisOr: [], apres: [], mystere: false, recu: 0 }); moi.skins = moi.skins.filter(s => !skins.includes(s)); moi.habits = moi.habits.filter(k => !tenues.includes(k & 63));
   moi.portees = moi.portees.map((t, p) => aMoiTenue(t, p) ? t : 0); const p = aMoiSkin(moi.perso) ? moi.perso : 0; porter(p, moi.portees[p]); messageLot = ''; garder(); montrerPieces(); montrerPerso(); montrerPasse(); montrerMesSkins();
 }
 $('rendrePass').addEventListener('click', () => { if (!surClaude()) return; rendrePass(); $('orInfo').close(); ouvrirPasse(); });
@@ -352,7 +370,7 @@ function montrerMesSkins() {
 $('versMesSkins').addEventListener('click', () => { skinVu = moi.perso; va('mesSkins'); montrerMesSkins(); });
 $('ficheBouton').addEventListener('click', () => { const i = skinVu; if (aMoiSkin(i)) { porter(i, moi.portees[i] || 0); garder(); montrerPerso(); direQui(); return montrerMesSkins(); } if (PRIX_SKINS[i] === null) return ouvrirPasse(); if (!SKINS.includes(i)) return; va('accueil'); ouvrirOnglet('Boutique'); rayon = 'Skins'; vu = ''; montrerRayon(); essayer('s' + i); });
 // Sur la page de test privée d'Iwan : niveau 100 et pas de Pass, une fois, pour essayer l'achat. Jamais sur le site public.
-const montrerTout = () => { if (moi.passe.vitrine || !surClaude()) return; Object.assign(moi.passe, { vitrine: 3, xp: Math.max(moi.passe.xp, NIVEAUX_MAX * XP_NIVEAU + 4 * APRES.xp) }); rendrePass(); }; setTimeout(montrerTout, 0); setTimeout(montrerTout, 1500);
+const montrerTout = () => { if (moi.passe.vitrine || !surClaude()) return; Object.assign(moi.passe, { vitrine: 4, xp: Math.max(moi.passe.xp, NIVEAUX_MAX * XP_NIVEAU + 4 * APRES.xp) }); rendrePass(); }; setTimeout(montrerTout, 0); setTimeout(montrerTout, 1500);
 montrerPasse();
 $('refuser').addEventListener('click', () => $('achat').close());
 $('confirmer').addEventListener('click', () => {
