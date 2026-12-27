@@ -1,4 +1,4 @@
-// Les 50 skins de la deuxième fournée (numéros 32 à 81). Leurs modèles sont au même rang dans modeles2.js.
+// Les skins 32 à 106. Leurs modèles sont au même rang dans modeles2.js.
 // Des pouvoirs déjà connus, en paires inédites : aucun n'est plus fort qu'un skin gratuit.
 const PROIE = {
   deguise: ['Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], invisible: ['Invisible 4 secondes. Tes pas s’entendent encore.', 4], envol: ['Tu sautes par-dessus les murs et les meubles.', 0], leurre: ['Un faux toi part en courant à ta place.', 1.2],
@@ -69,5 +69,35 @@ export const PERSOS2 = [
   S('Grain', 'sablier', 'Ton temps est compté. Par lui.', 'flemme', 'Temps qui coule', 'rayons', 'Dernière minute'),
   S('Porcelaine', 'poupée réparée', 'Cassée 12 fois. Revenue 13.', 'leurre', 'Copie presque parfaite', 'ultrasons', 'Son de tasse'),
   S('Songe', 'mangeur de rêves', 'Dors. Il a faim.', 'rikiki', 'Petit rêve', 'aspire', 'Grande inspiration'),
+  // --- Troisième fournée (82 à 106) : cinq par rareté. Communs
+  S('Boulette', 'hamster', 'A tout gardé pour plus tard. Toi aussi, sûrement.', 'rikiki', 'Dans la sciure', 'roule', 'Tour de roue'),
+  S('Bouclette', 'mouton', 'Compte des humains pour s’endormir.', 'deguise', 'Gros coussin', 'bailler', 'Un mouton, deux moutons'),
+  S('Raoul', 'pigeon', 'Cette place était à lui. Ce pain aussi.', 'envol', 'Trottoir d’en face', 'crache', 'Cadeau du ciel'),
+  S('Globule', 'poisson rouge', 'A oublié la règle. Et la question.', 'bouclier', 'Double vitrage', 'aspire', 'Bocal qui tourne'),
+  S('Pincette', 'crabe', 'Marche de travers. Pense pareil.', 'leurre', 'Pas de côté', 'lasso', 'Pince-moi'),
+  // Épiques
+  S('Victoria', 'ananas', 'Sur une pizza ? Elle ne veut pas en parler.', 'semis', 'Tranches au sol', 'savon', 'Jus renversé'),
+  S('Castagne', 'kangourou', 'C’est le petit qui décide.', 'galop', 'Trois bonds', 'charge', 'Premier round'),
+  S('Blindé', 'tatou', 'En boule, il ne répond plus.', 'carapace', 'Mode ballon', 'flair', 'Museau au sol'),
+  S('Virgule', 'hippocampe', 'Nage debout. Question de classe.', 'encrier', 'Tempête de sable', 'chant', 'Appel du large'),
+  S('Pelote', 'lama', 'Crache d’abord, discute ensuite.', 'feutre', 'Chaussons de laine', 'crache', 'Dernier avertissement'),
+  // Mythiques
+  S('Vinyle', 'gramophone', 'Bloqué sur la même chanson depuis 1927.', 'leurre', 'Face B', 'chant', 'Le refrain'),
+  S('Camomille', 'théière', 'Bout très vite. Ne refroidit jamais.', 'trainee', 'Thé renversé', 'bailler', 'Tisane du soir'),
+  S('Grimoire', 'livre de sorts', 'Page 13, c’est toi.', 'invisible', 'Encre effacée', 'oreilles', 'Chut, il écoute'),
+  S('Hurlevent', 'loup-garou', 'Végétarien. Sauf un soir par mois.', 'grogne', 'Mauvaise lune', 'chant', 'Hurlement'),
+  S('Facette', 'boule disco', 'Toute la piste tourne autour d’elle.', 'eblouit', 'Mille reflets', 'roule', 'Piste libre'),
+  // Légendaires
+  S('Archipel', 'tortue-île', 'Des gens habitent dessus. Ne pas secouer.', 'carapace', 'Marée basse', 'aspire', 'Marée haute'),
+  S('Sakura', 'renarde à neuf queues', 'Neuf queues, zéro patience.', 'invisible', 'Pétale au vent', 'lueur', 'Feu follet'),
+  S('Heaume', 'armure vide', 'Il n’y a personne dedans. On a vérifié.', 'bouclier', 'Bouclier levé', 'charge', 'Pour le roi'),
+  S('Ritournelle', 'cheval de manège', 'Tourne en rond depuis cent ans. Adore ça.', 'galop', 'Tour gratuit', 'roule', 'Encore un tour'),
+  S('Pharos', 'phare', 'Dit aux bateaux où aller. Ils obéissent.', 'eblouit', 'Plein phare', 'sonar', 'Corne de brume'),
+  // Ultra nuits
+  S('Zénith', 'soleil', 'Se couche quand il veut.', 'retour', 'Le jour d’avant', 'lueur', 'Coup de soleil'),
+  S('Céleste', 'baleine des étoiles', 'A bu la mer. Trouve le ciel meilleur.', 'envol', 'Saut dans le ciel', 'aspire', 'Grande gorgée'),
+  S('Décembre', 'boule à neige', 'Ne la secoue pas. Elle se souvient de tout.', 'bouclier', 'Sous verre', 'froid', 'Tu l’as secouée'),
+  S('Kaléido', 'papillon cosmique', 'Un battement d’aile, et il pleut ailleurs.', 'feutre', 'Vol de velours', 'aspire', 'Petit ouragan'),
+  S('Bogue', 'erreur du jeu', 'N’est pas censé être ici. Toi non plus.', 'invisible', 'Introuvable', 'seisme', 'Le jeu a planté'),
 ];
-export const RARETE2 = [0, 1, 2, 3, 4].flatMap(r => Array(10).fill(r));
+export const RARETE2 = [...[0, 1, 2, 3, 4].flatMap(r => Array(10).fill(r)), ...[0, 1, 2, 3, 4].flatMap(r => Array(5).fill(r))];

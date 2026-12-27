@@ -265,14 +265,16 @@ const ronde = new THREE.CircleGeometry(14, 18).rotateX(-PI / 2), rondeM = new TH
 // --- Portraits : les personnages 3D photographiés pour les menus.
 const photos = new Map(); let studio;
 // Les skins à grandes ailes ou à grandes cornes : on recule un peu pour tout voir.
-const RECUL = { 53: 1.06, 56: 1.16, 57: 1.18, 58: 1.12, 62: 1.24, 63: 1.08, 69: 1.28, 71: 1.24, 72: 1.1, 75: 1.05, 76: 1.18, 77: 1.06, 78: 1.06, 81: 1.05 };
+const RECUL = { 53: 1.06, 56: 1.16, 57: 1.18, 58: 1.12, 62: 1.24, 63: 1.08, 69: 1.28, 71: 1.24, 72: 1.1, 75: 1.05, 76: 1.18, 77: 1.06, 78: 1.06, 81: 1.05, 92: 1.1, 93: 1.06, 94: 1.14, 96: 1.1, 97: 1.06, 98: 1.2, 100: 1.32, 101: 1.36, 102: 1.2, 103: 1.2, 105: 1.3, 106: 1.04 };
+// Les tenues à ailes, à grand chapeau ou à bâton : pareil.
+const RECUL_T = { 53: 1.04, 55: 1.04, 60: 1.14, 66: 1.34, 69: 1.14, 70: 1.1, 71: 1.22, 72: 1.1, 73: 1.14, 74: 1.16, 75: 1.16, 76: 1.06, 78: 1.18 };
 export function portrait(n, lampeAllumee = false, tenue = 0) {
   const cle = n + (lampeAllumee ? 'l' : '') + '/' + tenue; if (photos.has(cle)) return photos.get(cle);
   const im = document.createElement('canvas'); im.width = 288; im.height = 324; if (!rendu) return im;
   const avant = styleActuel; appliquer('dessin');
   if (!studio) { studio = new THREE.Scene(); const h = new THREE.HemisphereLight('#fff6e6', '#8a7a86', 2), d = new THREE.DirectionalLight('#fff', 2); d.position.set(-.5, .8, 1); studio.add(h, d); }
   const seul = typeof n === 'string', g = n === 'gardien' || n === 'dame' ? groupeGardien(n === 'dame') : seul ? doubler(meuble3D(n)) : acteur(n, tenue).g, a = seul ? null : dernier; appliquer(avant); if (a) { sc.remove(g); a.lan.visible = lampeAllumee; a.lan.children.forEach(e => { if (e.isSprite) e.visible = false; }); if (lampeAllumee) { a.bras[1].rotation.set(-1.15, 0, .1); a.lan.rotation.x = 1.15; } g.rotation.y = -.32; }
-  studio.add(g); const c = new THREE.PerspectiveCamera(24, 288 / 324, 10, 900); if (a) { const q = RECUL[n] || 1; c.position.set(0, 42, 172 * q); c.lookAt(0, 31 * q ** .6, 0); } else if (n === 'dame') { c.position.set(0, 74, 88); c.lookAt(0, 82, 0); } else if (n === 'gardien') { c.position.set(0, 82, 88); c.lookAt(0, 90, 0); } else if (n === 'horloge') { c.position.set(60, 90, 400); c.lookAt(0, 70, 0); } else { c.position.set(34, 44, 82); c.lookAt(0, 15, 0); }
+  studio.add(g); const c = new THREE.PerspectiveCamera(24, 288 / 324, 10, 900); if (a) { const q = Math.max(RECUL[n] || 1, RECUL_T[tenue] || 1); c.position.set(0, 42, 172 * q); c.lookAt(0, 31 * q ** .6, 0); } else if (n === 'dame') { c.position.set(0, 74, 88); c.lookAt(0, 82, 0); } else if (n === 'gardien') { c.position.set(0, 82, 88); c.lookAt(0, 90, 0); } else if (n === 'horloge') { c.position.set(60, 90, 400); c.lookAt(0, 70, 0); } else { c.position.set(34, 44, 82); c.lookAt(0, 15, 0); }
   rendu.setPixelRatio(1); rendu.setSize(288, 324, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(g);
   if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); if (photos.size > 60) photos.delete(photos.keys().next().value); return im;
 }

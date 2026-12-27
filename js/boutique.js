@@ -3,7 +3,9 @@
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 import { RARETE2 } from './persos2.js';
 import { BANNIERES } from './presentation.js';
-export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null];
+// Une tenue pour un skin : un seul numéro, skin * HAB + tenue. 128 tenues possibles.
+export const HAB = 128;
+export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500];
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.
 export const RARETES = [{ nom: 'Commun', p: 150, g: 100, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 250, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 500, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 900, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 1500, k: '#4fe0ff' }];
 export const RARETE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 4, 2, 2, 0, 0, 1, 1, 1, 2, 3, 3, 4, 4, 3, 3, 2, 2, ...RARETE2];
@@ -43,7 +45,12 @@ const THEMES = {
   13: ['Pack Enquête', 'Il a tout compris. Sauf où tu es.'], 14: ['Pack Armure', 'Très discret. À part le bruit.'], 15: ['Pack Pyramide', 'Trois mille ans, et toujours du style.'],
   37: ['Pack Platines', 'Trop fort pour se cacher.'], 38: ['Pack Apnée', 'Retiens ton souffle. Non, encore.'], 39: ['Pack Potager', 'Il cultive l’art de disparaître.'], 40: ['Pack Uppercut', 'Ça va faire bizarre demain matin.'], 41: ['Pack Dernier train', 'Le retard est de votre faute.'], 42: ['Pack Bandelettes', 'Ne tire pas sur le fil.'],
   43: ['Pack Drakkar', 'Il a ramé jusqu’ici. Sois gentil.'], 44: ['Pack Recommandé', 'Tu n’étais pas là. Il a laissé un avis.'], 45: ['Pack Essaim', 'Elles sont mignonnes. De loin.'], 46: ['Pack Planche', 'Le trottoir est à lui.'], 47: ['Pack Arène', 'Pouce en l’air, s’il te plaît.'],
-  48: ['Pack Chapiteau', 'Il dompte tout. Sauf les robots.'], 49: ['Pack Sommet', 'Parce que c’était là. Et que c’était haut.'], 50: ['Pack Justice', 'Personne ne sait qui c’est. C’est écrit dessus.'], 51: ['Pack Tarte à la crème', 'Très drôle. Un peu inquiétant.'], 52: ['Pack Atelier', 'Il en met partout. C’est voulu.'] };
+  48: ['Pack Chapiteau', 'Il dompte tout. Sauf les robots.'], 49: ['Pack Sommet', 'Parce que c’était là. Et que c’était haut.'], 50: ['Pack Justice', 'Personne ne sait qui c’est. C’est écrit dessus.'], 51: ['Pack Tarte à la crème', 'Très drôle. Un peu inquiétant.'], 52: ['Pack Atelier', 'Il en met partout. C’est voulu.'],
+  54: ['Pack Récré', 'Les devoirs attendront. Longtemps.'], 55: ['Pack Coup franc', 'Il s’entraîne à célébrer. Le reste, bof.'], 56: ['Pack Carte postale', 'Il fait beau. Il a pris 900 photos de son pied.'], 57: ['Pack Chantier', 'Fini la semaine prochaine. Depuis deux ans.'], 58: ['Pack Bouée', 'Le canard sait nager. Lui, on verra.'],
+  59: ['Pack Gros poisson', 'Il était grand comme ça. Il a filé.'], 60: ['Pack Abracadabra', 'Le lapin n’a rien signé.'], 61: ['Pack En garde', 'Un pour tous. Surtout pour lui.'], 62: ['Pack Dernier rang', 'Trop bruyant pour gagner. Il s’en fiche.'], 63: ['Pack Terre inconnue', 'Il est perdu. Il appelle ça explorer.'],
+  64: ['Pack Dernier tour', 'Freiner, c’est pour les autres.'], 65: ['Pack Labo', 'Ça ne devrait pas exploser. Normalement.'], 66: ['Pack Looping', 'Attache ta ceinture. Il n’y en a pas.'], 67: ['Pack Fausse note', 'Il fait des grands gestes. Ça a l’air de marcher.'], 68: ['Pack Grosses dents', 'Disparu depuis longtemps. Bien caché, donc.'],
+  69: ['Pack Petit nuage', 'Très gentil. Enfin, presque.'], 70: ['Pack Dernière heure', 'Il ne vient pas pour toi. Pas encore.'], 71: ['Pack Sous-bois', 'Il parle aux arbres. Ils répondent peu.'], 72: ['Pack Zéro degré', 'Laisse la porte fermée, merci.'], 73: ['Pack Fanfare', 'Tout un orchestre. Un seul cachet.'],
+  74: ['Pack Grand ciel', 'Il a mis la nuit entière sur ses épaules.'], 75: ['Pack Coup de foudre', 'Un parapluie ne servira à rien.'], 76: ['Pack Remontoir', 'Tourne la clé. Recule.'], 77: ['Pack Pleins feux', 'Pour se cacher, c’est la pire idée.'], 78: ['Pack Plein soleil', 'Il est minuit. Il s’en moque.'] };
 // Le numéro du jour, à l'heure de l'appareil : il change à minuit pile.
 export const jourDe = (d = new Date()) => Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 26)) / 864e5));
 // Le hasard du jour : tiré de la date, donc imprévisible d'un jour à l'autre, mais identique pour tous les joueurs.
@@ -59,7 +66,7 @@ export function skinsDuJour(jour) {
 export const TENUES_PAR_JOUR = 8;
 export function tenuesDuJour(jour) {
   const h = hasardDuJour(32452843 + jour * 17), mele = l => l.map(i => [h(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]), T = mele(PRIX_TENUES.map((p, t) => t).filter(t => PRIX_TENUES[t])), base = mele([0, 1, 2, 3, 4, 5, 6, 7]), autres = mele(PRIX_SKINS.map((p, i) => i).filter(i => i > 7));
-  return [...base.slice(0, 5), ...autres.slice(0, 3)].map((p, n) => p * 64 + T[n]).sort((a, b) => PRIX_TENUES[a & 63] - PRIX_TENUES[b & 63]);
+  return [...base.slice(0, 5), ...autres.slice(0, 3)].map((p, n) => p * HAB + T[n]).sort((a, b) => PRIX_TENUES[a % HAB] - PRIX_TENUES[b % HAB]);
 }
 export function packsDuJour(jour, prixBans, prixCins) {
   const payants = l => l.map((p, i) => i).filter(i => l[i]), T = payants(PRIX_TENUES), S = payants(PRIX_SKINS), E = payants(prixBans), V = payants(prixCins); let t = [], e = [], v = [], k = [];
