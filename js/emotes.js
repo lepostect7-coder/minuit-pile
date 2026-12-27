@@ -11,6 +11,14 @@ export const EMOTES = [
   { nom: 'Six-sept', prix: 120, geste: 1, son: 'sixsept', libre: 1, duree: 5.58, boucle: 1, texte: 'Personne ne sait pourquoi. Tout le monde le fait.' },
   { nom: 'Va pleurer !', prix: 200, geste: 10, son: 'vapleurer', libre: 1, duree: 6.6, texte: 'Elle est petite, elle est en colère, et c’est contre toi.' },
   { nom: 'Choqué', prix: 2000, geste: 11, son: 'choque', libre: 1, duree: 11.1, boucle: 1, premier: 1, texte: 'Tu deviens en or et le ciel vient te chercher. Avec elle, tu passes toujours devant.' },
+  { nom: 'Sieste', prix: 120, geste: 12, son: 'sieste', libre: 1, duree: 6.4, texte: 'Gagner, ça fatigue. Regarder les autres perdre aussi.' },
+  { nom: 'Fou rire', prix: 150, geste: 4, son: 'fourire', libre: 1, texte: 'Il rit de toi. Avec toi, si tu insistes.' },
+  { nom: 'Prout', prix: 150, geste: 13, son: 'prout', libre: 1, duree: 4.4, texte: 'C’était pas lui. C’est ce qu’il dit.' },
+  { nom: 'Statue', prix: 250, geste: 14, son: 'statue', libre: 1, duree: 4.6, texte: 'Un monument à ta gloire. Les pigeons sont fournis.' },
+  { nom: 'Solo de guitare', prix: 300, geste: 15, son: 'guitare', libre: 1, duree: 5, texte: 'Personne n’a demandé. Il joue quand même.' },
+  { nom: 'Bombe', prix: 800, geste: 16, son: 'bombe', libre: 1, duree: 6.2, texte: '3, 2, 1. Il aurait dû descendre à 2.' },
+  { nom: 'Mauvais sort', prix: 1000, geste: 17, son: 'sort', libre: 1, duree: 4.7, texte: 'Un sorcier l’a visé. Il voit tout plus grand maintenant.' },
+  { nom: 'Tapis rouge', prix: 1500, geste: 18, son: 'tapis', libre: 1, duree: 6, texte: 'Pas d’autographe, pas de question, pas par là.' },
 ];
 export const PREMIERE = EMOTES.findIndex(e => e.premier), dureeDe = i => EMOTES[i]?.duree || DUREE;
 const { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
@@ -93,12 +101,72 @@ const GESTES = [
     if (k > .1 && k < 1.5) fx.push([':QUOI ?!', 0, 70, 14, saute((k - .1) / 1.4, 18), -.06, 1 - doux((k - 1.1) / .4)]);
     const fl = sin(k * 1.9) * 3, tr = sin(k * 46) * (k < 1.2 ? .02 : .006 + dong * .012), mains = doux((k - 1.5) / 1.2);
     return { or, m: [[-9 - mains * 15, 37 - mains * 6 + fl, 15 - mains * 8], [9 + mains * 15, 37 - mains * 6 - fl, 15 - mains * 8]], y, rx: -.2 * monte, ry: monte * sin(k * .8) * .25 + part2 * 5, rz: tr + sin(k * 1.3) * .06 * monte, br: [-.12 * monte, 0, 0], j: [.25 * monte + sin(k * 2.2) * .16 * monte, .1 * monte - sin(k * 2.2) * .16 * monte], h: k < .4 ? 1 + .1 * doux(k / .15) : 1 + dong * .02, l: 1, fx, fb: [['choc', 0, 0, 0, 1]], queue: 3 };
+  },
+  // Sieste : il s'assoit, pique du nez, et la bulle gonfle à chaque ronflement.
+  (k, D) => {
+    const as = doux((k - .1) / .45) * doux((D - k) / .3), dort = k > .45 && k < 5.75, n = [.6, 2.3, 4.25].filter(q => k >= q).length, u = k - [0, .6, 2.3, 4.25][n], ron = n ? sin(min(1, u / 1.15) * PI) : 0, fx = [], fb = [];
+    if (dort) { fb.push(['dort', 0, 0, 0, 1]); fb.push(['bulle', 6, 33, 19, (2.6 + ron * 6.4) * doux((k - .5) / .3)]); for (let i = 0; i < 4; i++) { const p = part(k * .42 + i / 4); if (k < .6 + p) continue; fx.push([':Z', 14 + p * 19 + sin(p * 7) * 3, 44 + p * 30, 12, 7 + p * 12, -.2 + sin(p * 6) * .2, 1 - doux((p - .7) / .3)]); } if (n && u < 1) fx.push([':RON', -24, 52 + u * 9, 14, saute(u, 12), .14, 1 - doux((u - .7) / .3)]); }
+    if (k >= 5.75 && k < 6.05) fx.push(['eclat', 7, 31, 22, 26], [':POP', 20, 52, 18, saute((k - 5.75) / .3, 13), -.15]);
+    return { m: k > 5.75 ? [[-18, 50, 6], [18, 50, 6]] : [[-10, 12, 14], [10, 12, 14]], y: -7 * as + (k > 5.75 ? sin(min(1, (k - 5.75) / .5) * PI) * 10 : 0), j: [-1.45 * as, -1.45 * as], h: 1 + ron * .035, l: 1 + ron * .025, br: [dort ? .24 - ron * .16 : 0, 0, dort ? .17 - ron * .05 : 0], fx, fb };
+  },
+  // Prout : il vérifie que personne ne regarde, se penche, et fait comme si de rien n'était.
+  (k, D) => {
+    const e = env(k, .2, .3, D), pousse = doux((k - .55) / .25) * (1 - doux((k - 1.45) / .25)), v = k > .9 && k < 1.4 ? sin(k * 70) : 0, apres = doux((k - 1.7) / .3), fx = [];
+    if (k > .9) for (let i = 0; i < 9; i++) { const p = (k - .92 - i * .06) / (1.9 + i * .1); if (p < 0 || p > 1) continue; fx.push(['nuage', 13 + p * (22 + i * 3) + sin(p * 5 + i) * 3, 13 + p * (10 + i * 3.4), -9 + (i % 3) * 8, (11 + i % 3 * 5) * (.5 + p), i * .9 + p, .9 * (1 - doux((p - .55) / .45))]); }
+    if (k > .9 && k < 2) fx.push([':PROUT', 25, 38 + (k - .9) * 11, 16, saute((k - .9) / 1.1, 17), .12 + v * .05, 1 - doux((k - 1.65) / .35)]);
+    if (k > 2) { const p = part(k * .9); fx.push(['note', -14 - p * 12, 40 + p * 18, 16, 6 * e, sin(p * 6) * .3, 1 - doux((p - .6) / .4)]); }
+    if (k > 3 && k < 4.1) fx.push([':PAS MOI', -19, 68, 14, saute((k - 3) / 1.1, 11), .08, 1 - doux((k - 3.85) / .25)]);
+    const loin = k < .55 ? sin(k * 11) * .55 : -.55 * apres; return { m: k < 1.6 ? [[-14, 16, 9], [15, 17, 3]] : [[-7, 13, -9], [7, 13, -9]], rz: .24 * pousse + v * .03, y: 1.5 * pousse, x: -4 * pousse, ry: -.3 * pousse, j: [0, .8 * pousse], br: [.12 * pousse - .08 * apres, loin, apres * sin(k * 3) * .06], fx, fb: [k > .75 && k < 1.6 ? ['rit', 0, 0, 0, 1] : ['rien', 0, 0, 0, 0]] };
+  },
+  // Statue : la pierre le prend, un pigeon s'installe, puis tout craque.
+  (k, D) => {
+    const dur = k > .85 && k < 3.75, tr = (k > .35 && k < 1.35) || k > 3.3 && k < 3.75 ? sin(k * 60) * .025 : 0, fx = [], c = k - 3.75;
+    if (k > .3 && k < 1.6) for (let i = 0; i < 8; i++) { const p = part(k * 1.4 + i / 8), a = i * PI / 4; fx.push(['pouf', sin(a) * (15 + p * 13), 3 + p * 12 + (i % 3) * 9, cos(a) * 14 + 4, 4 + p * 6, i, (1 - p) * .9 * doux((1.6 - k) / .3)]); }
+    if (k > .7 && k < 3.9) fx.push(['socle', 0, 0, 0, doux((k - .7) / .25) * (1 - doux((k - 3.72) / .15))]);
+    if (k > 1.5 && k < 4.35) { const p = doux((k - 1.5) / .6), q = max(0, k - 3.6); fx.push(['pigeon', (1 - p) * 60 + q * 55, 60 + (1 - p) * 34 + q * 66 + (k > 2.2 && k < 3.5 ? abs(sin(k * 9)) * 1.2 : 0), 2, 1]); }
+    if (k > 2.4 && k < 3.3) fx.push([':ROU', 24, 74, 10, saute((k - 2.4) / .9, 11), -.1, 1 - doux((k - 3) / .3)]);
+    if (c > 0) { for (let i = 0; i < 16; i++) { const a = i * 2.4; fx.push(['caillou' + i % 2, sin(a) * (9 + c * (38 + i * 2)), 12 + (i % 5) * 9 + c * 48 - c * c * 130, cos(a) * (9 + c * 34) + 6, (3.4 + i % 3) * (1 - doux((c - .55) / .25))]); } if (c < .35) fx.push(['eclat', 0, 34, 22, 40 + c * 130, 0, 1 - c / .35]); }
+    const hop = c > 0 ? sin(min(1, c / .5) * PI) * 13 : 0, s = doux((k - .3) / .4); return { mat: dur ? 'pierre' : '', m: c > 0 ? [[-20, 52, 5], [20, 52, 5]] : [[-13, 20, 8], [13 + s * 7, 22 + s * 32, 9]], y: 6 * doux((k - .7) / .25) * (1 - doux(c / .5)) + hop, rz: tr, ry: -.25 * s * (c > 0 ? 0 : 1), br: [-.08 * s, 0, 0], j: [0, 0], fx, queue: dur ? .001 : 9 };
+  },
+  // Solo : chaque coup de médiator tombe sur une attaque de la guitare.
+  (k, D) => {
+    const A = [.3, 1.4, 1.85, 2.2, 2.5, 3.6, 4.05, 4.45, 4.75], n = A.filter(q => k >= q).length, b = k - (A[n - 1] ?? -9), coup = max(0, 1 - b / .28), e = env(k, .2, .25, D), fx = [], long = k > 2.6 && k < 3.6 ? sin((k - 2.6) * PI) : 0;
+    for (let i = 0; i < 7; i++) { const p = part(k * .7 + i / 7), s = i % 2 ? 1 : -1; if (k < p / .7) continue; fx.push(['note', s * (17 + p * 21 + i * 1.4), 28 + p * 44, 13, (6 + i % 3 * 2) * e, sin(p * 7 + i) * .35, 1 - doux((p - .65) / .35)]); }
+    if (coup > 0 && n) fx.push(['eclat', -7, 21, 27, 10 + (1 - coup) * 22, n, coup]); fx.push(['spot0', -46, 0, -30, e], ['spot1', 46, 0, -30, e]);
+    return { m: [[-7 + sin(k * 26) * 1.2, 20 - coup * 5 + (1 - coup) * 3, 21], [22, 34 + sin(k * 9) * 2, 15]], rz: .07 - long * .1 + sin(k * 6) * .05, rx: -.24 * long, y: coup * 4 + abs(sin(k * 8)) * 1.5, ry: -.12 + sin(k * 2) * .12, br: [-.1 - long * .16 + coup * .13, 0, sin(k * 8) * .06], j: [n % 2 ? -.5 * coup : 0, n % 2 ? 0 : -.5 * coup], fx, fb: [['guitare', 0, 0, 0, 1], long > .2 || k < .3 ? ['dort', 0, 0, 0, 1] : ['fronce', 0, 0, 0, 1]], queue: 12 };
+  },
+  // Bombe : elle gonfle à chaque bip, le compteur descend, et boum. Il retombe plein de suie, vexé, sans une égratignure.
+  (k, D) => {
+    const B = [.4, 1.15, 1.9], n = B.filter(q => k >= q).length, u = k - (B[n - 1] ?? 0), G = [.45, .75, 1.05, 1.4], g = G[max(0, n - 1)] + (n ? (G[n] - G[n - 1]) * doux(u / .22) : 0) * 1, b = k - 2.75, fx = [], r = 13 * (n ? g : .45 * doux(k / .2));
+    if (b < 0) { const pal = max(0, 1 - u / .3) * (n ? 1 : 0); fx.push(['bombe', 0, r * .95, 0, r * (1 + pal * .06 + (k > 2.35 ? sin(k * 60) * .05 : 0))]); fx.push(['eclat', r * .62, r * 2.05, r * .2, 8 + sin(k * 40) * 3, k * 9]); if (n && u < .72) fx.push([':' + (4 - n), n % 2 ? 36 : -36, 50, 20, saute(u / .72, 30 + n * 5), n % 2 ? .12 : -.12, 1 - doux((u - .55) / .17)]);
+      return { m: [[-15, 40 + sin(k * 30) * 2, 12], [15, 40 - sin(k * 30) * 2, 12]], y: r * 1.72 + pal * 5, rz: sin(k * (9 + n * 5)) * .06 * (1 + n * .5), br: [.16, 0, 0], j: [sin(k * 24) * .3, -sin(k * 24) * .3], fx, fb: [['choc', 0, 0, 0, 1]], queue: 22 }; }
+    if (b < .6) { fx.push(['boum', 0, 34, 26, 34 + doux(b / .16) * 74, b * .5, 1 - doux((b - .22) / .3)]); fx.push([':BOUM !', 0, 30, 40, saute(b / .6, 27), sin(b * 50) * .05, 1 - doux((b - .45) / .15)]); }
+    for (let i = 0; i < 14; i++) { const p = b / (1.5 + i % 4 * .3), a = i * 2.4; if (p > 1) continue; fx.push(['fumee', sin(a) * (10 + p * (34 + i % 3 * 9)), 8 + p * (22 + i % 5 * 11), cos(a) * (8 + p * 24) + 4, (8 + i % 3 * 4) * (.6 + p), i + p, .95 * (1 - doux((p - .5) / .5))]); }
+    const vol = b < 1.25, y = vol ? 22 * (1 - b / 1.25) + sin(b / 1.25 * PI) * 50 : 0, pose = b - 1.25, choc = pose > 0 ? max(0, 1 - pose / .25) : 0;
+    if (pose > 0) { for (let i = 0; i < 4; i++) { const a = k * 4 + i * PI / 2; fx.push(['etoile', sin(a) * 15, 63 + sin(a * 2) * 1.5, cos(a) * 11, 5]); } if (pose > .5 && pose < 1.5) { const p = pose - .5; fx.push(['fumee', p * 14, 33 + p * 16, 23, 5 + p * 6, p * 2, .9 * (1 - p)], [':KOF', 23, 48 + p * 8, 16, saute(p, 11), -.12, 1 - doux((p - .7) / .3)]); } }
+    return { mat: k < D - .35 ? 'suie' : '', m: vol ? [[-22, 48 + sin(k * 30) * 5, 4], [22, 48 - sin(k * 30) * 5, 4]] : [[-14, 11, 6], [14, 11, 6]], y, rz: vol ? doux(b / 1.25) * PI * 2 : sin(k * 5) * .07 * (1 - doux((pose - 1.2) / .6)), h: 1 - choc * .28, l: 1 + choc * .16, br: pose > .5 && pose < .75 ? [.2, 0, 0] : [0, 0, 0], j: vol ? [sin(k * 22) * .7, -sin(k * 22) * .7] : [0, 0], fx, fb: k < D - .35 ? [['choc', 0, 0, 0, 1]] : [], queue: 5 };
+  },
+  // Mauvais sort : une boule violette tombe du ciel, et il rétrécit d'un coup.
+  (k, D) => {
+    const I = 1.35, t0 = doux(k / I), b = k - I, petit = b < 0 ? 0 : doux(b / .3) * (1 - doux((k - (D - .55)) / .35)), G = 1 - petit * .66, fx = [];
+    if (b < 0) { const x = 46 * (1 - t0) * cos(k * 5), y = 150 - 106 * k / I, z = 30 * (1 - t0) * sin(k * 5) + 6; fx.push(['sortilege', x, y, z, 7 + sin(k * 30)]); for (let i = 1; i < 9; i++) { const q = max(0, k - i * .045), u = doux(q / I); fx.push(['magie', 46 * (1 - u) * cos(q * 5) + sin(i * 3) * 2, 150 - 106 * q / I, 30 * (1 - u) * sin(q * 5) + 6, 8 - i * .8, i + k * 3, 1 - i / 9]); } }
+    else { if (b < .5) fx.push(['cercle', 0, 34, 24, 20 + b * 170, 0, 1 - b / .5]); for (let i = 0; i < 16; i++) { const p = b / (.9 + i % 4 * .22), a = i * 2.4; if (p < 1) fx.push(['magie', sin(a) * (6 + p * 44), 30 + cos(a * 1.7) * 26 * p + p * 10, cos(a) * 20 * p + 8, (4 + i % 3 * 2) * (1 - p * .4), a + p * 4, 1 - doux((p - .5) / .5)]); } for (let i = 0; i < 6; i++) { const p = b / .8, a = i * PI / 3; if (p < 1) fx.push(['pouf', sin(a) * (8 + p * 22), 4 + p * 10, cos(a) * 14 + 6, 5 + p * 7, i, .9 * (1 - p)]); } }
+    if (b > .45 && b < 1.6) fx.push([':HÉ !', 15, 32 + (b - .45) * 5, 16, saute((b - .45) / 1.15, 9), -.12, 1 - doux((b - 1.35) / .25)]); if (b > 1.75 && k < D - .5) fx.push([':REMETS-MOI', 0, 36 + abs(sin(k * 14)) * 3, 16, saute((b - 1.75) / 1.2, 8), sin(k * 20) * .04]);
+    const saut = b > .4 && k < D - .6 ? abs(sin(k * 14)) * 9 : 0; return { m: b < 0 ? [[-9, 34, 17], [11, 40, 15]] : [[-20, 46 + sin(k * 28) * 8, 9], [20, 46 - sin(k * 28) * 8, 9]], h: G * (b > 0 && b < .3 ? 1 + sin(b * 40) * .16 : 1), l: G * (b > 0 && b < .3 ? 1 - sin(b * 40) * .16 : 1), y: saut, br: [b < 0 ? -.2 * t0 : -.2 * petit, 0, 0], ry: b > 0 && b < .35 ? b / .35 * PI * 2 : 0, j: [sin(k * 14) * .5 * petit, -sin(k * 14) * .5 * petit], fx, fb: [[b < .45 ? 'choc' : 'fronce', 0, 0, 0, 1]], queue: 18 };
+  },
+  // Tapis rouge : la foule des deux côtés, les flashs, et lui au milieu qui prend la pose.
+  (k, D) => {
+    const e = env(k, .35, .35, D), fx = [['tapis', 0, .4, 0, e]], ph = k < 1.6 ? 0 : k < 3 ? 1 : k < 4.4 ? 2 : 3, u = k - [0, 1.6, 3, 4.4][ph], v = sin(k * 9);
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, l = i >> 1; fx.push([(s > 0 ? 'fanD' : 'fanG') + l, s * (38 + l * 17), abs(sin(k * (7 + i % 3) + i * 1.7)) * 4, 24 - l * 20, e]); const p = part(k * (1.7 + i % 3 * .33) + i * .37); if (p < .2 && k > .4) fx.push(['flash', s * (31 + l * 17), 30 + abs(sin(k * (7 + i % 3) + i * 1.7)) * 4, 36 - l * 20, 30 * (1 - p / .2) + 6, i, 1 - p / .25]); }
+    if (k > .5 && k < 5.5) { const p = part(k / 1.2), n = floor(k / 1.2); fx.push([[':PAR ICI !', ':WOUAH', ':UNE PHOTO !', ':PAR LÀ !'][n % 4], n % 2 ? 32 : -26, 66 + p * 5, 14, saute(p, 9), n % 2 ? .1 : -.1, 1 - doux((p - .7) / .3)]); }
+    const P = [{ m: [[-15, 15, 8 + v * 5], [15, 15, 8 - v * 5]], j: [v * .5, -v * .5], z: -30 + 30 * doux(k / 1.5), y: abs(v) * 2, rz: v * .05 }, { m: [[-14, 18, 5], [21 + v * 5, 52, 9]], ry: -.35, rz: -.05 }, { m: [[-13, 19, 7], [13, 19, 7]], ry: (u / 1.4) * PI * 2, y: 1 }, { m: [[-13, 19, 7], [7, 38, 21]], ry: .2, rz: .08, y: u < .3 ? sin(u / .3 * PI) * 6 : 0, br: [-.1, 0, 0] }][ph];
+    return { ...P, fx, fb: [['lunettes', 0, 0, 0, 1]], queue: 6 };
   }];
 // a : un personnage 3D posé en (x, z). emote : { e, t } ou rien. t : maintenant.
 export function poser(a, x, z, t, emote, ry = 0) {
   const D = emote && !emote.muet ? dureeDe(emote.e) : DUREE, k = emote ? t - emote.t : 99, g = k >= 0 && k < D ? GESTES[emote.muet ? 0 : EMOTES[emote.e]?.geste]?.(k, D) : null, { j = [0, 0], y = 0, x: dx = 0, z: dz = 0, rx = 0, rz = 0, h = 1, l = 1, br = [0, 0, g ? 0 : sin(t * 1.3 + a.n) * .03] } = g || {};
   a.g.visible = true; a.g.position.set(x + dx, y, z + dz); a.g.rotation.set(rx, ry + (g?.ry || 0), rz); a.g.scale.set(l, h, l);
-  a.epaules ??= a.bras.map(o => o.position.toArray()); const e = g ? doux(k / .22) * doux((D - k) / .22) : 0; a.or = !!g?.or;
+  a.epaules ??= a.bras.map(o => o.position.toArray()); const e = g ? doux(k / .22) * doux((D - k) / .22) : 0; a.or = !!g?.or; a.mat = g?.or ? 'or' : g?.mat || '';
   a.bras.forEach((o, i) => {
     const s = i ? 1 : -1, [px, py, pz] = a.epaules[i]; o.position.set(px, py, pz); if (!g?.m) { o.rotation.set(0, 0, s * (.22 + sin(t * 2.4 + a.n) * .06)); return; }
     // La main va exactement où le geste le demande : le bras pivote, et l'épaule suit si c'est trop loin.
