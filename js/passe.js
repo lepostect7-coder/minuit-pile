@@ -13,3 +13,7 @@ export const niveauDe = xp => Math.min(NIVEAUX_MAX, Math.floor(xp / XP_NIVEAU));
 // L'après-pass : une variante du skin de fin tous les 100 XP, une fois les 100 niveaux passés.
 export const APRES = { skin: 15, xp: 100, premiere: 24, nombre: 10 };
 export const xpApres = xp => Math.max(0, xp - NIVEAUX_MAX * XP_NIVEAU);
+// Les deux versions du Pass. Aucune n'est en vente. direct : les tenues données dès l'achat. bonus : pièces de fin de partie et XP.
+export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, mystere: false }, premium: { direct: [34, 35, 36], bonus: 1.5, mystere: true } };
+// Le cadeau mystère du premium : un skin ou une tenue de la boutique qu'on n'a pas, tous la même chance. Rien ne manque ? Des pièces.
+export const MYSTERE_PIECES = 400;

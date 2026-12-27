@@ -53,7 +53,8 @@ export const GADGETS = {
 };
 // Les tenues se portent avec n'importe quel personnage. Elles ne changent rien au jeu.
 export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon', 'Ninja', 'Fée', 'Disco', 'Samouraï', 'Pompier', 'Licorne', 'Démon', 'Roi de minuit',
-  'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée']; // Les dix dernières : les variantes de Séléné.
+  'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée', // De 24 à 33 : les variantes de Séléné.
+  'Horloger', 'Somnambule', 'Comète']; // Données dès l'achat du Pass.
 export const COURANT = 52;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.

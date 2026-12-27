@@ -38,7 +38,7 @@
       <div class="rang"><button id="inviterAmis">Inviter des amis<small>Tu crées la partie</small></button><button data-va="enligne">Rejoindre<small>Tu as un code</small></button></div>
       <button class="petit" data-va="aide">Règles du jeu</button>
     </div>
-    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
+    <div class="onglet boite" id="ongletSkins" role="tabpanel" hidden><button class="gros" id="versMesSkins">Mes skins<small id="mesSkinsEtat"></small></button><div class="tete"><h3>Tes emotes</h3></div><div class="rang glisse" id="mesEmotes"></div><h3 class="desBruits">Ton bruit</h3><div class="rang glisse desBruits" id="mesCris"></div><div id="vestiaire">
     <div id="choix"></div>
     <h3>Sa tenue</h3>
     <div id="tenues"></div>
@@ -69,8 +69,6 @@
       <div class="ligne"><span>Ton rôle</span><div class="rang choix2" id="essaiRole"><button class="petit" data-v="1">Caché</button><button class="petit" data-v="0">Chasseur</button></div></div>
       <div class="reglage"><span>Robots</span><div class="rang nbRobots"></div></div>
       <div class="reglage"><span>Difficulté</span><div class="rang niveaux"></div></div>
-      <label class="map"><span>Skin</span><select id="essaiPerso"></select></label>
-      <label class="map"><span>Tenue</span><select id="essaiTenue"></select></label>
       <label class="map"><span>Surprise</span><select id="essaiSurprise"><option value="">Aucune</option></select></label>
     </div>
     <div class="onglet boite" id="ongletBoutique" role="tabpanel" hidden>
@@ -125,8 +123,13 @@
   <div id="tableau"><button class="fleche" id="pageAvant" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="rangees"><div class="rangee haut" id="rangHaut"></div><div id="numeros"></div><div class="rangee bas" id="rangBas"></div></div>
     <button class="fleche" id="pageApres" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="versApres">Après-pass</button></div>
+  <div id="pied"><button class="petit" id="passeOr">Obtenir le Pass<span> des Nuits</span></button><p id="pageNum"></p><button class="petit" id="mystereBtn" hidden><span>Ouvrir mon cadeau </span>mystère</button><button class="petit" id="versApres">Après-pass</button></div>
   <div id="lotInfo"><canvas id="lotImage" width="144" height="162" hidden></canvas><p id="lotTexte" aria-live="polite"></p></div>
+</section>
+<section id="mesSkins" class="ecran" hidden>
+  <header><button class="petit" data-va="accueil">Retour</button><h2>Mes skins</h2><b id="mesSkinsNombre"></b></header>
+  <div id="ficheSkin" aria-live="polite"><canvas id="ficheImage" width="288" height="324"></canvas><div><h3 id="ficheNom"></h3><p id="ficheMot"></p><dl><dt>Caché</dt><dd id="ficheProie"></dd><dt>Chasseur</dt><dd id="ficheChasse"></dd></dl><div id="ficheAchat"><p class="prix" id="fichePrix"></p><button class="petit" id="ficheBouton"></button></div></div></div>
+  <div id="grilleSkins"></div>
 </section>
 <section id="enligne" class="ecran panneau" hidden>
   <div class="carte">
@@ -195,9 +198,13 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
-    <section class="offre"><h3>Abonnement normal</h3><div class="orSkins" id="orSkins"></div><ul><li>Toute la rangée des Gongs</li><li>Nox, la chauve-souris, tout de suite</li><li>8 tenues introuvables ailleurs</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
-    <section class="offre premium"><h3>Abonnement premium</h3><div class="orSkins" id="orPremium"></div><ul><li>Tout l'abonnement normal</li><li>Séléné, la vedette du Pass, sans attendre le niveau 100</li><li>2 tenues offertes pour un skin tiré au hasard</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
+    <section class="offre"><h3>Pass normal</h3><p class="sous">2 tenues tout de suite</p><div class="orSkins" id="orNormal"></div><ul><li>Toute la rangée des Gongs, avec 8 autres tenues introuvables ailleurs</li><li>Nox tout de suite, Lulu au niveau 50, Séléné au niveau 100</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
+    <section class="offre premium"><h3>Pass premium</h3><p class="sous">3 tenues et 1 cadeau mystère tout de suite</p><div class="orSkins" id="orPremium"></div><ul><li>Tout le Pass normal</li><li>1,5 fois plus de pièces à chaque partie finie</li><li>1,5 fois plus d'XP</li></ul><p class="prix">Prix à venir</p><button class="petit" disabled>Pas encore en vente</button></section>
   </div><div><button class="petit" id="orOk">Fermer</button></div></dialog>
+<dialog id="mystere" class="fenetre" aria-labelledby="mystereTitre"><h2 id="mystereTitre">Ouvrir mon cadeau mystère ?</h2>
+  <div id="scene"><i id="rayons2"></i><canvas id="mystereImage" width="288" height="324" hidden></canvas><svg id="mystereBoite" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#17131c" stroke-width="5" stroke-linejoin="round"><rect x="16" y="50" width="88" height="62" rx="6" fill="#d15fd3"/><path d="M52 50h16v62H52z" fill="#ffd95e"/><g id="couvercle"><rect x="9" y="32" width="102" height="22" rx="6" fill="#e58be6"/><path d="M52 32h16v22H52z" fill="#ffd95e"/><path d="M60 32C44 34 30 26 34 16s22-4 26 16c4-20 22-26 26-16s-10 18-26 16z" fill="#ffd95e"/></g><text x="60" y="98" text-anchor="middle" font-family="Ranchers,Impact,sans-serif" font-size="46" fill="#fffaf0" stroke-width="7" paint-order="stroke">?</text></g></svg></div>
+  <p id="mystereTexte" aria-live="polite"></p><details id="mystereListe"><summary>Ce qu'il peut y avoir dedans</summary><p></p></details>
+  <div><button class="petit" id="mystereNon">Plus tard</button><button class="petit" id="mystereOui">Ouvrir</button></div></dialog>
 <dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button></div></dialog>
 </body>
 </html>
