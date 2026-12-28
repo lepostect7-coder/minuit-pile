@@ -37,7 +37,7 @@
     <div class="onglet" id="ongletJeu" role="tabpanel">
       <div id="rangee"><button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button><button class="petit" id="versAmis">Mes amis<b id="amisPoint" hidden></b></button><button class="petit" id="versFeu" aria-label="Tes flammes"><canvas id="feuPetit" width="60" height="72"></canvas><b id="feuNombre">0</b></button></div>
       <button id="bulleMini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5.500 5.500 0 0 1 5.300 6.800l-.7 2.800a2.800 2.800 0 0 1-4.900 1L14.800 15H9.200l-1.900 2.600a2.800 2.800 0 0 1-4.900-1l-.7-2.800A5.500 5.500 0 0 1 7 7z" fill="currentColor"/><path d="M7.500 9.300v4M5.500 11.300h4" stroke="#d8578f" stroke-width="1.700" stroke-linecap="round"/><circle cx="15.500" cy="12.300" r="1.200" fill="#d8578f"/><circle cx="17.800" cy="10.300" r="1.200" fill="#d8578f"/></svg>Mini-jeux</button>
-      <div id="bulles"><button id="bulleJours" aria-label="Récompenses du jour"><span id="bulleQuoi"></span><small id="bulleTexte"></small><i></i><i></i></button></div>
+      <div id="bulles"><button id="bulleJours" aria-label="Récompenses du jour"><span id="bulleQuoi"></span><span id="bulleMots"><small id="bulleJour"></small><small id="bulleTexte"></small></span><i></i><i></i></button></div>
       <button class="gros" id="jouer">Jouer</button>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
       <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
@@ -161,15 +161,23 @@
 <div id="rideau" aria-hidden="true" hidden><i></i><i></i><b></b></div>
 <section id="amis" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Mes amis</h2><b id="amisCompte"></b></header>
-  <div id="amisPage"><div class="boiteA"><h3>Ton code</h3><div id="monCodeAmi"></div><div class="ajout"><button class="petit" id="codeEnvoyer">Envoyer mon code</button></div><p>Donne-le seulement à des gens que tu connais.</p>
-    <h3>Ajouter un ami</h3><form class="ajout" id="amiAjout"><input id="amiCode" type="text" maxlength="12" placeholder="Son code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de ton ami"><button class="petit">Ajouter</button></form><p id="amisAvis" aria-live="polite"></p><div id="amisAttente"></div></div>
-  <div class="boiteA"><div id="amisDemandes"></div><h3>Ta liste</h3><div id="amisListe"></div></div></div>
+  <div id="amisOnglets" role="tablist"><button role="tab" data-a="Liste" aria-selected="true">Ma liste</button><button role="tab" data-a="Demandes" aria-selected="false">Demandes d’amis<b id="demandesNb" hidden></b></button><button role="tab" data-a="Ajout" aria-selected="false">Ajouter un ami</button></div>
+  <div id="amisPage">
+    <div class="boiteA" data-a="Liste"><div id="amisListe"></div></div>
+    <div class="boiteA" data-a="Demandes" hidden><div id="amisDemandes"></div><h3 id="attenteTitre" hidden>Tes demandes envoyées</h3><div id="amisAttente"></div></div>
+    <div class="boiteA" data-a="Ajout" hidden><h3>Ton code</h3><div id="monCodeAmi"></div><div class="ajout"><button class="petit" id="codeEnvoyer">Envoyer mon code</button></div><p>Donne-le seulement à des gens que tu connais.</p>
+      <h3>Le code de ton ami</h3><form class="ajout" id="amiAjout"><input id="amiCode" type="text" maxlength="12" placeholder="Son code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code de ton ami"><button class="petit">Ajouter</button></form></div>
+    <p id="amisAvis" aria-live="polite"></p></div>
 </section>
 <div id="toast" role="alert" hidden><canvas width="96" height="108"></canvas><p></p><div></div></div>
 <section id="defis" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Défis du jour</h2><b id="defisTemps"></b></header>
   <div id="defisListe"></div>
   <aside><h3>Exploits</h3><p>À faire une fois. Chacun donne une bannière.</p><div id="exploitsListe"></div></aside>
+</section>
+<section id="collectionTout" class="ecran" hidden>
+  <header><button class="petit" data-va="accueil">Retour</button><h2></h2><b></b></header>
+  <div id="grilleTout"></div>
 </section>
 <section id="mesSkins" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Tous les skins</h2><b id="mesSkinsNombre"></b></header>
