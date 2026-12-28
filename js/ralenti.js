@@ -1,5 +1,5 @@
 // Le ralenti d'une capture : on garde les deux dernières secondes, on les rejoue lentement, et on se moque gentiment.
-import { OBJETS, rayon } from './monde.js';
+import { OBJETS, rayon, voit } from './monde.js';
 export const CHOC = 3; // Le moment où ça touche, dans les cinq secondes du ralenti.
 const RECUL = 1.5; let film = [];
 export const oublier = () => { film = []; };
@@ -15,10 +15,12 @@ function ou(id, avant) {
 }
 // u : secondes depuis le début du ralenti. Plus on approche du choc, plus c'est lent.
 export function moment(id, u) { const k = Math.min(1, u / CHOC); return ou(id, RECUL * (1 - k) ** 1.7); }
-// La caméra se met de côté, là où il y a de la place, et tourne un peu.
-export function angle(m, a, b) {
-  const d = Math.atan2(b.y - a.y, b.x - a.x), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; let mieux = -1, choix = d + 1.6;
-  for (const e of [1.5, -1.5, 1.05, -1.05, 2.2, -2.2, .4, -.4]) { const q = Math.min(170, rayon(m, x, y, d + e + Math.PI, 190)) - Math.abs(Math.abs(e) - 1.4) * 14; if (q > mieux) { mieux = q; choix = d + e; } } return choix;
+// La caméra se met là où on voit les deux, de côté si possible, sans mur ni gros meuble entre elle et eux.
+export function cadrage(m, a, b) {
+  const points = [[b, 90], [a, 60], [moment(b.id, 0), 70], [moment(b.id, 1.6), 60], [moment(a.id, 1.6), 40]].filter(q => q[0]); const s = Math.min(150, Math.hypot(a.x - b.x, a.y - b.y)), L = Math.atan2(b.y - a.y, b.x - a.x), x = b.x + (a.x - b.x) * .42, y = b.y + (a.y - b.y) * .42, veut = 135 + s * .7; let mieux = -1e9, choix = { a: L + 1.5, d: 90 };
+  for (let i = 0; i < 32; i++) { const q = i * Math.PI / 16, d = Math.min(veut, rayon(m, x, y, q + Math.PI, veut + 20) - 16), X = x - Math.cos(q) * d, Y = y - Math.sin(q) * d, cote = Math.abs(Math.sin(q - L)); if (d < 40) continue;
+    const px = -Math.sin(q) * 15, py = Math.cos(q) * 15, note = d + points.reduce((n, [p, v]) => n + (voit(m, X, Y, p.x, p.y) ? v * .5 : 0) + (voit(m, X + px, Y + py, p.x + px, p.y + py) ? v * .4 : 0) + (voit(m, X - px, Y - py, p.x - px, p.y - py) ? v * .4 : 0), 0) + cote * 130 - m.objets.filter(o => !o.haut && Math.hypot(o.x - (x + X) / 2, o.y - (y + Y) / 2) < d * .42).length * 9; if (note > mieux) { mieux = note; choix = { a: q, d }; } }
+  return choix;
 }
 const TRAHI = { plante: 'Trahi par une plante', chaise: 'La chaise n’a rien pu faire', lampe: 'Caché derrière une lampe. Allumée.', vase: 'Un vase ne cache pas une oreille', caisse: 'Mal emballé', gramophone: 'Balancé par un gramophone', ours: 'L’ours a parlé', parapluies: 'Un parapluie, c’est contre la pluie', cheval: 'Le cheval est parti sans lui', ballons: 'Les ballons ont tout vu', popcorn: 'Mort de faim', tonneau: 'Le fond du tonneau', buste: 'Le buste avait une meilleure pose', crane: 'Il aurait dû se servir de sa tête', cactus: 'Caché contre un cactus. Aïe.', caddie: 'Passage en caisse', conserves: 'Mis en boîte', valise: 'Départ annulé', poubelle: 'Sorti les poubelles', champignon: 'Un champignon, c’est petit', buisson: 'Le buisson éternuait', pupitre: 'Au tableau !', squelette: 'Le squelette faisait moins de bruit', cartable: 'Zéro de conduite', chandelier: 'Éclairé à la bougie', balai: 'Balayé', theiere: 'L’heure du thé', poire: 'Pris pour une poire', bouee: 'Même la bouée a coulé', mouette: 'La mouette rigole encore', sablier: 'Plus de sable, plus de temps', engrenage: 'Pris dans l’engrenage', clochette: 'Il s’est fait sonner les cloches', transat: 'Fin des vacances', telescope: 'Repéré à l’œil nu', lanterneau: 'Lui, une lumière ? Pas ce soir', meteorite: 'Tombé de haut' };
 // Le titre dépend de ce qui s'est vraiment passé. n : le même nombre donne le même titre partout.

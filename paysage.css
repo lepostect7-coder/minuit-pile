@@ -244,7 +244,7 @@
 #feuEssai{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:auto}#feuEssai[hidden]{display:none}
 
 /* Le ralenti, minuit et le treizième coup : deux bandes noires, un titre, et plus aucun bouton. */
-#jeu[data-film=oui] :is(#haut,#plan,#pause,#stick,.action,#fige,#annonce,#zoom,#regarde,#plus){visibility:hidden}
+#jeu[data-film=oui] :is(#haut,#plan,#pause,#stick,.action,#fige,#annonce,#zoom,#regarde,#plus,#carton,#depart){visibility:hidden}
 #film{position:absolute;inset:0;z-index:6;overflow:hidden}#film[hidden]{display:none}
 #film>i{position:absolute;left:0;right:0;height:11%;background:#0a0708;animation:bandeH .3s both}#film>i:first-child{top:0}#film>i+i{bottom:0;animation-name:bandeB}
 @keyframes bandeH{from{transform:translateY(-100%)}}@keyframes bandeB{from{transform:translateY(100%)}}
@@ -304,3 +304,9 @@
 /* Le trou noir d'essai, page de test seulement. */
 #trouNoir[hidden]{display:none}#trouNoir{order:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:clamp(74px,21vh,132px);padding:6px 8px;background:#0b0a1c;color:#ffd9a0;font:400 clamp(19px,5.2vh,34px)/1 Ranchers,Impact,sans-serif;white-space:nowrap}#trouNoir i{width:clamp(24px,8vh,52px);aspect-ratio:1;border-radius:50%;background:#000;box-shadow:0 0 0 3px #fff3c4,0 0 0 7px #ff9a3c,0 0 16px 9px #c2401c}
 @media(orientation:landscape){#ongletJeu:has(#trouNoir:not([hidden])){grid-template-columns:1.15fr .8fr .72fr 1fr}}
+
+/* Réagir pendant le ralenti. */
+#reagir{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:2;width:clamp(74px,17vh,120px);min-height:0;padding:0;border:0;background:none;box-shadow:none;animation:pense 1s infinite alternate ease-in-out}#reagir svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 #0008)}@keyframes pense{to{transform:translateX(-50%) translateY(-5px)}}#reagir[hidden],#smileys[hidden]{display:none}
+#smileys{position:absolute;right:calc(12px + var(--d));top:50%;transform:translateY(-50%);z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;border:4px solid #1d1a1c;border-radius:22px;background:#fffaf0;box-shadow:0 5px 0 #1d1a1c}#smileys button{width:clamp(50px,15vh,92px);min-height:0;padding:0;border:0;background:none;box-shadow:none}#smileys svg{display:block;width:100%;height:auto}#smileys .la{animation:saute2 .35s}@keyframes saute2{40%{transform:scale(1.35) rotate(-8deg)}}
+#reactions{position:absolute;inset:0;pointer-events:none}#reactions figure{position:absolute;margin:0;width:clamp(58px,17vh,120px);text-align:center;animation:flotte2 2.6s both}#reactions svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 #0008)}#reactions figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.2 Cabin,sans-serif;color:#fff6da;text-shadow:0 2px 0 #1d1a1c,0 0 6px #000}@keyframes flotte2{0%{opacity:0;transform:scale(.2) rotate(-20deg)}12%{opacity:1;transform:scale(1.15) rotate(6deg)}20%{transform:scale(1)}80%{opacity:1;transform:translateY(-22px) rotate(-4deg)}100%{opacity:0;transform:translateY(-44px)}}
+#film[data-genre=ralenti] p{bottom:1.6%;gap:2px}#film[data-genre=ralenti] b{font-size:clamp(25px,min(5vw,10vh),50px)}

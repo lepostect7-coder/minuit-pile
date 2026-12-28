@@ -1,7 +1,8 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
 import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
 import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, MINUIT, MANCHES } from './regles.js';
-import { noter, oublier, moment, angle, titre, CHOC } from './ralenti.js';
+import { SMILEYS, dessinSmiley } from './smileys.js';
+import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
 import { DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
 import { Robot, NIVEAUX } from './robots.js';
@@ -803,7 +804,7 @@ function salonAJour() {
 // L'hôte : fait entrer et sortir les joueurs, puis publie la photo.
 function tenirHote(t) {
   const la = lien.autres();
-  for (const a of la) { const e = a.etat; if (typeof e.n !== 'string') continue; absents.delete(a.id); let j = partie.joueurs.find(q => q.id === a.id); if (!j && ['attente', 'fin', 'match'].includes(partie.phase) && (partie.joueurs.length < MAX_JOUEURS || libererPlace())) j = partie.ajouter(a.id, e.n.slice(0, 10) || 'Ami', e.c, false, e.k, e.b, e.v, e.o, e.u); if (j) j.emo = e.o & 31; if (j && partie.phase === 'attente') { j.nom = partie.nomLibre(e.n.slice(0, 10) || 'Ami', j.id); j.perso = Math.max(0, Math.min(PERSOS.length - 1, e.c | 0)); j.tenue = Math.max(0, Math.min(TENUES.length - 1, e.k | 0)); j.ban = e.b & 127; j.cin = e.v & 63; j.sur = e.u & 255; } if (Array.isArray(e.i)) entrees.set(a.id, { mx: e.i[0], my: e.i[1], f: e.i[2], p: e.i[3], a: e.i[4], g: e.i[5], s: e.i[6], h: e.i[7], e: e.i[8], c: e.i[9] }); }
+  for (const a of la) { const e = a.etat; if (typeof e.n !== 'string') continue; absents.delete(a.id); let j = partie.joueurs.find(q => q.id === a.id); if (!j && ['attente', 'fin', 'match'].includes(partie.phase) && (partie.joueurs.length < MAX_JOUEURS || libererPlace())) j = partie.ajouter(a.id, e.n.slice(0, 10) || 'Ami', e.c, false, e.k, e.b, e.v, e.o, e.u); if (j) j.emo = e.o & 31; if (j && partie.phase === 'attente') { j.nom = partie.nomLibre(e.n.slice(0, 10) || 'Ami', j.id); j.perso = Math.max(0, Math.min(PERSOS.length - 1, e.c | 0)); j.tenue = Math.max(0, Math.min(TENUES.length - 1, e.k | 0)); j.ban = e.b & 127; j.cin = e.v & 63; j.sur = e.u & 255; } if (Array.isArray(e.i)) entrees.set(a.id, { mx: e.i[0], my: e.i[1], f: e.i[2], p: e.i[3], a: e.i[4], g: e.i[5], s: e.i[6], h: e.i[7], e: e.i[8], c: e.i[9], r: e.i[10] }); }
   // Une coupure de quelques secondes ne fait pas perdre sa place.
   for (const j of [...partie.joueurs]) if (!j.bot && j.id !== monId && !la.some(a => a.id === j.id)) { if (!absents.has(j.id)) absents.set(j.id, t); if (t - absents.get(j.id) < 5000) continue; partie.retirer(j.id); entrees.delete(j.id); if (lancee) annoncer(j.nom + ' est parti'); }
   if (lancee && partie.phase === 'fin' && partie.reste < 2 && partie.joueurs.length < MAX_JOUEURS) completer();
@@ -816,8 +817,8 @@ function tenirInvite(t) {
   if (h?.etat.s && h.etat.s !== photoAvant) { photoAvant = h.etat.s; const v = lire(h.etat.s); if (v) { vue = v; recu = t; } }
   if (t - recu > 2500 && t > attente) { attente = t + 2600; if (ecran === 'jeu') annoncer('Partie en pause…'); }
   if (t - recu > 45000) return accueil('Le créateur de la partie ne répond plus.');
-  const cle = [cmd.mx.toFixed(2), cmd.my.toFixed(2), cmd.f, cmd.p, (cmd.a ?? 9).toFixed(2), cmd.g, cmd.s, cmd.h, cmd.e, cmd.c].join();
-  if (cle !== cleEnvoi && t > envoi) { envoi = t + 45; cleEnvoi = cle; lien.publier({ i: [+cmd.mx.toFixed(2), +cmd.my.toFixed(2), cmd.f, cmd.p, cmd.a === null ? null : +cmd.a.toFixed(2), cmd.g, cmd.s, cmd.h, cmd.e, cmd.c] }); }
+  const cle = [cmd.mx.toFixed(2), cmd.my.toFixed(2), cmd.f, cmd.p, (cmd.a ?? 9).toFixed(2), cmd.g, cmd.s, cmd.h, cmd.e, cmd.c, cmd.r].join();
+  if (cle !== cleEnvoi && t > envoi) { envoi = t + 45; cleEnvoi = cle; lien.publier({ i: [+cmd.mx.toFixed(2), +cmd.my.toFixed(2), cmd.f, cmd.p, cmd.a === null ? null : +cmd.a.toFixed(2), cmd.g, cmd.s, cmd.h, cmd.e, cmd.c, cmd.r || 0] }); }
   if (!vue) return;
   if (vue.phase === 'attente') { if (ecran === 'jeu' || ecran === 'fin' || ecran === 'menuPause') { va('salon'); cleGens = ''; son.musique('menu'); } }
 }
@@ -847,6 +848,7 @@ function evenements(je) {
     else if (type === 'coup') { son.jouer('coup', loin, pan); if (d < 420) eff('coup', .22, Number(b) || 0); }
     else if (type === 'rate') { son.jouer('rate', loin, pan); eff('mot', 1, moiMeme ? 'Raté !' : 'Oups'); if (monde) for (const m of monde.objets) if (!m.haut && Math.hypot(m.x - x, m.y - y) < 50) m.secoue = 1; }
     else if (type === 'attrape' && vue.arret) { if (moiMeme) compter('prises'); }
+    else if (type === 'smiley') montrerSmiley(a, b | 0);
     else if (type === 'treize') { if (je?.vivant && je.eq === vue.eqChasse) compter('tenues'); }
     else if (type === 'minuit') { finies++; if (je) { compter('manches'); if (je.vivant && je.eq !== vue.eqChasse) compter('tenues'); } }
     else if (type === 'aiguille') { son.jouer('aiguille', moiMeme ? 1 : loin * .4, pan); if (moiMeme) { eff('mot', 1.2, 'Ding !'); annoncer('L’aiguille t’a dénoncé !'); } }
@@ -1007,8 +1009,8 @@ function dessinerPartie(t, dt) {
 
 // --- Les moments où tout s'arrête ---------------------------------------
 let film = null, nuit = null;
-function ouvrirFilm(genre, t, plus = {}) { film = { genre, t, fait: new Set(), ...plus }; $('jeu').dataset.film = 'oui'; const f = $('film'); f.dataset.genre = genre; f.hidden = false; ecrire('', '', ''); f.lastElementChild.hidden = mode !== 'solo' || genre === 'treize'; lacher(); }
-function finFilm() { film = null; $('jeu').dataset.film = ''; $('film').hidden = true; }
+function ouvrirFilm(genre, t, plus = {}) { film = { genre, t, fait: new Set(), ...plus }; $('jeu').dataset.film = 'oui'; const f = $('film'); f.dataset.genre = genre; f.hidden = false; ecrire('', '', ''); $('filmPasser').hidden = mode !== 'solo' || genre === 'treize'; lacher(); }
+function finFilm() { film = null; $('reagir').hidden = $('smileys').hidden = true; $('reactions').replaceChildren(); $('jeu').dataset.film = ''; $('film').hidden = true; }
 function ecrire(a, b, c) { const p = $('film').querySelector('p'); [a, b, c].forEach((x, i) => { p.children[i].textContent = x; }); p.dataset.la = ''; void p.offsetWidth; p.dataset.la = 'oui'; }
 // Le temps écoulé dans la scène. Chez l'hôte, c'est celui de la partie ; un invité compte tout seul, pour que l'image ne saccade pas.
 const passe2 = (t, total, r) => mode === 'invite' ? t - film.t : total - r;
@@ -1017,15 +1019,24 @@ $('film').addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !
 // Les cinq secondes après une capture : la scène rejouée de côté, des rires, et un titre. Ces rires-là ne rapportent rien.
 function dessinerRalenti(t, je, dt) {
   const [ia, ib] = vue.arret.qui, a = parId(ia), b = parId(ib); if (!a || !b) return; const n = vue.graine % 9973 + vue.manche * 7 + b.score + Math.round(b.x);
-  if (film?.cle !== ia + ib + vue.graine) { ouvrirFilm('ralenti', t, { cle: ia + ib + vue.graine, titre: titre(vue, monde, a, b, n), a: angle(monde, a, b) }); son.jouer('ralenti'); son.danger(0); son.tendre(0); ecrire('Ralenti', '', ''); }
+  if (film?.cle !== ia + ib + vue.graine) { ouvrirFilm('ralenti', t, { cle: ia + ib + vue.graine, titre: titre(vue, monde, a, b, n), ...cadrage(monde, a, b) }); $('film').classList.remove('choix'); $('smileys').hidden = true; $('reagir').hidden = false; son.jouer('ralenti'); son.danger(0); son.tendre(0); ecrire('Ralenti', '', ''); }
   const u = passe2(t, RALENTI, vue.arret.r), rire = (k, v) => son.reglages.cris !== false && son.jouer('cri' + k, v), pa = moment(ia, u) || { ...a, pas: 0 }, pb = moment(ib, u) || { ...b, pas: 0 }, touche = u >= CHOC;
   une('r1', u > 1.1, () => rire(1, .3));
   une('choc', touche, () => { son.jouer('paf', .9); son.jouer('attrape', .8); choc = .6; const p = replique(b.perso, 'pris', n); ecrire(`${ib === monId ? 'Tu es attrapé' : b.nom + ' est attrapé'}${ia === monId ? ` : +${vue.treize ? POINTS.treize : POINTS.prise} points` : ''}`, film.titre, p && `« ${p} »`); if (p) voix(b.perso, .5); });
   une('r2', u > CHOC + .25, () => rire(0, .85)); une('r3', u > CHOC + .6, () => rire(2, .6)); une('r4', u > CHOC + 1, () => rire(1, .7));
-  const x = (pa.x + pb.x) / 2, y = (pa.y + pb.y) / 2, k = Math.max(0, Math.min(1, (u - CHOC) / 1.9)), gens = [[a, pa], [b, pb]].map(([j, p]) => ({ id: 'film' + j.id, x: p.x, y: p.y, dir: p.dir, pas: p.pas, mv: touche ? 0 : p.mv, perso: j.perso, tenue: j.tenue, net: true, echelle: 1, chaud: .8, lampe: j.eq === vue.eqChasse, eff: '', alpha: p.eff === 'invisible' && !touche ? .4 : 1, objet: p.eff === 'deguise' && !touche ? p.dg : -1, moi: false, peur: j === b && u > CHOC - .9, nom: '' })); if (touche) Object.assign(gens[1], { envol: k * .8 });
+  const v = .42 * (1 - Math.max(0, Math.min(1, (u - CHOC + .4) / .8)) * .55), ec = Math.hypot(pa.x - pb.x, pa.y - pb.y), w = v * Math.min(1, 160 / (ec || 1)), x = pb.x + (pa.x - pb.x) * w, y = pb.y + (pa.y - pb.y) * w, k = Math.max(0, Math.min(1, (u - CHOC) / 1.9)), gens = [[a, pa], [b, pb]].map(([j, p]) => ({ id: 'film' + j.id, x: p.x, y: p.y, dir: p.dir, pas: p.pas, mv: touche ? 0 : p.mv, perso: j.perso, tenue: j.tenue, net: true, echelle: 1, chaud: .8, lampe: j.eq === vue.eqChasse, eff: '', alpha: p.eff === 'invisible' && !touche ? .4 : 1, objet: p.eff === 'deguise' && !touche ? p.dg : -1, moi: false, peur: j === b && u > CHOC - .9, nom: '' })); if (touche) Object.assign(gens[1], { envol: k * .11 });
   choc = Math.max(0, choc - dt * 1.8); const ef = touche ? [{ type: 'attrape', x: b.x, y: b.y, age: u - CHOC, duree: 2 }] : u > CHOC - .5 ? [{ type: 'coup', x: pa.x, y: pa.y, a: pa.dir, age: (u - CHOC + .5) * .4, duree: .22 }] : [];
-  const image = { zoom: 1.02 - .16 * Math.min(1, u / CHOC), choc, regle: '', courant: vue.courant, m: monde, t, cible: { x, y }, vise: { a: film.a + (u - 2.5) * .09, haut: .34 }, saute: u < .05, oeil: null, chasse: false, gens, traces: [], effets: ef, silhouettes: [], choses: vue.choses, mannequins: [], tout: true, reste: vue.reste, total: vue.treize ? TREIZE : monde.zone.duree || CHASSE, gardien: null, peur: 0, eff: '', fige: false, encre: [], main: null };
+  const image = { film: { d: film.d * (1.12 - .3 * Math.min(1, u / CHOC)), monte: k }, zoom: 1, choc, regle: '', courant: vue.courant, m: monde, t, cible: { x, y }, vise: { a: film.a + (u - 2.5) * .035, haut: .34 }, saute: u < .05, oeil: null, chasse: false, gens, traces: [], effets: ef, silhouettes: [], choses: vue.choses, mannequins: [], tout: true, reste: vue.reste, total: vue.treize ? TREIZE : monde.zone.duree || CHASSE, gardien: null, peur: 0, eff: '', fige: false, encre: [], main: null };
   const plat = monde.zone.style === 'cahier'; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
+}
+// La bulle aux trois petits points : on la touche, et on envoie un smiley que tout le monde voit.
+for (const n of ['reagir', 'smileys']) $(n).addEventListener('pointerdown', e => e.stopPropagation());
+$('reagir').addEventListener('click', () => { $('smileys').hidden = !$('smileys').hidden; });
+$('smileys').append(...SMILEYS.map((s, i) => { const b = document.createElement('button'); b.innerHTML = dessinSmiley(i); b.setAttribute('aria-label', s.nom); b.addEventListener('click', () => { cmd.r = (Math.floor((cmd.r || 0) / 16) + 1) * 16 + i; envoi = 0; b.classList.remove('la'); void b.offsetWidth; b.classList.add('la'); }); return b; }));
+let rangSmiley = 0;
+function montrerSmiley(id, i) {
+  const j = parId(id); if (!j || !SMILEYS[i] || $('reactions').children.length > 11) return; const f = document.createElement('figure'), n = document.createElement('figcaption'), k = rangSmiley++; f.innerHTML = dessinSmiley(i); n.textContent = id === monId ? 'Toi' : j.nom; f.append(n);
+  f.style.left = `${[4, 71, 17, 74, 8, 66][k % 6]}%`; f.style.top = `${[52, 48, 30, 26, 22, 60][k % 6]}%`; f.addEventListener('animationend', () => f.remove()); $('reactions').append(f); son.jouer(SMILEYS[i].son, id === monId ? .8 : .45);
 }
 // Les douze coups : l'horloge compte les dernières secondes. Le douzième tombe pile à zéro.
 const PAS = .45; let coupN = 0;
@@ -1046,7 +1057,7 @@ function dessinerMinuit(t, dt) {
   const u = passe2(t, MINUIT, vue.reste), A = ACTES; une('0', u > .1, () => { son.jouer('gong'); son.jouer('trou'); ecrire('', new Date().getHours() >= 6 && new Date().getHours() < 18 ? 'Il est midi' : 'Il est minuit', '12 heures pile. Pour de vrai.'); }); une('1', u > 4.2, () => ecrire('', '', '')); une('2', u > A.implose, () => son.jouer('implose'));
   A.coups.forEach((c, i) => une('c' + i, u > c, () => son.jouer('gong'))); une('3', u > A.chute, () => { son.jouer('chute'); ecrire('', '', ''); }); une('4', u > A.chute + 1.4, () => ecrire('Personne ne vient jamais ici', nuit.neuf.zone.nom, ''));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
-  const e = minuit3D(t, Math.min(u, A.fin), nuit.ancien, nuit.neuf, vue.joueurs, dt) || 0, blanc = Math.max(e * .55, u > A.fin - .35 ? (u - A.fin + .35) / .35 : 0); if (blanc > .02) { ctx.globalAlpha = Math.min(1, blanc); ctx.fillStyle = '#fff6da'; ctx.fillRect(0, 0, toile.width, toile.height); ctx.globalAlpha = 1; }
+  const e = minuit3D(t, Math.min(u, A.fin), nuit.ancien, nuit.neuf, vue.joueurs, dt) || 0, blanc = Math.max(e * .26, u > A.fin - .35 ? (u - A.fin + .35) / .35 : 0); if (blanc > .02) { ctx.globalAlpha = Math.min(1, blanc); ctx.fillStyle = '#fff6da'; ctx.fillRect(0, 0, toile.width, toile.height); ctx.globalAlpha = 1; }
 }
 function sortirDeLaNuit() { nuit = null; finFilm(); finNuit(); son.musique('partie'); }
 // --- Les personnages parlent : une bulle au-dessus de la tête, et une petite voix qui baragouine.

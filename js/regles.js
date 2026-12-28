@@ -11,6 +11,8 @@ export const estMinuit = (d = new Date()) => d.getHours() % 12 === 0 && d.getMin
 export const MANCHES = 6; // Une partie : six joueurs, six manches, chacun chasse une fois.
 // Deux maps pour la semaine : la première du lundi au jeudi, la seconde du vendredi au dimanche.
 export const secreteDuJour = (d = new Date()) => ZONES.findIndex(z => z.secrete === ([5, 6, 0].includes(d.getDay()) ? 'b' : 'a'));
+// Après la chute, chacun commence la manche là où il est tombé.
+export const atterrir = (i, n) => i * Math.PI * 2 / n + .4;
 const OUVERTES = ZONES.map((_, i) => i).filter(i => !ZONES[i].secrete);
 
 export const PERSOS = [
@@ -151,8 +153,8 @@ export class Partie {
     this.joueurs.forEach((j, i) => {
       Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [] });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
-      [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
-      j.dir = a;
+      const at = neuf ? atterrir(i, this.joueurs.length) : a; [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(at) * 74, 12.6 * T + Math.sin(at) * 74);
+      j.dir = at;
     });
     for (let k = 0; k < BOITES * W / 36; k++) this.boite();
     if (this.a('portails')) for (let k = 0; k < 6; k++) { const c = this.choses.filter(q => q.t === 'portail'), [x, y] = this.caseLoin(c, 240); this.poser('portail', x, y, 9999, k >> 1); }
@@ -274,7 +276,7 @@ export class Partie {
     if (this.phase === 'attente' || this.phase === 'match') return;
     this.voter(entrees); if (this.phase === 'match') return;
     // Tout s'arrête : le ralenti d'une capture, ou le silence avant le treizième coup. Le temps des pouvoirs s'arrête aussi.
-    if (this.arret > 0) { this.arret -= dt; this.temps -= dt; if (this.arret <= 0) { this.arret = 0; if (!this.joueurs.some(j => !this.chasse(j) && j.vivant)) this.finir(this.eqChasse); } return; }
+    if (this.arret > 0) { this.arret -= dt; this.temps -= dt; if (this.arretPour.length) this.reagir(entrees); if (this.arret <= 0) { this.arret = 0; if (!this.joueurs.some(j => !this.chasse(j) && j.vivant)) this.finir(this.eqChasse); } return; }
     if (this.phase === 'minuit') { if ((this.reste -= dt) <= 0) this.nouvelleManche(); return; }
     // Trois, deux, un : personne ne bouge, puis le chasseur commence à compter.
     if (this.phase === 'cache' && this.attend > 0) { const a = this.attend; this.attend = Math.max(0, a - dt); if (a > PRET && this.attend <= PRET) this.dire('debut', 0, 0); if (!this.attend) this.dire('partez', 0, 0); return; }
@@ -311,6 +313,13 @@ export class Partie {
     this.leurres = this.leurres.filter(l => l.r > 0);
     const proies = this.joueurs.filter(j => !this.chasse(j) && j.vivant);
     if (!proies.length && !this.arret) this.finir(this.eqChasse);
+  }
+  // Les smileys pendant le ralenti. Les robots en envoient aussi : le chasseur nargue, celui qui est pris râle.
+  reagir(entrees) {
+    for (const j of this.joueurs) {
+      if (j.bot) { if (j.smiley > 0 && this.arret < j.smiley) { j.smiley = -1; const l = j.id === this.arretPour[1] ? [2, 3, 3] : j.id === this.arretPour[0] ? [0, 1, 4] : [0, 0, 1, 5]; this.dire('smiley', 0, 0, j.id, l[Math.floor(this.r() * l.length)]); } continue; }
+      const v = nombre(entrees.get(j.id)?.r); if (j.vuR === undefined) j.vuR = v < 16 ? 0 : v - 16; if (v > j.vuR) { j.vuR = v; if (v % 16 < 6) this.dire('smiley', 0, 0, j.id, v % 16); }
+    }
   }
   // Le treizième coup : rare, et jamais deux fois de suite. Les cachés qui restent chassent le chasseur pendant 13 secondes.
   tireTreize() { if (this.sansFilm || !this.joueurs.some(j => j.eq === 0)) return false; if (this.forceTreize) return true; return this.manche - (this.dernierTreize ?? -9) > 2 && this.r() < 1 / 7; }
@@ -431,7 +440,7 @@ export class Partie {
     if (c.bulle > 0) { c.bulle = 0; j.fige = 1.2; j.eff = ''; j.effR = 0; this.dire('plop', c.x, c.y, j.id, c.id); return; }
     if (c.eff === 'carapace') { c.eff = ''; c.effR = 0; j.fige = 2; j.eff = ''; j.effR = 0; this.dire('toc', c.x, c.y, j.id, c.id); return; }
     c.vivant = false; c.eff = ''; c.effR = 0; c.mv = 0; this.marquer(j, this.treize ? POINTS.treize : POINTS.prise); this.dire('attrape', c.x, c.y, j.id, c.id);
-    if (!this.sansFilm && !this.arret) { this.arret = RALENTI; this.arretPour = [j.id, c.id]; }
+    if (!this.sansFilm && !this.arret) { this.arret = RALENTI; this.arretPour = [j.id, c.id]; for (const q of this.joueurs) if (q.bot) q.smiley = this.r() < (q === c || q === j ? .7 : .35) ? 1 + this.r() * 2.6 : -1; }
   }
   frapper(j) {
     j.coup = .7; this.dire('coup', j.x, j.y, j.id, +j.dir.toFixed(2));
