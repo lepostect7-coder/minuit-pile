@@ -781,6 +781,9 @@ $('listeMaps').append(...ZONES.map((z, i) => { const b = document.createElement(
 function montrerMap(i) { if (i !== mapVue) demo = null; mapVue = i; const z = ZONES[i]; $('mapVue').textContent = z.nom; $('mapRegle').textContent = `${z.genre}. ${z.consigne}`; [...$('listeMaps').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('ongletTest').scrollTop = 0; }
 // Page de test seulement : les maps secrètes, minuit et le treizième coup sans attendre.
 for (const [id, f] of [['essaiMinuit', P => { P.heure = () => true; P.avance = 4; }], ['essaiTreize', P => { P.forceTreize = true; P.presse = 9; }]]) $(id).addEventListener('click', () => { if (!surClaude()) return; enTest = true; reglerMap(mapVue); solo(1); f(partie); });
+// Le bouton « Trou noir » à côté de Jouer : seulement sur la page de test privée d'Iwan, jamais sur le site public. On y est en quelques secondes.
+$('trouNoir').addEventListener('click', () => { if (!surClaude()) return; coucher(); enTest = true; reglerMap(-1); solo(1); Object.assign(partie, { heure: () => true, avance: 2, attend: 1, reste: 2 }); });
+const montrerTrou = () => { $('trouNoir').hidden = !surClaude(); }; montrerTrou(); for (const n of [0, 600, 1500, 4000]) setTimeout(montrerTrou, n);
 function montrerSecrets() { const oui = surClaude(); $('essaisSecrets').hidden = !oui; ZONES.forEach((z, i) => { if (z.secrete) $('listeMaps').children[i].hidden = !oui; }); }
 montrerMap(0); $('lancerMap').addEventListener('click', () => { enTest = true; reglerMap(mapVue); solo(essai.role, $('essaiSurprise').value); });
 $('stop').addEventListener('click', () => { cmd.s = cmd.s ? 0 : 1; envoi = 0; va('jeu'); });
@@ -1040,7 +1043,7 @@ function silence(t, je) {
 // Minuit pour de vrai : le trou noir, l'espace, l'horloge, la chute.
 function dessinerMinuit(t, dt) {
   if (!nuit) { const g = vue.prochaine; nuit = { ancien: monde, neuf: partie?.prochain || faireMonde(g), t: t - Math.max(0, MINUIT - vue.reste) }; cadrer(monde.zone); ouvrirFilm('minuit', nuit.t); son.musique('silence'); son.danger(0); $('scene3d').style.visibility = ''; }
-  const u = passe2(t, MINUIT, vue.reste), A = ACTES; une('0', u > .1, () => { son.jouer('gong'); son.jouer('trou'); ecrire('', new Date().getHours() === 12 ? 'Il est midi' : 'Il est minuit', '12 heures pile. Pour de vrai.'); }); une('1', u > 4.2, () => ecrire('', '', '')); une('2', u > A.implose, () => son.jouer('implose'));
+  const u = passe2(t, MINUIT, vue.reste), A = ACTES; une('0', u > .1, () => { son.jouer('gong'); son.jouer('trou'); ecrire('', new Date().getHours() >= 6 && new Date().getHours() < 18 ? 'Il est midi' : 'Il est minuit', '12 heures pile. Pour de vrai.'); }); une('1', u > 4.2, () => ecrire('', '', '')); une('2', u > A.implose, () => son.jouer('implose'));
   A.coups.forEach((c, i) => une('c' + i, u > c, () => son.jouer('gong'))); une('3', u > A.chute, () => { son.jouer('chute'); ecrire('', '', ''); }); une('4', u > A.chute + 1.4, () => ecrire('Personne ne vient jamais ici', nuit.neuf.zone.nom, ''));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
   const e = minuit3D(t, Math.min(u, A.fin), nuit.ancien, nuit.neuf, vue.joueurs, dt) || 0, blanc = Math.max(e * .55, u > A.fin - .35 ? (u - A.fin + .35) / .35 : 0); if (blanc > .02) { ctx.globalAlpha = Math.min(1, blanc); ctx.fillStyle = '#fff6da'; ctx.fillRect(0, 0, toile.width, toile.height); ctx.globalAlpha = 1; }

@@ -300,3 +300,7 @@
 @media(orientation:landscape){#rayon:is(.rs,.rt) canvas{width:min(100%,116px)!important;height:auto}#ongletSkins :is(#choix,#tenues) canvas{width:min(100%,104px)!important;height:auto}}
 @media(orientation:landscape) and (max-height:480px){#rayon .caseTicket{padding:5px 4px;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:14px;min-height:64px}#rayon .caseTicket>svg{width:64px;height:48px;margin:0}#rayon .caseTicket small{margin:0}}
 @media(orientation:landscape) and (min-width:900px) and (min-height:600px){#rayon:is(.rs,.rt) canvas,#ongletSkins :is(#choix,#tenues) canvas{width:min(100%,150px)!important}}
+
+/* Le trou noir d'essai, page de test seulement. */
+#trouNoir[hidden]{display:none}#trouNoir{order:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:clamp(74px,21vh,132px);padding:6px 8px;background:#0b0a1c;color:#ffd9a0;font:400 clamp(19px,5.2vh,34px)/1 Ranchers,Impact,sans-serif;white-space:nowrap}#trouNoir i{width:clamp(24px,8vh,52px);aspect-ratio:1;border-radius:50%;background:#000;box-shadow:0 0 0 3px #fff3c4,0 0 0 7px #ff9a3c,0 0 16px 9px #c2401c}
+@media(orientation:landscape){#ongletJeu:has(#trouNoir:not([hidden])){grid-template-columns:1.15fr .8fr .72fr 1fr}}
