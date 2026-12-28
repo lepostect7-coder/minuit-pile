@@ -24,13 +24,16 @@ export function creerAmis({ moi, garder, etat, change, recu }) {
       if (!m || typeof m !== 'object' || ++g.recus > 600) return c.close(); g.t = Date.now(); if (m.k === 'la') return;
       if (m.k === 'salut') { if (!bonCode(m.de) || m.de === A().code || (g.code && g.code !== m.de)) return c.close(); g.code = m.de; g.autre = texte(m.n, 40); const v = liens.get(g.code); if (v && v !== g) { if (v.c.open && v.sur && frais(v)) return c.close(); v.c.close(); } liens.set(g.code, g); const a = ami(g.code); if (a) { if (a.neuf) dire(g, { k: 'oui', cle: a.cle, q: etat() }); dire(g, { k: 'preuve', p: await preuve(a.cle, g.autre, A().code) }); } if (A().attente.includes(g.code)) dire(g, { k: 'demande', q: etat() }); return; }
       if (!g.code) return; const a = ami(g.code);
-      if (m.k === 'preuve' && a) { if (m.p !== await preuve(a.cle, g.n, g.code)) return; g.sur = true; if (a.neuf) { a.neuf = 0; garder(); } dire(g, { k: 'etat', q: etat(), ou: etat().ou }); change(); return; }
+      if (m.k === 'preuve' && a) { if (m.p !== await preuve(a.cle, g.n, g.code)) return; g.sur = true; if (a.neuf) { a.neuf = 0; garder(); } dire(g, { k: 'etat', q: etat(), ou: etat().ou }); change(); recu('pret', a); return; }
       if (m.k === 'demande' && !a) { if (A().attente.includes(g.code)) { accepter(g.code, fiche(m.q)); return; } const D = A().demandes; if (g.demande || A().refus.includes(g.code)) return; g.demande = true; const d = { code: g.code, ...fiche(m.q) }, i = D.findIndex(x => x.code === g.code); if (i >= 0) D[i] = d; else if (D.length < MAX_DEMANDES) { D.push(d); recu('demande', d); } garder(); change(); return; }
       if (m.k === 'oui' && A().attente.includes(g.code) && /^[0-9a-f]{32}$/.test(m.cle)) { const f = fiche(m.q); A().attente = A().attente.filter(x => x !== g.code); if (a) a.cle = m.cle; else if (A().l.length < MAX_AMIS) A().l.push({ code: g.code, cle: m.cle, neuf: 0, ...f }); garder(); recu('ami', f); dire(g, { k: 'preuve', p: await preuve(m.cle, g.autre, A().code) }); g.n = secret(); dire(g, { k: 'salut', de: A().code, n: g.n }); change(); return; }
       if (!a || !g.sur) return;
       if (m.k === 'etat') { const f = fiche(m.q); g.etat = { ...f, ou: ['partie', 'salon'].includes(m.ou) ? m.ou : 'libre' }; if (['nom', 'perso', 'tenue', 'sur'].some(k => a[k] !== f[k])) { Object.assign(a, f); garder(); } change(); }
       else if (m.k === 'invite' && /^[A-Z]{4}$/.test(m.code)) { if (etat().ou === 'partie') return dire(g, { k: 'occupe' }); if (Date.now() - (g.inv || 0) < 4000) return; g.inv = Date.now(); recu('invite', a, m.code); }
       else if (m.k === 'occupe') recu('occupe', a);
+      // Un cadeau : on répond toujours, même s'il est déjà arrivé. L'autre le garde en réserve tant qu'il n'a pas la réponse.
+      else if (m.k === 'cadeau' && /^[0-9a-f]{16}$/.test(m.id) && /^[stbvne]\d{1,5}$/.test(m.c)) dire(g, { k: 'merci', id: m.id, r: recu('cadeau', a, m) });
+      else if (m.k === 'merci' && /^[0-9a-f]{16}$/.test(m.id)) recu('merci', a, { id: m.id, r: texte(m.r, 8) });
     });
     const fin = () => { if (liens.get(g.code) === g) { liens.delete(g.code); change(); } }; c.on('close', fin); c.on('error', fin); if (code) liens.set(code, g); return g;
   }
@@ -50,6 +53,7 @@ export function creerAmis({ moi, garder, etat, change, recu }) {
     ouvrir, chercher, accepter, refuser, statut: () => statut, enLigne: c => { const g = liens.get(c); return g?.sur && g.c.open && frais(g) ? g.etat || { ou: 'libre' } : null; },
     demander(code) { if (code === A().code) return 'C’est ton code à toi.'; if (!bonCode(code)) return 'Un code a 8 lettres, comme BATO-LUNE.'; if (ami(code)) return 'Vous êtes déjà amis.'; A().refus = A().refus.filter(c => c !== code); if (A().demandes.some(d => d.code === code)) { accepter(code); return ''; } if (A().attente.length >= 10) return 'Tu as déjà 10 demandes en attente.'; if (!A().attente.includes(code)) { A().attente.push(code); garder(); } const g = liens.get(code); if (g?.c.open) dire(g, { k: 'demande', q: etat() }); else appeler(code); change(); return ''; },
     annuler(code) { A().attente = A().attente.filter(c => c !== code); garder(); change(); }, retirer(code) { A().l = A().l.filter(a => a.code !== code); const g = liens.get(code); if (g) { liens.delete(code); g.c.close(); } garder(); change(); },
+    donner(code, id, c) { const g = liens.get(code); if (!g?.sur || !g.c.open) return false; dire(g, { k: 'cadeau', id, c }); return true; },
     inviter(code, partie) { const g = liens.get(code); if (!g?.sur || !g.c.open) return false; dire(g, { k: 'invite', code: partie }); return true; }, publier() { const q = etat(); for (const g of liens.values()) if (g.sur) dire(g, { k: 'etat', q, ou: q.ou }); }
   };
 }

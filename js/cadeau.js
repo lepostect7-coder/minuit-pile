@@ -1,0 +1,28 @@
+// Le paquet d'un cadeau reçu, en plein écran : il tombe, il gigote, on le touche, le ruban saute et la lumière sort.
+const { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2, N = '#1d1a1c', borne = v => max(0, min(1, v)), alea = n => { const v = sin(n * 91.7 + 17.3) * 43758.5; return v - Math.floor(v); };
+export const OUVRE = 1.25; // Combien de secondes entre le toucher et la révélation.
+const mot = (x, T, a, b, f, L, k) => { do { x.font = `400 ${f}px Ranchers,Impact,sans-serif`; f *= .95; } while (f > 9 && x.measureText(T).width > L); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = f * .24; x.strokeStyle = N; x.strokeText(T, a, b); x.fillStyle = k; x.fillText(T, a, b); };
+const boite = (x, a, b, l, h, r, k, e) => { x.beginPath(); x.roundRect(a, b, l, h, r); x.fillStyle = k; x.fill(); x.lineWidth = e; x.strokeStyle = N; x.stroke(); };
+// t : depuis l'arrivée. u : depuis le toucher, ou -1. de : qui l'envoie. reste : combien de cadeaux derrière celui-là.
+export function dessinerCadeau(x, l, h, t, u, de, reste) {
+  const m = min(l, h), cx = l / 2, sol = h * .82, s = m * .46, g = x.createRadialGradient(cx, h * .55, 0, cx, h * .55, Math.hypot(l, h) * .6); g.addColorStop(0, '#2b3a86'); g.addColorStop(.6, '#141c4a'); g.addColorStop(1, '#070b24'); x.fillStyle = g; x.fillRect(0, 0, l, h);
+  const k = u < 0 ? 0 : borne(u / OUVRE), secoue = u < 0 ? 0 : (1 - borne((u - .45) / .2)) * m * .012;
+  x.fillStyle = '#fff6d2'; for (let i = 0; i < 70; i++) { x.globalAlpha = .2 + .6 * abs(sin(t * 1.7 + i)); x.beginPath(); x.arc(alea(i) * l, alea(i + 50) * h, m * (.001 + alea(i + 7) * .003), 0, TAU); x.fill(); } x.globalAlpha = 1;
+  x.save(); x.translate(cx, sol - s * .45); x.rotate(t * .12); for (let i = 0; i < 12; i++) { x.globalAlpha = .07 + .5 * k; x.fillStyle = i % 2 ? '#ffd95e' : '#ff7fb0'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, l + h, i * TAU / 12, (i + .45) * TAU / 12); x.fill(); } x.restore(); x.globalAlpha = 1;
+  // Il tombe, rebondit, puis sursaute de temps en temps.
+  const c = t < .5 ? -(1 - (t / .5) ** 2) * h : -abs(sin((t - .5) * 7)) * m * .09 * Math.exp(-(t - .5) * 3.4), saut = u < 0 && t > 1.6 ? max(0, sin((t - 1.6) * 3.2)) ** 12 : 0, plat = t < .5 ? 0 : Math.exp(-(t - .5) * 7) * cos((t - .5) * 22) * .16;
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(cx, sol + s * .03, s * (.62 - saut * .1), s * .09, 0, 0, TAU); x.fill();
+  x.save(); x.translate(cx + sin(t * 80) * secoue, sol + c - saut * m * .05 + cos(t * 71) * secoue); x.rotate(saut * sin(t * 40) * .05); x.scale(1 + plat, 1 - plat); const e = s * .035, L = s * 1.02, H = s * .74;
+  boite(x, -L / 2, -H, L, H, s * .05, '#d9477f', e); x.save(); x.beginPath(); x.roundRect(-L / 2, -H, L, H, s * .05); x.clip(); x.fillStyle = '#b8336a'; for (let i = 0; i < 26; i++) { x.beginPath(); x.arc((i % 7 - 3) * L * .17 + (i / 7 & 1 ? L * .085 : 0), -H * .12 - Math.floor(i / 7) * H * .25, s * .024, 0, TAU); x.fill(); } x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(L * .3, -H, L * .2, H); x.restore();
+  x.fillStyle = '#ffd95e'; x.fillRect(-s * .085, -H, s * .17, H); x.lineWidth = e * .7; x.strokeStyle = N; x.strokeRect(-s * .085, -H, s * .17, H);
+  if (k > 0) { const q = x.createLinearGradient(0, -H, 0, -H - s * 2.4); q.addColorStop(0, `rgba(255,246,210,${k})`); q.addColorStop(1, 'rgba(255,217,94,0)'); x.fillStyle = q; x.beginPath(); x.moveTo(-L * .46, -H); x.lineTo(L * .46, -H); x.lineTo(L * (.5 + k * 1.1), -H - s * 2.4); x.lineTo(-L * (.5 + k * 1.1), -H - s * 2.4); x.fill(); }
+  // Le couvercle et son nœud s'envolent.
+  { const v = u < .45 ? 0 : u - .45; x.save(); x.translate(v * s * 1.5, -H - v * s * 4.6 + v * v * s * 2.4 - (u >= 0 && u < .45 ? abs(sin(u * 30)) * s * .05 : 0)); x.rotate(v * 3.4); boite(x, -L * .55, -s * .21, L * 1.1, s * .23, s * .04, '#ee5f95', e); x.fillStyle = '#ffd95e'; x.fillRect(-s * .1, -s * .21, s * .2, s * .23); x.lineWidth = e * .7; x.strokeRect(-s * .1, -s * .21, s * .2, s * .23);
+    for (const q of [-1, 1]) { x.save(); x.scale(q, 1); x.beginPath(); x.moveTo(0, -s * .24); x.bezierCurveTo(s * .12, -s * .56, s * .5, -s * .5, s * .36, -s * .27); x.bezierCurveTo(s * .3, -s * .18, s * .1, -s * .2, 0, -s * .24); x.fillStyle = '#ffd95e'; x.fill(); x.lineWidth = e; x.stroke(); x.beginPath(); x.moveTo(s * .1, -s * .3); x.quadraticCurveTo(s * .22, -s * .4, s * .29, -s * .34); x.lineWidth = e * .6; x.stroke(); x.restore(); }
+    // Le sceau : une petite horloge à 12 heures pile.
+    x.beginPath(); x.arc(0, -s * .26, s * .105, 0, TAU); x.fillStyle = '#fff6da'; x.fill(); x.lineWidth = e; x.stroke(); x.lineWidth = e * .8; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, -s * .26); x.lineTo(0, -s * .335); x.stroke(); x.restore(); }
+  x.restore();
+  if (u > .45) for (let i = 0; i < 60; i++) { const v = u - .45, a = -PI / 2 + (alea(i) - .5) * 2.4, w = m * (.7 + alea(i + 9) * 1.3), X = cx + cos(a) * w * v, Y = sol - H + sin(a) * w * v + v * v * m * .9; x.save(); x.translate(X, Y); x.rotate(t * 9 + i); x.fillStyle = ['#ffd95e', '#8fe6d2', '#ff7f9f', '#fff6d2'][i % 4]; x.fillRect(-m * .009, -m * .005, m * .018, m * .01); x.restore(); }
+  if (u < 0) { const a = borne((t - .7) / .3); x.globalAlpha = a; mot(x, 'Un cadeau pour toi !', cx, h * .1, m * .13, l * .9, '#ffd95e'); mot(x, `De la part de ${de}`, cx, h * .2, m * .07, l * .8, '#fff6da'); x.globalAlpha = a * (.7 + .3 * sin(t * 5)); mot(x, reste > 1 ? `Touche pour l’ouvrir. Il y en a ${reste}.` : 'Touche pour l’ouvrir', cx, h * .93, m * .06, l * .9, '#fff6da'); x.globalAlpha = 1; }
+  const f = borne((u - OUVRE + .3) / .3); if (f) { x.globalAlpha = f; x.fillStyle = '#fff6da'; x.fillRect(0, 0, l, h); x.globalAlpha = 1; }
+}
