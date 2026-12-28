@@ -4,6 +4,7 @@ import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, RECHARGE, MAX_JOUEURS
 import { SMILEYS, dessinSmiley } from './smileys.js';
 import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
+import { retrouver, ranger } from './memoire.js';
 import { DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI, PREMIERE, dureeDe } from './emotes.js';
@@ -19,7 +20,7 @@ import { chercherCode, propreCode } from './codes.js';
 import { attente as delaiRevele, aiguille, dessinerRevele, dessinerTout } from './revele.js';
 import { BANNIERES, CINEMATIQUES, banniere, carte } from './presentation.js';
 import { refaireSol } from './dessin.js';
-import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, photoEmote, filmerEmote, casier3D, victoire3D, dessus, angleVigie, flecheCourant, minuit3D, finNuit, ACTES, placeEcran, histoire3D, finHistoire, ceremonie3D } from './scene3d.js';
+import { preparer, taille3D, dessiner3D, alleger, mesure, portrait, photoEmote, filmerEmote, casier3D, victoire3D, dessus, angleVigie, flecheCourant, minuit3D, finNuit, ACTES, placeEcran, histoire3D, finHistoire, ceremonie3D, oublierPhotos } from './scene3d.js';
 import { ouvrir, nouveauCode, direct, surClaude } from './reseau.js';
 import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
@@ -37,8 +38,8 @@ const mesBruits = () => CRIS.map((c, i) => i).filter(i => !CRIS[i].prix || moi.b
 const donnerDirect = () => { if (!moi.passe.or) return; if (moi.passe.or === 'premium') moi.passe.xp = Math.max(moi.passe.xp, xpPour(NIVEAUX_OFFERTS)); if (!moi.skins.includes(SKIN_ACHAT)) moi.skins = [...moi.skins, SKIN_ACHAT].sort((a, b) => a - b); for (const t of VERSIONS[moi.passe.or].direct) for (let p = 0; p < PERSOS.length; p++) if (!moi.habits.includes(p * HAB + t)) moi.habits.push(p * HAB + t); moi.habits.sort((a, b) => a - b); }, bonusPass = () => VERSIONS[moi.passe.or]?.bonus || 1;
 const estVariante = t => APRES.tenues.includes(t), COMMUNES = TENUES.map((n, t) => t).filter(t => !estVariante(t));
 const porter = (p, t) => { moi.perso = p; moi.tenue = aMoiTenue(t, p) ? t : 0; moi.portees[p] = moi.tenue; };
-try {
-  const g = JSON.parse(localStorage.getItem('minuitpile') || '{}');
+const vus = { h: false, a: false }; function chargerMoi(texte) { try {
+  const g = JSON.parse(texte || '{}'); if (g.vuH) vus.h = true; if (g.vuA) vus.a = true;
   // Remise à zéro demandée par Iwan le 26 décembre : pièces, skins, tenues, emotes et bruits, une seule fois par joueur.
   // Ce qu'il avait reste noté dans `ancien`, sans être utilisé : on peut donc le rendre.
   if (g.remise !== 2) { const { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris } = g; Object.assign(g, { ancien: { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris }, pieces: 0, danses: [0], emotes: [], habits: [], tenues: [], skins: [], bruits: [], cris: [] }); }
@@ -57,26 +58,30 @@ try {
   const lire1 = (l, prix) => Array.isArray(l) ? prix.map((p, i) => i).filter(i => prix[i] !== 0 && l.includes(i)) : []; moi.skins = lire1(g.skins, PRIX_SKINS); donnerDirect(); moi.bruits = lire1(g.bruits, CRIS.map(c => c.prix)); moi.cri = mesBruits().includes(g.cri) ? g.cri : mesBruits()[0] ?? -1; son.reglages.cris = g.cris2 !== false; { const q = g.tickets || {}, e = (v, d = 0) => Number.isInteger(v) ? v : d; moi.tickets = { n: Math.max(0, Math.min(9999, e(q.n))), jour: e(q.jour, -1), essai: q.essai ? 1 : 0 }; const f = g.feu || {}, r = g.jours || {}, z = (v, a, b, d) => Math.max(a, Math.min(b, e(v, d))); moi.feu = { n: z(f.n, 0, 99999, 0), b: z(f.b, 0, BOUCLIERS_MAX, 0), j: z(f.j, -1, 99999, -1), max: z(f.max, 0, 99999, 0) }; moi.amis = lireAmis(g.amis); moi.codes = Array.isArray(g.codes) ? g.codes.filter(c => typeof c === 'string').slice(0, 500) : []; moi.jours = { j: 'p' in r ? z(r.j, -1, 99999, -1) : -1, p: z(r.p, 0, 9999, 0), n: z(r.n, 0, RECOMPENSES.length, 0) }; } moi.perso = Math.max(0, Math.min(PERSOS.length - 1, g.perso | 0)); if (!aMoiSkin(moi.perso)) moi.perso = 0; moi.portees = PERSOS.map((q, p) => { const t = Array.isArray(g.portees) ? g.portees[p] | 0 : p === moi.perso ? g.tenue | 0 : 0; return t > 0 && t < TENUES.length && aMoiTenue(t, p) ? t : 0; }); moi.tenue = moi.portees[moi.perso]; son.reglages.musique = g.musique !== false; son.reglages.sons = g.sons !== false; son.reglages.sursauts = g.sursauts !== false;
   // Les bannières et les emotes arrivées dans le Pass après coup : si la case était déjà prise, on les donne.
   for (const [l, or] of [[moi.passe.pris, false], [moi.passe.prisOr, moi.passe.or || 'premium']]) for (const k of l) { const c = lot(k, or), q = { b: 'bans', e: 'danses' }[c[0]], i = +c.slice(1); if (q && !moi[q].includes(i)) moi[q] = [...moi[q], i].sort((a, b) => a - b); }
-} catch { }
-const garder = () => { try { localStorage.setItem('minuitpile', JSON.stringify({ ...son.reglages, ...moi, cris2: son.reglages.cris })); } catch { } };
+} catch { } }
+document.documentElement.classList.add('reveil');
+chargerMoi(await retrouver((texte, bon) => { // La sauvegarde arrive en retard : on la prend, sauf si une partie a déjà commencé.
+  if (partie || lien || !['histoire', 'aide', 'accueil', 'feu'].includes(ecran)) return; bon(); chargerMoi(texte); vuHistoire ||= vus.h; vuAide ||= vus.a; if (conte) { conte = null; finHistoire(); } remplirMenus(); garder(); va('accueil'); }));
+document.documentElement.classList.remove('reveil');
+const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire, vuA: vuAide });
 
 // --- Écrans -------------------------------------------------------------
 let ecran = 'accueil', avant = 'accueil';
-function va(e) { son.couper(); if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran; ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'menuPause'].includes(e); if (e === 'accueil') { son.musique('menu'); montrerPasse(); montrerMesSkins(); montrerDefis(); montrerRoue(); montrerJours(); if (FEU_AUTO && !etatFeu(moi.feu, jourDe()).fait && premierePasse) return ouvrirFeu(); setTimeout(() => { if (ecran === 'accueil' && premierePasse && !document.querySelector('dialog[open]')) offrir(); }, 500); } if (e === 'defis') montrerDefis(); }
+function va(e) { son.couper(); if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran === 'histoire' || ecran === e ? 'accueil' : ecran; /* La cinématique est finie : y revenir laissait un écran vide. */ ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'menuPause'].includes(e); if (e === 'accueil') { son.musique('menu'); montrerPasse(); montrerMesSkins(); montrerDefis(); montrerRoue(); montrerJours(); if (FEU_AUTO && !etatFeu(moi.feu, jourDe()).fait && premierePasse) return ouvrirFeu(); setTimeout(() => { if (ecran === 'accueil' && premierePasse && !document.querySelector('dialog[open]')) offrir(); }, 500); } if (e === 'defis') montrerDefis(); }
 // La première fois, on passe par la règle du jeu avant de jouer.
 // La toute première fois, le jeu s'ouvre sur les trois images des règles.
 // L'histoire : au tout premier lancement, puis quand on veut depuis le menu.
-let vuHistoire = false, conte = null; try { vuHistoire = localStorage.getItem('minuitpile-histoire') === '1'; } catch { }
+let vuHistoire = vus.h, conte = null; try { vuHistoire ||= localStorage.getItem('minuitpile-histoire') === '1'; } catch { }
 function ouvrirHistoire(suite) { conte = { u: 0, joue: false, texte: -1, bruit: 0, suite }; va('histoire'); $('histTitre').hidden = true; $('histToucher').hidden = false; $('histPasser').textContent = 'Passer'; direConte(''); son.musique('silence'); }
 function direConte(m) { const b = $('histoire').querySelector('p b'); b.textContent = m; b.classList.remove('la'); void b.offsetWidth; b.classList.add('la'); }
 function finirHistoire() { if (!conte) return; const s = conte.suite; conte = null; finHistoire(); s(); }
 function dessinerHistoire(t, dt) {
-  const c = conte; if (!c) return; if (c.joue) c.u = Math.min(DUREE_HISTOIRE, c.u + dt); $('scene3d').style.visibility = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); histoire3D(t, c.u);
+  const c = conte; if (!c) return va('accueil'); if (c.joue) c.u = Math.min(DUREE_HISTOIRE, c.u + dt); $('scene3d').style.visibility = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); histoire3D(t, c.u);
   while (c.joue && c.bruit < BRUITS_HISTOIRE.length && c.u >= BRUITS_HISTOIRE[c.bruit][0]) son.jouer(BRUITS_HISTOIRE[c.bruit++][1], .8); while (c.joue && c.texte + 1 < TEXTES.length && c.u >= TEXTES[c.texte + 1][0]) direConte(TEXTES[++c.texte][2]);
   const T = $('histTitre'), fin = c.u > 30; if (T.hidden === fin) { T.hidden = !fin; if (fin) { $('histPasser').textContent = 'Jouer'; son.musique('menu'); } } if (c.u >= DUREE_HISTOIRE) finirHistoire();
 }
-let vuAide = false; try { vuAide = localStorage.getItem('minuitpile-aide') === '2'; } catch { }
-const premiereFois = () => { if (!vuHistoire) return ouvrirHistoire(() => { vuHistoire = true; try { localStorage.setItem('minuitpile-histoire', '1'); } catch { } premiereFois(); if (ecran === 'histoire') va('accueil'); }); if (vuAide) return; vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } va('aide'); };
+let vuAide = vus.a; try { vuAide ||= localStorage.getItem('minuitpile-aide') === '2'; } catch { }
+const premiereFois = () => { if (!vuHistoire) return ouvrirHistoire(() => { vuHistoire = true; try { localStorage.setItem('minuitpile-histoire', '1'); } catch { } garder(); premiereFois(); if (ecran === 'histoire') va('accueil'); }); if (vuAide) return; vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); va('aide'); };
 document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => va(b.dataset.va)));
 // Les onglets de l'accueil.
 let carteVue = null, roueVue = null, packVu = null, fond = '', demo = null, apercu = null, onglet = '', mapVue = -1;
@@ -1127,8 +1132,13 @@ function fondJeu(t, dt) {
 }
 
 let avantT = 0, attenteMenu = 1;
+// La carte graphique a lâché (mémoire pleine, appli mise de côté) : on attend qu'elle revienne, sinon on relance la page.
+let perdu = false; $('scene3d').addEventListener('webglcontextlost', e => { e.preventDefault(); perdu = true; garder(); dprMax = Math.max(1, dprMax - .5); setTimeout(() => { if (perdu && !document.hidden) location.reload(); }, 5000); });
+$('scene3d').addEventListener('webglcontextrestored', () => setTimeout(() => { perdu = false; oublierPhotos(); taille(); }, 60));
 function boucle(ms) {
-  requestAnimationFrame(boucle); const brut = (ms - avantT) / 1000 || 0, dt = Math.min(.1, brut), t = ms / 1000; avantT = ms; lireCommandes(dt);
+  requestAnimationFrame(boucle); const brut = (ms - avantT) / 1000 || 0, dt = Math.min(.1, brut), t = ms / 1000; avantT = ms; if (perdu) return; lireCommandes(dt);
+  // Si l'appareil peine, on dessine un peu moins fin plutôt que de saccader : en jeu, mais aussi pendant les films et au menu.
+  if (brut < .25 && ecran !== 'feu') lent = lent * .97 + brut * .03; if (lent > (['jeu', 'histoire', 'fin'].includes(ecran) ? .026 : .034)) { if (dprMax > 1) { dprMax -= .5; lent = 0; taille(); } else { lent = 0; alleger(); } }
   if (partie) {
     entrees.set(monId, cmd); if (!(mode === 'solo' && debout.matches)) reste += dt; // Seul et téléphone debout : la partie attend.
     while (reste >= 1 / 60) { reste -= 1 / 60; cadrer(partie.monde.zone); for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); for (const j of partie.joueurs) { j.ax = j.x; j.ay = j.y; } partie.avancer(1 / 60, entrees); }
@@ -1145,8 +1155,6 @@ function boucle(ms) {
   if (vue.phase === 'match' && ecran !== 'fin') finMatch(); if (vue.phase !== 'match' && ecran === 'fin') { gala = null; son.couper(); va('jeu'); son.musique('partie'); }
   if (ecran === 'fin' && gala) return dessinerGala(t);
   dessinerPartie(t, dt);
-  // Si l'appareil peine, on dessine un peu moins fin plutôt que de saccader.
-  if (brut < .25) lent = lent * .97 + brut * .03; if (lent > .026) { if (dprMax > 1) { dprMax -= .5; lent = 0; taille(); } else if (alleger()) lent = 0; }
 }
 $('histoire').addEventListener('click', () => { if (conte && !conte.joue) { conte.joue = true; $('histToucher').hidden = true; } }); $('histPasser').addEventListener('click', e => { e.stopPropagation(); finirHistoire(); }); $('revoirHistoire').addEventListener('click', () => { $('tiroir').close(); ouvrirHistoire(() => va('accueil')); conte.joue = true; $('histToucher').hidden = true; });
 if (preparer($('scene3d'))) { taille(); remplirMenus(); premiereFois(); premierePasse = true; if (ecran === 'accueil') va('accueil'); } else { $('avis').textContent = 'Cet appareil ne sait pas afficher la 3D. Mets ton navigateur à jour.'; va('enligne'); }

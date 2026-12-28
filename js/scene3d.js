@@ -300,6 +300,13 @@ const photos = new Map(); let studio;
 const RECUL = { 13: 1.17, 53: 1.06, 56: 1.16, 57: 1.18, 58: 1.12, 62: 1.24, 63: 1.08, 69: 1.28, 71: 1.24, 72: 1.1, 75: 1.05, 76: 1.18, 77: 1.06, 78: 1.06, 81: 1.05, 92: 1.1, 93: 1.06, 94: 1.14, 96: 1.1, 97: 1.06, 98: 1.2, 100: 1.32, 101: 1.36, 102: 1.2, 103: 1.2, 105: 1.3, 106: 1.04, 107: 1, 116: 1.06, 117: 1.24, 119: 1.14, 120: 1.34, 121: 1.1, 122: 1.18, 123: 1.12, 124: 1.42, 125: 1.3, 126: 1.26, 127: 1.24, 128: 1.18, 129: 1.12, 130: 1.32, 131: 1.18 };
 // Les tenues à ailes, à grand chapeau ou à bâton : pareil.
 const RECUL_T = { 53: 1.04, 55: 1.04, 60: 1.14, 66: 1.34, 69: 1.14, 70: 1.1, 71: 1.22, 72: 1.1, 73: 1.14, 74: 1.16, 75: 1.16, 76: 1.06, 78: 1.18, 79: 1.1, 80: 1.04, 81: 1.04, 82: 1.22, 83: 1.16, 84: 1.16, 85: 1.04, 86: 1.14, 87: 1.1, 88: 1.32, 90: 1.04, 91: 1.08, 92: 1.06, 96: 1.08, 98: 1.1, 101: 1.08, 102: 1.08, 103: 1.06, 104: 1.08, 105: 1.24, 106: 1.2, 107: 1.24, 108: 1.12, 109: 1.36, 110: 1.24, 111: 1.4, 112: 1.24, 113: 1.4 };
+export function oublierPhotos() { photos.clear(); }
+// Une photo se prend dans un coin de l'image. Avant, on changeait la taille de tout l'écran 3D deux fois par photo : l'iPad finissait par caler.
+function photographier(l, h, c, im) {
+  const e = rendu.domElement, r = rendu.getPixelRatio(), petit = e.width < l || e.height < h; if (petit) { rendu.setPixelRatio(1); rendu.setSize(Math.max(l, e.width), Math.max(h, e.height), false); }
+  const q = petit ? 1 : r; rendu.setRenderTarget(null); rendu.setViewport(0, 0, l / q, h / q); rendu.setScissor(0, 0, l / q, h / q); rendu.setScissorTest(true); rendu.setClearColor(0, 0); rendu.render(studio, c);
+  im.getContext('2d').drawImage(e, 0, e.height - h, l, h, 0, 0, l, h); rendu.clear(); rendu.setScissorTest(false); if (LL) { if (petit) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } else rendu.setViewport(0, 0, LL, HH); }
+}
 // k : la finesse. 1 pour les vignettes, 2 pour le plein écran.
 export function portrait(n, lampeAllumee = false, tenue = 0, k = 1) {
   const cle = n + (lampeAllumee ? 'l' : '') + '/' + tenue + (k > 1 ? 'x' + k : ''); if (photos.has(cle)) return photos.get(cle);
@@ -308,8 +315,7 @@ export function portrait(n, lampeAllumee = false, tenue = 0, k = 1) {
   if (!studio) { studio = new THREE.Scene(); const h = new THREE.HemisphereLight('#fff6e6', '#8a7a86', 2), d = new THREE.DirectionalLight('#fff', 2); d.position.set(-.5, .8, 1); studio.add(h, d); }
   const seul = typeof n === 'string', g = n === 'gardien' || n === 'dame' ? groupeGardien(n === 'dame') : seul ? doubler(meuble3D(n)) : acteur(n, tenue).g, a = seul ? null : dernier; appliquer(avant); if (a) { sc.remove(g); a.lan.visible = lampeAllumee; a.lan.children.forEach(e => { if (e.isSprite) e.visible = false; }); if (lampeAllumee) { a.bras[1].rotation.set(-1.15, 0, .1); a.lan.rotation.x = 1.15; } g.rotation.y = -.32; }
   studio.add(g); const c = new THREE.PerspectiveCamera(24, 288 / 324, 10, 900); if (a) { const q = Math.max(RECUL[n] || 1, RECUL_T[tenue] || 1); c.position.set(0, 42, 172 * q); c.lookAt(0, 31 * q ** .6, 0); } else if (n === 'dame') { c.position.set(0, 74, 88); c.lookAt(0, 82, 0); } else if (n === 'gardien') { c.position.set(0, 82, 88); c.lookAt(0, 90, 0); } else if (n === 'horloge') { c.position.set(60, 90, 400); c.lookAt(0, 70, 0); } else { c.position.set(34, 44, 82); c.lookAt(0, 15, 0); }
-  rendu.setPixelRatio(1); rendu.setSize(288 * k, 324 * k, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(g);
-  if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); if (photos.size > 60) photos.delete(photos.keys().next().value); return im;
+  photographier(288 * k, 324 * k, c, im); studio.remove(g); photos.set(cle, im); if (photos.size > 60) photos.delete(photos.keys().next().value); return im;
 }
 let dernier, ratio = 1;
 
@@ -433,8 +439,8 @@ export function photoEmote(i, perso = 0, tenue = 0) {
   const cle = `e${i}/${perso}/${tenue}`; if (photos.has(cle)) return photos.get(cle); portrait(perso, false, tenue); if (!rendu) return portrait(perso);
   const avant = styleActuel; appliquer('dessin'); const a = acteur(perso, tenue); appliquer(avant); a.lan.visible = false; jouer3D(a, 0, 0, 100, { e: i, t: 100 - (POSES[EMOTES[i].geste] || 1.2) }, 0); sc.remove(a.g); studio.add(a.g); if (a.fx) { sc.remove(a.fx); studio.add(a.fx); }
   const im = document.createElement('canvas'); im.width = 300; im.height = 300; const c = new THREE.PerspectiveCamera(24, 1, 10, 900); c.position.set(0, 50, 222); c.lookAt(0, 37, 0);
-  rendu.setPixelRatio(1); rendu.setSize(300, 300, false); rendu.setClearColor(0, 0); rendu.render(studio, c); im.getContext('2d').drawImage(rendu.domElement, 0, 0); studio.remove(a.g); if (a.fx) studio.remove(a.fx);
-  if (LL) { rendu.setPixelRatio(ratio); rendu.setSize(LL, HH, false); } photos.set(cle, im); return im;
+  photographier(300, 300, c, im); studio.remove(a.g); if (a.fx) studio.remove(a.fx);
+  photos.set(cle, im); return im;
 }
 // L'emote en mouvement, dans un petit canvas : on dessine dans un coin de la grande toile, on copie, et la suite de l'image repasse dessus.
 let vive = null;
