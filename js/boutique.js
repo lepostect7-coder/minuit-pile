@@ -76,6 +76,13 @@ export function tenuesDuJour(jour) {
   const h = hasardDuJour(32452843 + jour * 17), mele = l => l.map(i => [h(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]), T = mele(PRIX_TENUES.map((p, t) => t).filter(t => PRIX_TENUES[t])), base = mele([0, 1, 2, 3, 4, 5, 6, 7]), autres = mele(PRIX_SKINS.map((p, i) => i).filter(i => i > 7));
   return [...base.slice(0, 5), ...autres.slice(0, 3)].map((p, n) => p * HAB + T[n]).sort((a, b) => PRIX_TENUES[a % HAB] - PRIX_TENUES[b % HAB]);
 }
+// Les surnoms du jour : deux de chaque rareté, au hasard. Aucun de la veille.
+export const SURNOMS_PAR_RARETE = 2;
+export function surnomsDuJour(jour) {
+  const S = SURNOMS.map((q, i) => i).filter(i => SURNOMS[i].p); let l = [];
+  for (let j = Math.max(0, jour - 40); j <= jour; j++) { const h = hasardDuJour(15487469 + j * 31), hier = l, m = S.map(i => [hier.includes(i) ? 1 : 0, h(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => q[2]); l = [0, 1, 2, 3, 4].flatMap(r => m.filter(i => SURNOMS[i].r === r).slice(0, SURNOMS_PAR_RARETE)); }
+  return l;
+}
 // Au moins trois sortes par pack, et le dernier a un de chaque. n : surnom.
 export function packsDuJour(jour, prixBans, prixCins) {
   const payants = l => l.map((p, i) => i).filter(i => l[i]), L = { T: PRIX_TENUES, s: PRIX_SKINS, b: prixBans, v: prixCins, n: SURNOMS.map(q => q.p) }, nb = { T: 4, s: 2, b: 3, v: 2, n: 4 }, k = {}; for (const c in L) { L[c] = payants(L[c]); k[c] = []; }
