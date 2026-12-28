@@ -1,4 +1,4 @@
-// Les skins 32 à 106. Leurs modèles sont au même rang dans modeles2.js.
+// Les skins 32 à 131. Leurs modèles sont au même rang dans modeles2.js.
 // Des pouvoirs déjà connus, en paires inédites : aucun n'est plus fort qu'un skin gratuit.
 const PROIE = {
   deguise: ['Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], invisible: ['Invisible 4 secondes. Tes pas s’entendent encore.', 4], envol: ['Tu sautes par-dessus les murs et les meubles.', 0], leurre: ['Un faux toi part en courant à ta place.', 1.2],
@@ -99,5 +99,35 @@ export const PERSOS2 = [
   S('Décembre', 'boule à neige', 'Ne la secoue pas. Elle se souvient de tout.', 'bouclier', 'Sous verre', 'froid', 'Tu l’as secouée'),
   S('Kaléido', 'papillon cosmique', 'Un battement d’aile, et il pleut ailleurs.', 'feutre', 'Vol de velours', 'aspire', 'Petit ouragan'),
   S('Bogue', 'erreur du jeu', 'N’est pas censé être ici. Toi non plus.', 'invisible', 'Introuvable', 'seisme', 'Le jeu a planté'),
+  // --- Quatrième fournée (107 à 131) : cinq par rareté. Communs
+  S('Gustave', 'morse', 'Ses dents sont en location. Il rend tout lundi.', 'glissade', 'Luge naturelle', 'seisme', 'Il s’assoit'),
+  S('Mirabelle', 'abeille', 'Travaille tout le temps. S’en plaint aussi.', 'envol', 'Petit bourdon', 'tapette', 'Pot de miel ouvert'),
+  S('Plume', 'autruche', 'Tête dans le sable, fesses à l’air.', 'galop', 'Grandes jambes', 'tapette', 'Trou dans le sable'),
+  S('Fernand', 'ver de terre', 'Coupé en deux, il se dispute avec lui-même.', 'terrier', 'Retour au jardin', 'savon', 'Terre mouillée'),
+  S('Chaussette', 'marmotte', 'Réveil prévu en avril.', 'flemme', 'Sieste contagieuse', 'oreilles', 'Dort d’une oreille'),
+  // Épiques
+  S('Popcorn', 'cornet de pop-corn', 'Il saute quand il s’énerve.', 'semis', 'Tout renversé', 'bond', 'Pop !'),
+  S('Olga', 'poupée russe', 'Il y en a cinq autres dedans. Elles votent.', 'leurre', 'Ma petite sœur', 'aspire', 'Retour à l’intérieur'),
+  S('Tartine', 'grille-pain', 'Toujours trop cuit. Toujours vexé.', 'grogne', 'Coup de chaud', 'rayons', 'Résistances rouges'),
+  S('Salsa', 'piment', 'Trois verres d’eau conseillés.', 'feutre', 'Pas de braise', 'charge', 'Très, très fort'),
+  S('Hublot', 'sous-marin', 'Ne sait pas nager. Coule avec élégance.', 'encrier', 'Plongée d’urgence', 'sonar', 'Bip. Bip. Bip.'),
+  // Mythiques
+  S('Lucarne', 'vieille télé', 'Trois chaînes, dont deux de neige.', 'eblouit', 'Mauvaise réception', 'lasso', 'Rallonge'),
+  S('Croquignole', 'plante carnivore', 'Végétarienne, mais dans l’autre sens.', 'deguise', 'Pot de fleurs', 'aspire', 'À table !'),
+  S('Caravelle', 'bateau fantôme', 'A coulé en 1602. N’a pas vu le problème.', 'invisible', 'Brume du large', 'lasso', 'Jetez l’ancre'),
+  S('Totem', 'totem', 'Trois têtes, trois avis, aucune décision.', 'carapace', 'Bois massif', 'rayons', 'Six yeux ouverts'),
+  S('Arlequin', 'masque de carnaval', 'Personne n’a vu ce qu’il y a derrière. Lui non plus.', 'leurre', 'Changement de costume', 'froid', 'Le grand froid de février'),
+  // Légendaires
+  S('Alizé', 'montgolfière', 'Va où le vent veut. Dit que c’était prévu.', 'envol', 'Lâcher de lest', 'froid', 'Vent du nord'),
+  S('Glacier', 'mammouth', 'S’est endormi un instant. Il y a dix mille ans.', 'bouclier', 'Peau de mammouth', 'bond', 'Défenses en avant'),
+  S('Durandal', 'épée dans la pierre', 'Beaucoup ont tiré. Elle fait exprès.', 'carapace', 'Bien coincée', 'lueur', 'Lame qui brille'),
+  S('Toccata', 'orgue', 'Ne connaît qu’un volume.', 'trainee', 'Longue note', 'ultrasons', 'Tous les tuyaux'),
+  S('Tonnerre', 'oiseau-tonnerre', 'Quand il éternue, on compte les secondes.', 'galop', 'Vent arrière', 'ultrasons', 'Coup de tonnerre'),
+  // Ultra nuits
+  S('Ossian', 'dragon d’os', 'A tout perdu, sauf son sens de l’humour.', 'terrier', 'Fouilles', 'bond', 'Il lui reste les dents'),
+  S('Prisme', 'arc-en-ciel', 'La lumière lui obéit. La pluie, moins.', 'retour', 'Reflet d’avant', 'rayons', 'Sept couleurs'),
+  S('Astrolabe', 'machine des étoiles', 'Sait où sera la lune dans mille ans. Cherche ses clés.', 'rikiki', 'Échelle réduite', 'sonar', 'Calcul exact'),
+  S('Yggdra', 'arbre-monde', 'Neuf royaumes dans ses branches. Et un écureuil.', 'deguise', 'Un arbre parmi d’autres', 'seisme', 'Racines profondes'),
+  S('Paradoxe', 'cube impossible', 'Son dedans est dehors. N’y pense pas trop.', 'glissade', 'Pente qui monte', 'rayons', 'Quatrième face'),
 ];
-export const RARETE2 = [...[0, 1, 2, 3, 4].flatMap(r => Array(10).fill(r)), ...[0, 1, 2, 3, 4].flatMap(r => Array(5).fill(r))];
+export const RARETE2 = [...[0, 1, 2, 3, 4].flatMap(r => Array(10).fill(r)), ...[0, 1, 2, 3, 4].flatMap(r => Array(5).fill(r)), ...[0, 1, 2, 3, 4].flatMap(r => Array(5).fill(r))];
