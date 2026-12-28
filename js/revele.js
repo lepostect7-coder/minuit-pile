@@ -1,22 +1,34 @@
-// La révélation : quand on achète un skin ou un pack, le cadeau arrive en plein écran. D'abord une ombre dans le cadran, puis minuit sonne et on le voit.
+// La révélation : quand on achète un skin ou un pack, le cadeau arrive en plein écran. Les aiguilles s'emballent, ralentissent, puis la grande refait un tour et découvre le cadeau heure par heure. À minuit, tout éclate.
 import { aura } from './animpass.js';
 const { sin, cos, PI, min, max, floor, abs, exp } = Math, TAU = PI * 2, N = '#1d1a1c', borne = v => max(0, min(1, v)), doux = v => { v = borne(v); return v * v * (3 - 2 * v); }, rebond = v => { v = borne(v); return 1 + 2.7 * (v - 1) ** 3 + 1.7 * (v - 1) ** 2; }, alea = n => { const v = sin(n * 91.7 + 17.3) * 43758.5; return v - floor(v); }, part = v => v - floor(v);
-// Plus c'est rare, plus l'attente est longue. Les objets passent plus vite que les skins.
-export const attente = o => (o.skin ? 1.15 : .45) + o.r * (o.skin ? .24 : .07);
+// Combien de secondes avant minuit : 6 pour un skin, environ 2 pour le reste.
+export const attente = o => o.skin ? 6 : 1.8 + o.r * .1;
+const FOLIE = .66; // La part du temps où les aiguilles tournent sans rien montrer.
+// La grande aiguille, en tours, et ce qui est découvert, de 0 à 1. L'aiguille avance d'heure en heure pendant le dernier tour.
+export function aiguille(t, o) { const D = attente(o), p = borne(t / D / FOLIE), n = o.skin ? 11 : 3, q = borne((t / D - FOLIE) / (1 - FOLIE)), e = q * 12, h = q < 1 ? (floor(e) + doux(part(e) / .55)) / 12 : 1; return { tours: n * (p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2) + h, vu: h, p, q }; }
 const mele = (a, b, k) => { const q = [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)); return `rgb(${q})`; };
 const fond = (x, l, h, k, f) => { const g = x.createRadialGradient(l / 2, h * .46, 0, l / 2, h * .46, Math.hypot(l, h) * .62); g.addColorStop(0, mele('#1b2a66', k, .3 + f * .45)); g.addColorStop(.55, mele('#141c4a', k, .1 + f * .22)); g.addColorStop(1, '#070b24'); x.fillStyle = g; x.fillRect(0, 0, l, h); };
 const mot = (x, T, a, b, f, L, k, ep = .22) => { x.font = `400 ${f}px Ranchers,Impact,sans-serif`; while (f > 8 && x.measureText(T).width > L) { f *= .94; x.font = `400 ${f}px Ranchers,Impact,sans-serif`; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = f * ep; x.strokeStyle = N; if (ep) x.strokeText(T, a, b); x.fillStyle = k; x.fillText(T, a, b); };
 const pose = (x, im, a, b, L, H) => { const q = im.width / im.height, w = min(L, H * q), e = w / q; x.drawImage(im, a - w / 2, b - e / 2, w, e); };
-// o : { im, ombre, film, skin, r, k, nom, sorte }. im : l'image. film : le personnage qui bouge, s'il est prêt. k : la couleur de sa rareté. titre : en haut. bas : la place du bouton.
+// o : { im, film, skin, r, k, nom, sorte }. im : l'image. film : le personnage qui bouge, s'il est prêt. k : la couleur de sa rareté. titre : en haut. bas : la place du bouton.
 export function dessinerRevele(x, l, h, t, o, titre, bas) {
-  const D = attente(o), u = t - D, k = doux(u / .4), m = min(l, h), H = h - bas, cx = l / 2, cy = H * .47, r = min(H * .4, l * .3), sec = u < 0 ? borne(t / D) ** 3 * m * .012 : u < .6 ? (1 - u / .6) * m * .022 * (1 + o.r * .25) : 0; x.save(); fond(x, l, h, o.k, k); x.translate(sin(t * 91) * sec, cos(t * 77) * sec);
+  const D = attente(o), u = t - D, k = doux(u / .4), m = min(l, h), H = h - bas, cx = l / 2, cy = H * (titre ? .54 : .47), r = min(H * (titre ? .35 : .4), l * .3), sec = u < 0 ? borne(t / D) ** 3 * m * .012 : u < .6 ? (1 - u / .6) * m * .022 * (1 + o.r * .25) : 0; x.save(); fond(x, l, h, o.k, k); x.translate(sin(t * 91) * sec, cos(t * 77) * sec);
   x.fillStyle = '#fff6d2'; for (let i = 0; i < 60; i++) { x.globalAlpha = .25 + .6 * abs(sin(t * 2 + i)); x.beginPath(); x.arc(alea(i) * l, alea(i + 50) * h, m * (.001 + alea(i + 7) * .003), 0, TAU); x.fill(); } x.globalAlpha = 1;
   if (k) for (const [n, v, f] of [[14, .22, .3], ...(o.r > 2 ? [[9, -.15, .22]] : [])]) { x.save(); x.translate(cx, cy); x.rotate(t * v); x.globalAlpha = k * f; x.fillStyle = v > 0 ? o.k : '#fff6d2'; for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, l + h, i * TAU / n, (i + .48) * TAU / n); x.fill(); } x.restore(); }
-  // Le cadran : l'aiguille fait le tour, les heures s'allument.
-  const p = borne(t / D), z = 1 + k * .22 + (u < 0 ? .03 * sin(p * p * 40) * p : 0); x.save(); x.translate(cx, cy); x.scale(z, z); x.globalAlpha = 1 - k * .62; x.lineWidth = r * .07; x.strokeStyle = N; x.beginPath(); x.arc(0, 0, r * 1.06, 0, TAU); x.stroke(); x.fillStyle = '#0a0f30b0'; x.fill(); x.lineWidth = r * .035; x.strokeStyle = o.k; x.stroke();
-  for (let i = 0; i < 12; i++) { x.save(); x.rotate(i * PI / 6); x.fillStyle = i / 12 < p ? '#ffd95e' : '#4a5590'; const e = r * (i % 3 ? .035 : .055); x.fillRect(-e / 2, -r * .98, e, r * (i % 3 ? .1 : .16)); x.restore(); } if (u < 0) { x.rotate(p * TAU); x.fillStyle = '#ffd95e'; x.beginPath(); x.roundRect(-r * .018, -r * .84, r * .036, r * .3, r * .02); x.fill(); } x.restore(); x.globalAlpha = 1;
+  // Le cadran et ses douze nombres. Rien ne dit encore ce que c'est, ni si c'est rare.
+  const A = aiguille(t, o), vite = sin(A.p * PI) * (A.p < 1 ? 1 : 0), z = 1 + k * .22 + (u < 0 ? .02 * sin(t * 9) * A.p : 0), bord = u < 0 ? '#ffd95e' : o.k; x.save(); x.translate(cx, cy); if (u < 0) { const g = x.createRadialGradient(0, 0, r * .3, 0, 0, r * 1.7); g.addColorStop(0, '#ffd95e'); g.addColorStop(1, '#ffd95e00'); x.globalAlpha = .12 + .3 * A.p + .25 * A.q; x.fillStyle = g; x.fillRect(-r * 1.7, -r * 1.7, r * 3.4, r * 3.4); }
+  x.scale(z, z); x.globalAlpha = 1 - k * .62; x.lineWidth = r * .08; x.strokeStyle = N; x.beginPath(); x.arc(0, 0, r * 1.06, 0, TAU); x.stroke(); x.fillStyle = '#101845'; x.fill(); x.lineWidth = r * .04; x.strokeStyle = bord; x.stroke();
+  if (u < 0) { // Un tourbillon au milieu, qui suit les aiguilles.
+    for (let i = 0; i < 34; i++) { const d = part(alea(i) + t * .16) * r * .72, q = alea(i + 9) * TAU + A.tours * TAU * (.55 - d / r * .4); x.globalAlpha = (.25 + .75 * vite) * (1 - A.q) * min(1, d / r * 5); x.fillStyle = ['#ffd95e', '#8fe6d2', '#ff7f9f', '#fff6d2'][i % 4]; x.beginPath(); x.arc(cos(q) * d, sin(q) * d, r * (.008 + alea(i + 4) * .016), 0, TAU); x.fill(); } x.globalAlpha = 1;
+    if (vite > .15) for (let i = 1; i < 12; i++) { x.save(); x.rotate((A.tours - i * vite * .022) * TAU); x.globalAlpha = .13 * vite * (1 - i / 12); x.fillStyle = '#fff6d2'; x.beginPath(); x.roundRect(-r * .022, -r * .68, r * .044, r * .62, r * .02); x.fill(); x.restore(); } x.globalAlpha = 1; }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; const rang = -2 * TAU * doux(A.p); for (let i = 1; i <= 12; i++) { const q = i * PI / 6 + rang, on = A.q > 0 ? i <= A.vu * 12 + .01 : abs(part(A.tours - rang / TAU - i / 12 + .5) - .5) < .06, f = r * (i % 3 ? .15 : .2) * (on ? 1.16 : 1); x.font = `400 ${f}px Ranchers,Impact,sans-serif`; x.fillStyle = on ? '#ffd95e' : '#8f9ad8'; x.fillText(i, sin(q) * r * .85, -cos(q) * r * .85); }
+  x.restore(); x.globalAlpha = 1;
   const gr = r * (o.skin ? 1.86 : 1.5), py = cy + (o.skin ? 0 : sin(t * 2) * r * .03);
-  if (u < 0) { x.globalAlpha = doux(t / .25); const e = 1 + .05 * sin(t * (6 + p * 16)); pose(x, o.ombre, cx, py, gr * .92 * e, gr * .92 * e); x.globalAlpha = 1; }
+  if (u < 0) {
+    // La grande aiguille découvre le cadeau, part par part.
+    if (A.vu > 0) { x.save(); x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r * 1.02, -PI / 2, -PI / 2 + A.vu * TAU); x.closePath(); x.fillStyle = '#fff6d226'; x.fill(); x.clip(); pose(x, o.im, cx, py, gr * .86, gr * .86); x.restore(); }
+    x.save(); x.translate(cx, cy); x.scale(z, z); x.fillStyle = '#fffaf0'; x.strokeStyle = N; x.lineWidth = r * .02; for (const [v, lo, e] of [[A.tours / 12, .44, .07], [A.tours, .68, .045]]) { x.save(); x.globalAlpha = lo < .5 ? 1 - A.q : 1; x.rotate(v * TAU); x.beginPath(); x.roundRect(-r * e / 2, -r * lo, r * e, r * (lo + .08), r * .025); x.stroke(); x.fill(); x.restore(); } x.fillStyle = '#ffd95e'; x.beginPath(); x.arc(0, 0, r * .055, 0, TAU); x.stroke(); x.fill(); x.restore();
+  }
   else {
     for (let i = 0; i < 2 + o.r; i++) { const q = (u - i * .16) / .9; if (q > 0 && q < 1) { x.globalAlpha = 1 - q; x.strokeStyle = i % 2 ? '#fff6d2' : o.k; x.lineWidth = m * .02 * (1 - q * .6); x.beginPath(); x.arc(cx, cy, r + q * m * .9, 0, TAU); x.stroke(); } } x.globalAlpha = 1;
     if (o.skin || o.r > 2) aura(x, cx, cy + r * .9, r * 2, t, o.k, k, 12 + o.r * 5);
