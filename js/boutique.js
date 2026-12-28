@@ -3,6 +3,7 @@
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
 import { RARETE2 } from './persos2.js';
 import { BANNIERES } from './presentation.js';
+import { SURNOMS } from './surnoms.js';
 // Une tenue pour un skin : un seul numéro, skin * HAB + tenue. 128 tenues possibles.
 export const HAB = 128;
 export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null)];
@@ -16,20 +17,20 @@ export const PRIX_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? nu
 // 1000 Gongs vaudront 10 €. Une pièce vaut environ un demi-Gong.
 export const enGongs = p => Math.max(30, Math.round(p / 20) * 10);
 export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].g);
-// --- Les packs surprise, en tickets seulement (prix : combien). Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique. gains : [code, chance].
+// --- Les packs surprise, en tickets seulement (prix : combien). Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique, surnom. gains : [code, chance].
 // La règle : à rareté égale, une bannière sort toujours plus souvent qu'un skin (2 points de plus pour les communs).
 export const SURPRISES_PACKS = [
-  { nom: 'Pack Minuit', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5], gains: [['P100', 20], ['P150', 18], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
-  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8], gains: [['P100', 12], ['P150', 11], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
-export const GARANTI = 50, DOUBLES = { t: 50, v: 80 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
-// Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
+  { nom: 'Pack Minuit', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5, 8], gains: [['P100', 14], ['P150', 16], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
+  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8, 10], gains: [['P100', 6], ['P150', 7], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
+export const GARANTI = 50, DOUBLES = { t: 50, v: 80, n: 40 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
+// Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, n, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
 export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {
   const q = SURPRISES_PACKS[n], un = l => l[Math.floor(hasard() * l.length)]; let h = hasard() * 100;
   const skin = r => { const l = RARETE.map((x, i) => i).filter(i => RARETE[i] === r && PRIX_SKINS[i]), m = l.filter(i => manque.s.includes(i)); return m.length ? 's' + un(m) : 'P' + doubleSkin(l[0]); };
   if (ultra) return skin(4);
   for (let r = 0; r < 5; r++) { if (h < q.bans[r]) { const l = BANNIERES.map((b, i) => i).filter(i => BANNIERES[i].r === r), m = l.filter(i => manque.b.includes(i)); return m.length ? 'b' + un(m) : 'P' + doubleBan(l[0]); } h -= q.bans[r]; }
   for (let r = 0; r < 5; r++) { if (h < q.skins[r]) return skin(r); h -= q.skins[r]; }
-  for (const [i, c] of ['t', 'v'].entries()) { if (h < q.parts[i]) return manque[c].length ? c + un(manque[c]) : 'P' + DOUBLES[c]; h -= q.parts[i]; }
+  for (const [i, c] of ['t', 'v', 'n'].entries()) { if (h < q.parts[i]) return manque[c].length ? c + un(manque[c]) : 'P' + DOUBLES[c]; h -= q.parts[i]; }
   for (const [c, p] of q.gains) { if (h < p) return c; h -= p; } return q.gains[0][0];
 }
 // Les bruits du bouton : un au hasard à chaque fois, gratuits, seize au plus. mot : affiché en jeu. Le son : sons/cri0.mp3, cri1… au même rang.
@@ -70,15 +71,12 @@ export function tenuesDuJour(jour) {
   const h = hasardDuJour(32452843 + jour * 17), mele = l => l.map(i => [h(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]), T = mele(PRIX_TENUES.map((p, t) => t).filter(t => PRIX_TENUES[t])), base = mele([0, 1, 2, 3, 4, 5, 6, 7]), autres = mele(PRIX_SKINS.map((p, i) => i).filter(i => i > 7));
   return [...base.slice(0, 5), ...autres.slice(0, 3)].map((p, n) => p * HAB + T[n]).sort((a, b) => PRIX_TENUES[a % HAB] - PRIX_TENUES[b % HAB]);
 }
+// Au moins trois sortes par pack, et le dernier a un de chaque. n : surnom.
 export function packsDuJour(jour, prixBans, prixCins) {
-  const payants = l => l.map((p, i) => i).filter(i => l[i]), T = payants(PRIX_TENUES), S = payants(PRIX_SKINS), E = payants(prixBans), V = payants(prixCins); let t = [], e = [], v = [], k = [];
+  const payants = l => l.map((p, i) => i).filter(i => l[i]), L = { T: PRIX_TENUES, s: PRIX_SKINS, b: prixBans, v: prixCins, n: SURNOMS.map(q => q.p) }, nb = { T: 4, s: 2, b: 3, v: 2, n: 4 }, k = {}; for (const c in L) { L[c] = payants(L[c]); k[c] = []; }
   // On rejoue la suite depuis le premier jour : ce qui était là hier passe après le reste, donc les packs changent vraiment.
-  for (let j = 0; j <= jour; j++) {
-    const r = hasardDuJour(j + 1);
-    const tirer = (l, hier, n) => { const m = l.map(i => [hier.includes(i) ? 1 : 0, r(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); return m.slice(0, n).map(q => q[2]); };
-    t = tirer(T, t, 4); e = tirer(E, e, 3); v = tirer(V, v, 2); k = tirer(S, k, 1);
-  }
+  for (let j = Math.max(0, jour - 60); j <= jour; j++) { const r = hasardDuJour(j + 1); for (const c in L) k[c] = L[c].map(i => [k[c].includes(i) ? 1 : 0, r(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, nb[c]).map(q => q[2]); }
   // Le skin qui pose pour chaque pack : n'importe lequel, au hasard, et quatre différents. Celui qui est dans un pack pose pour lui.
-  const h = hasardDuJour(104729 * (jour + 1)), pose = PRIX_SKINS.map((p, i) => i).filter(i => i !== k[0]).map(i => [h(), i]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(q => q[1]); pose.push(k[0]);
-  return [['T' + t[0], 'b' + e[0]], ['T' + t[1], 'b' + e[1]], ['T' + t[2], 'b' + e[2], 'v' + v[0]], ['s' + k[0], 'T' + t[3], 'v' + v[1]]].map((dans, i) => ({ nom: THEMES[t[i]][0], texte: THEMES[t[i]][1], dans, pose: pose[i] }));
+  const h = hasardDuJour(104729 * (jour + 1)), pose = PRIX_SKINS.map((p, i) => i).filter(i => !k.s.includes(i)).map(i => [h(), i]).sort((a, b) => a[0] - b[0]).slice(0, 2).map(q => q[1]); pose.push(...k.s);
+  return [['T0', 'b0', 'n0'], ['T1', 'v0', 'n1'], ['s0', 'T2', 'b1', 'n2'], ['s1', 'T3', 'b2', 'v1', 'n3']].map((l, i) => ({ nom: THEMES[k.T[i]][0], texte: THEMES[k.T[i]][1], dans: l.map(q => q[0] + k[q[0]][+q[1]]), pose: pose[i] }));
 }

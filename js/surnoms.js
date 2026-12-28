@@ -1,0 +1,18 @@
+// Les surnoms : la petite phrase sous le nom. r : la rareté (0 commun, 4 ultra nuit). p : prix en pièces, g : en Gongs, 0 : gratuit.
+// e : [exploit, combien] : ne s'achète pas, se gagne en jouant. Pour en ajouter : au bout de la liste, jamais au milieu (le numéro est sauvegardé).
+const PRIX = [40, 90, 180, 350, 700], S = (r, ...l) => l.map(nom => ({ nom, r, p: PRIX[r], g: Math.max(20, PRIX[r] / 2) }));
+export const SURNOMS = [
+  { nom: 'Sans surnom', p: 0, g: 0, r: 0 }, ...['Tout juste arrivé', 'Joue pour rire', 'Cherche le bouton', 'Pas là pour perdre'].map(nom => ({ nom, p: 0, g: 0, r: 0 })),
+  ...[['Bien planqué', 'tenues', 10], ['Introuvable depuis lundi', 'tenues', 50], ['Personne ne l’a vu', 'tenues', 200], ['Main leste', 'prises', 15], ['Terreur des placards', 'prises', 75], ['Il t’a déjà eu', 'prises', 250], ['Habitué de la maison', 'parties', 10], ['Vit ici', 'parties', 60], ['Coche toutes les cases', 'defis', 30], ['N’a plus sommeil', 'manches', 300]].map(([nom, s, n], i) => ({ nom, p: null, g: null, r: [0, 2, 4, 0, 2, 4, 1, 3, 2, 3][i], e: [s, n] })),
+  ...S(0, 'Le Pirate', 'Le Cuistot', 'La Taupe', 'Le Facteur', 'Mauvais perdant', 'Bon perdant', 'Dort debout', 'Derrière le rideau', 'Sous le lit', 'A oublié ses clés', 'Mange en jouant', 'Le Voisin du dessus', 'La Voisine du dessous', 'Champion du canapé', 'Presque discret', 'Marche sur les Lego', 'Fan de fromage', 'C’était pas moi', 'Je reviens', 'Petit mais bruyant', 'Rit trop fort', 'Perdu, comme d’habitude', 'Aime les siestes', 'Deux pieds gauches', 'Roi des excuses'),
+  ...S(1, 'Le Chevalier', 'La Sorcière', 'Le Détective', 'La Cascadeuse', 'Le Cow-boy', 'La Fouine', 'Le Dompteur', 'Le Ninja du mardi', 'Trois cafés d’avance', 'Passe par la fenêtre', 'Connaît un raccourci', 'Compte jusqu’à douze', 'Allergique au chasseur', 'Meuble professionnel', 'Expert en cartons', 'Doublure officielle', 'Parle aux lampes', 'Trop poli pour attraper', 'Pas vu, pas pris', 'Toujours en retard'),
+  ...S(2, 'Le Roi', 'La Reine', 'Le Vampire', 'Le Samouraï', 'La Pilote', 'Le Fantôme du couloir', 'Maître du silence', 'Maîtresse du bruit', 'Dompteur de placards', 'Cauchemar du chasseur', 'Champion du quartier', 'L’Ombre du salon', 'Sept vies restantes', 'Recherché dans 21 maps', 'Vedette du grenier', 'Capitaine Moustache', 'Baron des coussins', 'Duchesse du bazar'),
+  ...S(3, 'Le Roi pirate', 'L’Impératrice', 'Le Pharaon', 'Seigneur des tiroirs', 'La Légende du hall', 'Celui qui sait', 'Gardienne du manoir', 'L’Homme aux cent cachettes', 'Terreur de minuit une', 'Bras droit du destin', 'Le Dernier debout', 'Grand maître du bouh', 'Comtesse des courants d’air', 'L’Invincible, ou presque'),
+  ...S(4, 'Le Roi de minuit', 'La Reine de la nuit', 'L’Horloge en personne', 'Minuit, c’est moi', 'Né avant la nuit', 'La Treizième Heure', 'Celle que la lune suit', 'Le Mythe du placard')];
+// Le texte dans sa petite plaque. La couleur suit la rareté.
+const COULEURS = ['#dcebe6', '#c9a0ff', '#ff94a6', '#ffd15c', '#7feaff'];
+export const couleurSurnom = i => COULEURS[SURNOMS[i]?.r || 0], surnomDe = i => i > 0 && SURNOMS[i] ? SURNOMS[i].nom : '';
+export function plaque(x, l, h, i, texte = SURNOMS[i].nom) {
+  x.save(); x.fillStyle = '#0c2224'; x.strokeStyle = COULEURS[SURNOMS[i].r]; x.lineWidth = h * .07; x.beginPath(); x.roundRect(h * .06, h * .06, l - h * .12, h * .88, h * .3); x.fill(); x.stroke();
+  let q = h * .5; const f = () => { x.font = `italic 700 ${q}px Cabin,sans-serif`; }; f(); while (q > 7 && x.measureText(texte).width > l * .9) { q *= .94; f(); } x.fillStyle = COULEURS[SURNOMS[i].r]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texte, l / 2, h * .53); x.restore();
+}

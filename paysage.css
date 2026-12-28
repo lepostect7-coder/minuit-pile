@@ -190,3 +190,11 @@
 /* Tablette : le titre laisse la place à la bourse, même avec de grands nombres. */
 @media(orientation:landscape) and (min-width:900px) and (min-height:600px){#accueil h1{font-size:min(112px,8.4vw)!important}}
 @media(orientation:landscape) and (min-width:700px) and (min-height:600px){.bourse b,.bourse i{font-size:clamp(24px,2.7vw,38px)}.bourse svg{width:clamp(32px,3.6vw,48px);height:clamp(32px,3.6vw,48px)}}
+
+/* --- Surnoms et packs du jour. */
+#mesSurs{display:none}#ongletSkins[data-cas=Surs] #mesSurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}#mesSurs button{min-height:50px;padding:8px 10px;border:3px solid var(--encre);border-left:9px solid var(--r);border-radius:12px;background:#0c2224;color:#fffaf0;font:italic 700 16px/1.15 Cabin,sans-serif;text-align:left}#mesSurs small{display:block;margin-top:3px;font:500 12.5px/1.2 Cabin,sans-serif;color:#b9cfc9}#mesSurs [aria-pressed=true]{outline:4px solid var(--ocre);outline-offset:-1px}#mesSurs :disabled{opacity:.6}
+#rayon.rn{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#rayon.rn canvas{width:100%;aspect-ratio:300/78}#rayon canvas.defile{border:3px solid var(--encre);border-radius:14px;width:min(100%,104px)}
+#apercuPack{position:absolute;z-index:1;right:calc(10px + var(--d));top:19%;width:calc(53vw - var(--rail) - 34px);height:78%}
+#gens small{display:block;font:italic 600 13px/1.2 Cabin,sans-serif}#finScores span small{display:block;font:italic 600 13px/1.1 Cabin,sans-serif;opacity:.8}
+#casiers{display:grid!important;grid-template-columns:repeat(6,1fr)}#casiers button{min-width:0;padding-left:1px;padding-right:1px;font-size:clamp(9px,1.3vw,15px);overflow:hidden}
+@media(orientation:landscape) and (max-width:740px){#ongletSkins[data-cas=Surs] #mesSurs{grid-template-columns:repeat(2,1fr)}#mesSurs button{font-size:14px;padding:6px}#accueil:not([data-fond=Jeu]) .bourse{height:38px;padding:0 8px 0 5px}#accueil:not([data-fond=Jeu]) .bourse :is(b,i){font-size:17px}#accueil:not([data-fond=Jeu]) .bourse svg{width:21px;height:21px}}
