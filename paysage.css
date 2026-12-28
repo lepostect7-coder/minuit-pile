@@ -241,3 +241,4 @@
 @media(orientation:landscape) and (max-height:480px){#rayon .caseTicket{padding:8px 6px 10px}#rayon .caseTicket>svg{width:74px;height:56px}#ongletBoutique #bqTexte{min-height:0;margin:6px 0}}
 /* La petite flamme est grise tant que le feu n'est pas rallumé aujourd'hui. */
 #versFeu.eteint{background:#3a4348!important;color:#c9d2d6!important}#versFeu.eteint canvas{filter:grayscale(1) brightness(.85);opacity:.75}
+#feuEssai{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:auto}#feuEssai[hidden]{display:none}
