@@ -7,7 +7,8 @@ import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, caseDegage
 export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE = 14, MAX_JOUEURS = 6;
 // Le ralenti après une capture, le treizième coup (les rôles s'inversent), et minuit pour de vrai (la map est avalée).
 export const RALENTI = 5, TREIZE = 13, SILENCE = 3.6, MINUIT = 22, NUITS = 3;
-export const estMinuit = (d = new Date()) => d.getHours() === 0 && d.getMinutes() < 30;
+export const estMinuit = (d = new Date()) => d.getHours() % 12 === 0 && d.getMinutes() < 30; // À midi et à minuit.
+export const MANCHES = 6; // Une partie : six joueurs, six manches, chacun chasse une fois.
 // Deux maps pour la semaine : la première du lundi au jeudi, la seconde du vendredi au dimanche.
 export const secreteDuJour = (d = new Date()) => ZONES.findIndex(z => z.secrete === ([5, 6, 0].includes(d.getDay()) ? 'b' : 'a'));
 const OUVERTES = ZONES.map((_, i) => i).filter(i => !ZONES[i].secrete);

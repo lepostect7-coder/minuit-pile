@@ -1,6 +1,6 @@
-# Minuit Pile
+# 12 heures pile
 
-![Minuit Pile](images/logo.jpg)
+![12 heures pile](images/logo.jpg)
 
 Un cache-cache à pouvoirs qui change de jeu à chaque manche : dessin animé, horreur, néon, gribouillis, film muet…
 
