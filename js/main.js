@@ -8,7 +8,7 @@ import { PRIX_TENUES, PRIX_SKINS, GONGS_SKINS, RARETES, RARETE, RARETE_T, HAB, e
 import { BOUCLIERS_MAX, SERIE_BOUCLIER, feuVide, etatFeu, allumer, RECOMPENSES, dessinerSalon, flamme } from './quotidien.js';
 import { TEMPS as TEMPS_PINCE, tas, viser, dessinerPince, vignettePince } from './pince.js';
 import { SURNOMS, surnomDe, couleurSurnom, plaque } from './surnoms.js';
-import { creerMinis, lireMini, miniVide, VIGNETTES } from './minis.js';
+import { creerMinis, lireMini, miniVide, VIGNETTES, JEUX } from './minis.js';
 import { creerAmis, lireAmis, propre, joli, amisPossibles } from './amis.js';
 import { DEFIS, BONUS_DEFIS, defisDuJour, EXPLOITS } from './defis.js';
 import { ROUE, GROUPES, PARTS_SKINS, PARTS_BANS, casesRoue, tirerRoue, dessinerRoue, lancerRoue } from './roue.js';
@@ -334,7 +334,7 @@ $('amiAjout').addEventListener('submit', e => { e.preventDefault(); if (!amisPos
 $('codeEnvoyer').addEventListener('click', async () => { const t = `Mon code d’ami dans Minuit Pile : ${joli(moi.amis.code)}`, b = $('codeEnvoyer'); try { if (navigator.share) await navigator.share({ title: 'Minuit Pile', text: t, url: location.href.split(/[?#]/)[0] }); else { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; setTimeout(() => { b.textContent = 'Envoyer mon code'; }, 2000); } } catch { } });
 setInterval(() => { if (document.hidden) return; const q = [ecran === 'salon' ? 's' : ecran === 'jeu' ? 'j' : 'l', nomDe(), moi.perso, moi.tenue, moi.sur].join(); if (q !== ouAvant) { ouAvant = q; amis.publier(); montrerAmis(); } if (ecran === 'amis' || ecran === 'salon') amis.chercher(); }, 4000);
 // --- Les mini-jeux. Pour en ajouter un : une ligne ici, et son écran.
-const MINIS = [{ nom: 'La pince', sous: '1 ticket', dessin: vignettePince, ouvrir: () => ouvrirPince() }, { nom: 'Avant minuit', sous: 'Gratuit', dessin: VIGNETTES.route, ouvrir: () => arcade.ouvrir('route') }, { nom: 'La pile', sous: 'Gratuit', dessin: VIGNETTES.pile, ouvrir: () => arcade.ouvrir('pile') }], CASES_MINI = 8;
+const MINIS = [{ nom: 'La pince', sous: '1 ticket', dessin: vignettePince, ouvrir: () => ouvrirPince() }, { nom: 'Avant minuit', sous: 'Gratuit', dessin: VIGNETTES.route, ouvrir: () => arcade.ouvrir('route') }, ...Object.entries(JEUX).map(([k, j]) => ({ nom: j.nom, sous: 'Gratuit', dessin: VIGNETTES[k], ouvrir: () => arcade.ouvrir(k) }))], CASES_MINI = 12;
 const calme = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function montrerMini() { document.querySelectorAll('.nbTickets').forEach(b => { b.textContent = enTickets(moi.tickets.n); }); if ($('miniCases').children.length) return;
   $('miniCases').append(...Array.from({ length: CASES_MINI }, (_, i) => { const j = MINIS[i], b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('small'); if (j) b.append(planche(240, 240, x => j.dessin(x, 240, 240))); else { b.disabled = true; const q = document.createElement('i'); q.textContent = '?'; b.append(q); } n.textContent = j ? j.nom : 'Bientôt'; s.textContent = j ? j.sous : ''; b.append(n); if (j) { b.append(s); b.addEventListener('click', () => tirerRideau(j.nom, j.ouvrir)); } return b; })); }
