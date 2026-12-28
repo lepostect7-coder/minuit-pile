@@ -1,4 +1,5 @@
 import { HAB } from './boutique.js';
+export { SAISON } from './saison.js';
 // Le Pass des Nuits : 100 niveaux, cinq par page. Rangée du bas : gratuite. Rangée du haut : pour les Gongs, fermée tant qu'on ne peut pas en acheter.
 export const NIVEAUX_MAX = 100, PAR_PAGE = 5;
 // XP gagné. Au plus XP_PARTIE par partie, sauf avec le premium : 1,5 fois plus et pas de limite.
@@ -11,10 +12,12 @@ export const xpDuNiveau = n => 10 + n, xpPour = n => 10 * n + n * (n + 1) / 2;
 // En bas, seulement les cinq tenues les moins chères de la boutique, de 50 à 120 pièces.
 const BAS = { 20: 'T5', 40: 'T8', 60: 'T12', 80: 'T1', 100: 'T9' };
 const HAUT = { 10: 'T16', 20: 'T17', 30: 'T18', 40: 'T19', 50: 's14', 60: 'T20', 70: 'T21', 80: 'T22', 90: 'T23', 100: 's15' };
+// Les bannières (b) et les emotes (e) de la saison : introuvables ailleurs tant qu'elle dure, en boutique après.
+const SAISON_BAS = { 30: 'b58', 75: 'b59' }, SAISON_HAUT = { 5: 'b60', 25: 'e14', 35: 'b61', 65: 'b62', 75: 'e15', 95: 'b63' };
 // Des tenues pour un skin que tout le monde a, à la place des anciens packs surprise : pas de hasard dans le Pass.
 const pourSkin = (p, t) => 't' + (p * HAB + t);
 const TENUES_BAS = { 35: pourSkin(0, 61), 70: pourSkin(2, 65) }, TENUES_HAUT = { 15: pourSkin(1, 70), 45: pourSkin(6, 69), 85: pourSkin(5, 72) }, TENUE_PREMIUM = { 3: pourSkin(0, 74) };
-export const lot = (n, or = false) => (!or ? TENUES_BAS[n] : or !== 'normal' && TENUE_PREMIUM[n] || TENUES_HAUT[n]) || (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
+export const lot = (n, or = false) => (!or ? TENUES_BAS[n] : or !== 'normal' && TENUE_PREMIUM[n] || TENUES_HAUT[n]) || (or ? SAISON_HAUT : SAISON_BAS)[n] || (or ? HAUT : BAS)[n] || 'P' + (or ? [15, 20, 25, 30] : [10, 5, 10, 15])[(n - 1) % 4];
 // Le skin reçu tout de suite avec le Pass des Gongs. Son prix n'est pas décidé, et les Gongs ne sont pas en vente.
 export const SKIN_ACHAT = 13;
 // Un palier s'achète aussi en Gongs, dans l'ordre. Du niveau n au niveau k, il faut payer tous ceux qu'il y a entre les deux.
@@ -36,8 +39,7 @@ export const VERSIONS = { normal: { direct: [34, 35], bonus: 1, pieces: 500, pri
 export const GRATUIT = { gongs: { tous: 25, nombre: 50 } };
 export const gongsDe = (v, n) => { const g = v === 'gratuit' ? GRATUIT.gongs : VERSIONS[v]?.gongs; return g && n % g.tous === 0 ? g.nombre : 0; };
 // Les saisons du Pass. Un skin ou une tenue n'appartient qu'à une seule saison, pour toujours. Nouvelle saison : ajouter une ligne, ne jamais en modifier une vieille.
-export const SAISON = 1;
-export const SAISONS = { 1: { skins: [13, 14, 15], tenues: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 53, ...suite(79, 10)] } };
+export const SAISONS = { 1: { skins: [13, 14, 15], tenues: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 53, ...suite(79, 10)], bans: [58, 59, 60, 61, 62, 63], emotes: [14, 15] } };
 export const saisonDe = skin => +(Object.keys(SAISONS).find(n => SAISONS[n].skins.includes(skin)) || 0);
 // Ce qui est dans deux saisons à la fois. Doit toujours rester vide : les tests le vérifient avant chaque mise en ligne.
-export const enDouble = (s = SAISONS) => ['skins', 'tenues'].flatMap(q => { const l = Object.values(s).flatMap(x => x[q]); return l.filter((v, i) => l.indexOf(v) !== i).map(v => q + ' ' + v); });
+export const enDouble = (s = SAISONS) => ['skins', 'tenues', 'bans', 'emotes'].flatMap(q => { const l = Object.values(s).flatMap(x => x[q]); return l.filter((v, i) => l.indexOf(v) !== i).map(v => q + ' ' + v); });

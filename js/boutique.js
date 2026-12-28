@@ -1,29 +1,31 @@
 // Tout ce qui s'achète avec les pièces du jeu. 0 : gratuit pour tout le monde. null : introuvable en boutique, seulement dans le Pass des Nuits.
 // Les tenues et les skins suivent l'ordre de TENUES et PERSOS (regles.js).
 // Que des multiples de 10 : la moitié d'une somme tombe toujours juste.
+import { apresSaison } from './saison.js';
 import { RARETE2 } from './persos2.js';
 import { BANNIERES } from './presentation.js';
 import { SURNOMS } from './surnoms.js';
 // Une tenue pour un skin : un seul numéro, skin * HAB + tenue. 128 tenues possibles.
 export const HAB = 128;
-export const PRIX_TENUES = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null), 70, 80, 60, 90, 100, 130, 120, 150, 140, 160, 200, 220, 190, 180, 210, 260, 280, 290, 270, 250, 500, 480, 490, 460, 470];
+const PRIX_BASE = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null), 70, 80, 60, 90, 100, 130, 120, 150, 140, 160, 200, 220, 190, 180, 210, 260, 280, 290, 270, 250, 500, 480, 490, 460, 470];
+// Les tenues du Pass, saison 1 : en boutique une fois la saison finie. Celles de l'après-pass (24 à 33, 79 à 88) : jamais.
+const TENUES_PASS = { 16: 220, 17: 220, 18: 220, 19: 220, 20: 280, 21: 280, 22: 280, 23: 280, 34: 450, 35: 450, 36: 500, 53: 500 };
+export const PRIX_TENUES = PRIX_BASE.map((p, t) => t in TENUES_PASS ? apresSaison(1, TENUES_PASS[t]) : p);
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.
 export const RARETES = [{ nom: 'Commun', p: 150, g: 100, k: '#8fb8a8' }, { nom: 'Épique', p: 250, g: 250, k: '#a86bff' }, { nom: 'Mythique', p: 500, g: 500, k: '#ff5f7a' }, { nom: 'Légendaire', p: 1000, g: 900, k: '#ffc93c' }, { nom: 'Ultra nuit', p: 2000, g: 1500, k: '#4fe0ff' }];
 export const RARETE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 4, 2, 2, 0, 0, 1, 1, 1, 2, 3, 3, 4, 4, 3, 3, 2, 2, ...RARETE2];
 // La rareté des tenues vient de leur prix. Celles du Pass ont la leur : rangée des Gongs, variantes de lune, puis celles données dès l'achat.
 const RARETE_PASS = t => t < 24 ? 2 : t < 34 ? 3 : 4;
-export const RARETE_T = PRIX_TENUES.map((p, t) => p === null ? RARETE_PASS(t) : p <= 100 ? 0 : p <= 160 ? 1 : p <= 220 ? 2 : p <= 290 ? 3 : 4);
-export const PRIX_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].p);
+export const RARETE_T = PRIX_BASE.map((p, t) => p === null ? RARETE_PASS(t) : p <= 100 ? 0 : p <= 160 ? 1 : p <= 220 ? 2 : p <= 290 ? 3 : 4);
+export const PRIX_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? apresSaison(1, RARETES[r].p) : RARETES[r].p);
 // 1000 Gongs vaudront 10 €. Une pièce vaut environ un demi-Gong.
 export const enGongs = p => Math.max(30, Math.round(p / 20) * 10);
-export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? null : RARETES[r].g);
-// --- Les packs surprise, en tickets seulement (prix : combien). Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique, surnom. gains : [code, chance].
+export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? apresSaison(1, RARETES[r].g) : RARETES[r].g);
+// --- Les roues à plusieurs cadeaux (SURPRISES_PACKS, « packs surprise » dans le code), en tickets seulement (prix : combien). Chances sur 100, pour chaque cadeau. bans et skins : de commun à ultra nuit. parts : tenue, cinématique, surnom. gains : [code, chance].
 // La règle : à rareté égale, une bannière sort toujours plus souvent qu'un skin (2 points de plus pour les communs).
 export const SURPRISES_PACKS = [
-  { nom: 'Pack Minuit', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5, 8], gains: [['P100', 14], ['P150', 16], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
-  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8, 10], gains: [['P100', 6], ['P150', 7], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] },
-  // seul : un petit pack, qui ne compte pas dans la garantie des grands.
-  { nom: 'Pack Étincelle', prix: 1, cadeaux: 1, seul: true, bans: [5, 3, 1.8, .8, .4], skins: [3, 1.2, .5, .15, .05], parts: [4, 3, 6], gains: [['P20', 20], ['P30', 18], ['P50', 16.1], ['P80', 8], ['P100', 4], ['G10', 5]] }];
+  { nom: 'Roue Pleine lune', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5, 8], gains: [['P100', 14], ['P150', 16], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
+  { nom: 'Roue des lunes', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8, 10], gains: [['P100', 6], ['P150', 7], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
 export const GARANTI = 50, DOUBLES = { t: 50, v: 80, n: 40 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
 // Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, n, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
 export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {

@@ -1,5 +1,6 @@
 // Les emotes d'après-manche. La première est offerte à tout le monde, les autres s'achètent avec les pièces du jeu.
 // Pour en ajouter une : une ligne dans EMOTES, un geste au même rang dans GESTES.
+import { apresSaison } from './saison.js';
 export const GAIN = 40, MANCHES_MINI = 3, DUREE = 4;
 // son : un fichier du dossier sons/, fourni par Iwan. geste : son rang dans GESTES. prix 0 : offerte à tout le monde. duree : en secondes. boucle : le son tourne tant que l'emote dure.
 // libre : on sait d'où vient le son et on a le droit de le mettre sur le site public. Sinon il ne sort que sur la page de test privée (et public.sh ne le copie pas).
@@ -19,9 +20,12 @@ export const EMOTES = [
   { nom: 'Bombe', prix: 800, geste: 16, son: 'bombe', libre: 1, duree: 6.2, texte: '3, 2, 1. Il aurait dû descendre à 2.' },
   { nom: 'Mauvais sort', prix: 1000, geste: 17, son: 'sort', libre: 1, duree: 4.7, texte: 'Un sorcier l’a visé. Il voit tout plus grand maintenant.' },
   { nom: 'Tapis rouge', prix: 1500, geste: 18, son: 'tapis', libre: 1, duree: 6, texte: 'Pas d’autographe, pas de question, pas par là.' },
+  // Le Pass, saison 1 : en boutique une fois la saison finie. prix null : pas en vente.
+  { nom: 'Toupie', s: 1, prix: apresSaison(1, 600), geste: 19, son: 'toupie', libre: 1, duree: 6, texte: 'Il tourne, il décolle, il regrette.' },
+  { nom: 'Chant de lune', s: 1, prix: apresSaison(1, 1200), geste: 20, son: 'lune', libre: 1, duree: 6.4, texte: 'Il chante à la lune. Le voisin, lui, voudrait dormir.' },
 ];
 export const PREMIERE = EMOTES.findIndex(e => e.premier), dureeDe = i => EMOTES[i]?.duree || DUREE;
-const { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
+const TAU9 = Math.PI * 2 / 9, { sin, cos, abs, min, max, floor, PI } = Math, doux = k => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
 const env = (k, a = .25, b = .25, D = DUREE) => doux(k / a) * doux((D - k) / b), part = x => x - floor(x), saute = (p, s) => s * (p < .2 ? 1.25 * doux(p / .2) : p < .32 ? 1.25 - .25 * (p - .2) / .12 : 1);
 // Chaque geste règle : m, où vont les deux mains (gauche de l'écran, puis droite) ; j, les jambes ; x y z rx ry rz, le corps ; h l, sa taille ; br, le buste.
 // fx : ce qui apparaît autour, [quoi, x, y, z, taille, rotation, opacité]. Un quoi qui commence par « : » est un mot. fb : pareil, mais accroché au buste.
@@ -161,6 +165,24 @@ const GESTES = [
     if (k > .5 && k < 5.5) { const p = part(k / 1.2), n = floor(k / 1.2); fx.push([[':PAR ICI !', ':WOUAH', ':UNE PHOTO !', ':PAR LÀ !'][n % 4], n % 2 ? 32 : -26, 66 + p * 5, 14, saute(p, 9), n % 2 ? .1 : -.1, 1 - doux((p - .7) / .3)]); }
     const P = [{ m: [[-15, 15, 8 + v * 5], [15, 15, 8 - v * 5]], j: [v * .5, -v * .5], z: -30 + 30 * doux(k / 1.5), y: abs(v) * 2, rz: v * .05 }, { m: [[-14, 18, 5], [21 + v * 5, 52, 9]], ry: -.35, rz: -.05 }, { m: [[-13, 19, 7], [13, 19, 7]], ry: (u / 1.4) * PI * 2, y: 1 }, { m: [[-13, 19, 7], [7, 38, 21]], ry: .2, rz: .08, y: u < .3 ? sin(u / .3 * PI) * 6 : 0, br: [-.1, 0, 0] }][ph];
     return { ...P, fx, fb: [['lunettes', 0, 0, 0, 1]], queue: 6 };
+  },
+  // Toupie : il s'enroule, tourne de plus en plus vite, décolle, retombe et ne sait plus où est le sol.
+  (k, D) => {
+    const v = doux((k - .55) / 1.6), tour = k < .55 ? -.9 * doux(k / .5) : k < 3.4 ? -.9 + (k - .55) ** 2 * 5.2 : 0, haut = k < 3.4 ? doux((k - 1.7) / 1.4) * 44 : 44 * max(0, 1 - ((k - 3.4) / .32) ** 2), mal = k - 3.72, fx = [], choc = mal > 0 ? max(0, 1 - mal / .3) : 0, w = mal > 0 ? doux(mal / .4) * (1 - doux((k - (D - .6)) / .5)) : 0;
+    if (k > .55 && k < 3.5) { for (let i = 0; i < 12; i++) { const p = part(k * 1.5 + i / 12), a = i * 2.1 + k * 13; fx.push(['pouf', sin(a) * (13 + p * 19 * v), 2 + p * (18 + haut), cos(a) * (13 + p * 15 * v), (3 + p * 6) * v, i, (1 - p) * .85]); } for (let i = 0; i < 6; i++) { const a = k * 15 + i * PI / 3; fx.push(['magie', sin(a) * 25, 14 + haut + i * 7, cos(a) * 21, 5 * v, a]); } }
+    if (k > 1.8 && k < 3.3) fx.push([':WIIIIII', 0, 74 + haut * .3 + abs(sin(k * 16)) * 3, 12, saute((k - 1.8) / 1.5, 15), sin(k * 22) * .06]);
+    if (mal > 0 && mal < .7) { for (let i = 0; i < 9; i++) { const a = i * TAU9, p = mal / .7; fx.push(['pouf', sin(a) * (12 + p * 26), 4 + p * 7, cos(a) * (10 + p * 20), 6 + p * 7, i, 1 - p]); } fx.push([':POF', 27, 46 + mal * 9, 16, saute(mal / .7, 15), -.14, 1 - doux((mal - .5) / .2)]); }
+    if (mal > .2) for (let i = 0; i < 5; i++) { const a = k * 5 + i * PI * .4; fx.push(['etoile', sin(a) * 16, 66 + sin(a * 2) * 2, cos(a) * 12, 5.5 * w]); }
+    if (mal > .8 && k < D - .3) fx.push([':OULA', -26, 62 + sin(k * 5) * 3, 14, saute((mal - .8) / 1, 12), .14]);
+    const s = sin(k * 4.4) * w; return { m: k < .55 ? [[-3, 24, 19], [5, 28, 19]] : k < 3.4 ? [[-9 - v * 15, 32 + v * 6, 8], [9 + v * 15, 32 + v * 6, 8]] : [[-19, 26 + s * 13, 8], [19, 26 - s * 13, 8]], ry: tour, y: haut + (k < .55 ? -2 * doux(k / .4) : 0), x: s * 9, z: cos(k * 4.4) * w * 4, rz: s * .3, rx: cos(k * 4.4) * w * .14, h: 1 - choc * .3 + (k > .55 && k < 3.4 ? v * .06 : 0), l: 1 + choc * .18 - (k > .55 && k < 3.4 ? v * .06 : 0), br: [mal > 0 ? .1 * w : 0, 0, s * .2], j: [s * .5, -s * .5], fx, fb: [[k < 1.2 ? 'fronce' : 'choc', 0, 0, 0, 1]], queue: 20 };
+  },
+  // Chant de lune : la lune se lève derrière lui, il hurle deux fois, et le voisin répond.
+  (k, D) => {
+    const e = env(k, .4, .4, D), H = [[1, 1.55], [2.95, 1.75]], i = k < 2.75 ? 0 : 1, p = (k - H[i][0]) / H[i][1], cri = p > 0 && p < 1 ? sin(p ** .6 * PI) : 0, fx = [['lune', 0, 30 + 40 * doux(k / 1.1), -34, (46 + cri * 7) * e]], fin = k - 5;
+    for (let n = 0; n < 9; n++) { const a = n * 2.4, q = part(k * .25 + n / 9); fx.push(['paillette', sin(a) * (30 + n * 5), 26 + n * 8 + q * 10, -26 + cos(a) * 9, (3 + n % 3) * e * sin(q * PI), a]); }
+    if (cri > .05) { for (let n = 0; n < 5; n++) { const q = part(k * 1.1 + n / 5); fx.push(['note', 9 + q * 34, 58 + q * 40 + sin(q * 7 + n) * 4, 12, (5 + n % 3 * 2) * cri, sin(q * 6) * .3, 1 - doux((q - .65) / .35)]); } fx.push([i ? ':AOUUUUUH' : ':AOUUUH', -4, 92 + sin(k * 9) * 1.5, 14, saute(p, i ? 16 : 13), sin(k * 11) * .05, 1 - doux((p - .85) / .15)]); }
+    if (fin > 0) { fx.push([':IL EST MINUIT !', 10, 78 + sin(k * 30) * max(0, 1 - fin / .4) * 2, 20, saute(fin / 1, 11), .06, 1 - doux((k - (D - .3)) / .3)]); }
+    const tete = -.5 * cri, honte = fin > 0 ? doux(fin / .25) * (1 - doux((k - (D - .4)) / .35)) : 0; return { m: honte ? [[-7, 40, 16], [7, 40, 16]] : cri > .1 ? [[-9, 47 + cri * 3, 14], [9, 47 + cri * 3, 14]] : [[-14, 14, 9], [14, 14, 9]], y: cri * 3 - honte * 4, rx: -.24 * cri, h: 1 + cri * .07 - honte * .12, l: 1 - cri * .03 + honte * .06, br: [tete + honte * .22, honte * sin(k * 9) * .3, sin(k * 3) * .04], ry: .22 * (1 - honte), j: [0, 0], fx, fb: [[honte ? 'choc' : cri > .05 ? 'dort' : 'rien', 0, 0, 0, honte || cri > .05 ? 1 : 0]], queue: 5 };
   }];
 // a : un personnage 3D posé en (x, z). emote : { e, t } ou rien. t : maintenant.
 export function poser(a, x, z, t, emote, ry = 0) {

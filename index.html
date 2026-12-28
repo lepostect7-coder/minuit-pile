@@ -36,7 +36,7 @@
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
       <div id="rangee"><button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button><button class="petit" id="versAmis">Mes amis<b id="amisPoint" hidden></b></button><button class="petit" id="versFeu" aria-label="Tes flammes"><canvas id="feuPetit" width="60" height="72"></canvas><b id="feuNombre">0</b></button></div>
-      <div id="bulles" role="group" aria-label="Cadeaux du jour"><p id="joursTexte" aria-live="polite"></p><div id="joursCases"></div></div>
+      <div id="bulles" role="group" aria-label="Cadeaux du jour"><p id="joursTexte" aria-live="polite" hidden></p><div id="joursCases"></div></div>
       <button class="gros" id="jouer">Jouer</button>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
       <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
@@ -182,7 +182,7 @@
     <div class="col"><h2>Code <span id="leCode"></span></h2>
     <p id="consigne"></p>
     <ul id="gens"></ul>
-    <button id="inviter" hidden>Envoyer le lien</button><div id="salonAmis"></div></div><div class="col">
+    <button id="inviter">Inviter un ami</button></div><div class="col">
     <div id="reglesHote"><div class="rang"><button class="petit" id="plusRobot">Ajouter un robot</button><button class="petit" id="moinsRobot">Enlever un robot</button></div><div class="reglage"><span>Difficulté des robots</span><div class="rang niveaux"></div></div></div>
     <button class="petit" data-va="perso">Changer de personnage</button>
     <div class="manches" id="manchesSalon"><span>Nombre de manches</span><div class="rang"><button class="petit" data-n="0" aria-pressed="true">Sans fin</button><button class="petit" data-n="5" aria-pressed="false">5</button><button class="petit" data-n="10" aria-pressed="false">10</button><button class="petit" data-n="20" aria-pressed="false">20</button></div></div>
@@ -239,7 +239,8 @@
     <button class="petit" data-va="aide">Lire les règles du jeu</button>
     <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
     <h3>Les flammes</h3><p>Une flamme par jour où tu viens. Toutes les 10 flammes, tu gagnes un bouclier, 2 au plus. Un jour raté casse un bouclier. Sans bouclier, le feu s’éteint et tu repars de zéro.</p>
-    <h3>Les cadeaux du jour</h3><p>Six par jour, au-dessus de Jouer. Le premier est offert, puis un par partie finie d’au moins 3 manches. À minuit, tout repart, même ceux que tu n’as pas pris.</p>
+    <h3>La fin de la saison</h3><p>Quand une saison du Pass se termine, ses skins, ses tenues, ses bannières et ses emotes arrivent en boutique pour tout le monde. Seules les tenues de l’après-pass ne reviennent jamais.</p>
+    <h3>Les cadeaux du jour</h3><p>Six par jour, au-dessus de Jouer. Un par partie finie d’au moins 3 manches, et un ticket à la sixième. À minuit, tout repart, même ceux que tu n’as pas pris.</p>
     <h3>L’argent</h3><p>Les pièces, les Gongs et les tickets se gagnent en jouant. Rien ne se paie en vrai argent. Les chances de la roue et des packs sont affichées à côté.</p>
     <h3>Tes données</h3><p>Tout est gardé sur cet appareil. Si tu effaces les données du navigateur, tu perds ta partie. Les autres joueurs voient seulement ton nom, ton surnom et ton apparence.</p><h3>Les amis</h3><p>Il n’y a pas de messages entre amis. On s’ajoute avec un code, et seulement si l’autre accepte. Vous vous voyez quand vous avez tous les deux le jeu ouvert.</p>
     <h3>Les sons</h3><p>Pixabay, LaSonothèque et des voix faites maison.</p></div>
@@ -253,7 +254,7 @@
 </dialog>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><button class="croix" id="orOk" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
-    <section class="offre"><h3>Pass normal</h3><div class="orSkins" id="orNormal"></div><ul><li>2 tenues et 500 pièces tout de suite</li><li>Nox, puis Lulu au 50 et Séléné au 100</li><li>11 autres tenues à gagner</li><li>900 Gongs à gagner</li></ul><p class="prix" id="prixNormal"></p><button class="petit" id="prendreNormal" disabled></button></section>
+    <section class="offre"><h3>Pass normal</h3><div class="orSkins" id="orNormal"></div><ul><li>2 tenues et 500 pièces tout de suite</li><li>Nox, puis Lulu au 50 et Séléné au 100</li><li>11 tenues, 4 bannières et 2 emotes à gagner</li><li>900 Gongs à gagner</li></ul><p class="prix" id="prixNormal"></p><button class="petit" id="prendreNormal" disabled></button></section>
     <section class="offre premium"><h3>Pass premium</h3><div class="orSkins" id="orPremium"></div><ul><li>4 tenues et 1000 pièces tout de suite</li><li>Tout le Pass normal</li><li>Niveaux 1 à 10 offerts, avec la Voie lactée de Filou</li><li>1700 Gongs à gagner en tout</li><li>1,5 fois plus de pièces et d’XP, sans limite d’XP</li></ul><p class="prix" id="prixPremium"></p><button class="petit" id="prendrePremium" disabled></button></section>
   </div><div id="essaiPass"><button class="petit" id="rendrePass" hidden>Test : rendre le Pass</button><button class="petit" id="baisserPass" hidden>Test : recommencer à 0</button></div></dialog>
 <dialog id="grand" class="fenetre" aria-labelledby="grandNom"><button class="croix" id="grandCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><div id="grandImage"></div><div id="grandInfos"><small id="grandSur"></small><h2 id="grandNom"></h2><div id="grandRarete"></div><p id="grandTexte"></p><div id="grandPouvoirs"></div><div id="grandBoutons"></div></div></dialog>
@@ -261,6 +262,8 @@
   <p id="recuNombre"></p><div class="orSkins" id="recuSkins"></div><p id="recuTexte" aria-live="polite"></p>
   <div><button class="petit" id="recuNon"></button><button class="petit" id="recuOui"></button></div></dialog>
 <dialog id="animPass" aria-label="Le Pass est à toi"><canvas></canvas></dialog>
+<dialog id="revele" aria-label="Ton achat"><canvas></canvas><button class="gros" id="reveleOui"></button></dialog>
+<dialog id="invitation" class="fenetre" aria-labelledby="invitationTitre"><button class="croix" id="invitationCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="invitationTitre">Inviter un ami</h2><p id="invitationTexte"></p><div id="invitationListe"></div><button class="petit" id="lienEnvoyer">Envoyer le lien</button></dialog>
 <dialog id="chances" class="fenetre" aria-labelledby="chancesTitre"><h2 id="chancesTitre">Les vraies chances</h2><table></table><p></p><div><button class="petit" id="chancesOk">Fermer</button></div></dialog>
 <dialog id="achat" class="fenetre" aria-labelledby="achatTitre"><h2 id="achatTitre"></h2><canvas width="144" height="162"></canvas><div id="achatLots" hidden></div><p></p><div><button class="petit" id="refuser">Refuser</button><button class="petit" id="confirmer">Confirmer</button><button class="petit" id="confirmerG" hidden></button></div></dialog>
 </body>

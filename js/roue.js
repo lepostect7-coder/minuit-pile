@@ -18,7 +18,7 @@ export const PARTS_BANS = [5, 2.6, 1.4, .8, .4], PARTS_SKINS = [3, 1.6, .8, .3, 
 // Ce qui est sur la roue aujourd'hui : de moins en moins de choix quand c'est rare. Ce qui y était hier passe après le reste.
 const duJour = (jour, graine, parJour, liste, rarete) => { let l = []; for (let j = Math.max(0, jour - 30); j <= jour; j++) { const h = hasardDuJour(graine + j * 23), hier = l; l = parJour.flatMap((n, r) => liste.filter(i => rarete(i) === r).map(i => [hier.includes(i) ? 1 : 0, h(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map(q => q[2])); } return l; };
 export const skinsRoue = jour => duJour(jour, 49979687, ROUE.parJour, PRIX_SKINS.map((p, i) => i).filter(i => PRIX_SKINS[i]), i => RARETE[i]);
-export const bansRoue = jour => duJour(jour, 15485863, BANS_PAR_JOUR, BANNIERES.map((b, i) => i), i => BANNIERES[i].r);
+export const bansRoue = jour => duJour(jour, 15485863, BANS_PAR_JOUR, BANNIERES.map((b, i) => i).filter(i => BANNIERES[i].p || BANNIERES[i].g), i => BANNIERES[i].r);
 // Les cases dans l'ordre où elles passent : les skins, les bannières et les Gongs sont répartis entre les pièces.
 export function casesRoue(jour) {
   const h = hasardDuJour(86028121 + jour * 41), mele = l => l.map(c => [h(), c]).sort((a, b) => a[0] - b[0]).map(q => q[1]), P = mele(GROUPES.flatMap(g => g.l).filter(c => c[0] === 'P')), B = mele([...GROUPES.flatMap(g => g.l).filter(c => c[0] === 'G'), ...skinsRoue(jour).map(i => 's' + i), ...bansRoue(jour).map(i => 'b' + i)]), l = []; let a = 0, b = 0;

@@ -9,8 +9,8 @@ export function etatFeu(f, jour) {
 }
 // Allumer le feu : une flamme de plus, et un bouclier toutes les dix flammes, deux au plus.
 export function allumer(f, jour) { const e = etatFeu(f, jour); if (e.fait) return { ...f, gagne: 0 }; const n = e.n + 1, gagne = n % SERIE_BOUCLIER === 0 && e.b < BOUCLIERS_MAX ? 1 : 0; return { n, b: e.b + gagne, j: jour, max: Math.max(f.max, n), gagne }; }
-// Les six cadeaux du jour : le premier offert, puis un par partie finie. P : pièces. X : un pack surprise (le 2 vaut un ticket).
-export const RECOMPENSES = ['P20', 'P30', 'P40', 'P50', 'P60', 'X2'];
+// Les six cadeaux du jour : un par partie finie. P : pièces. L : tickets.
+export const RECOMPENSES = ['P20', 'P30', 'P40', 'P50', 'P60', 'L1'];
 
 // --- Le salon et sa cheminée, dessinés en 2D. t : le temps. feu : les secondes depuis l'allumage, ou -1. heros(content, bleu) donne l'image du personnage. force : la taille du feu, qui grandit avec les flammes.
 const { sin, cos, PI, min, max, abs } = Math, N = '#1d1a1c', alea = i => { const x = sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };

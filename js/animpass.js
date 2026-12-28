@@ -1,35 +1,92 @@
-// L'animation quand on obtient le Pass : les toits de la ville, l'horloge qui s'emballe, minuit pile, puis les cadeaux qui sortent du cadran.
+// Les animations quand on obtient le Pass, en plein écran. Normal : clair de lune, nuit verte et lanternes. Premium : minuit d'or, plus longue, avec une éclipse et chaque cadeau en vedette.
 import { banniere } from './presentation.js';
-const { sin, cos, PI, min, max, floor, abs } = Math, TAU = PI * 2, N = '#1d1a1c', borne = v => max(0, min(1, v)), doux = v => { v = borne(v); return v * v * (3 - 2 * v); }, rebond = v => { v = borne(v); return 1 + 2.7 * (v - 1) ** 3 + 1.7 * (v - 1) ** 2; }, alea = n => { const v = sin(n * 91.7 + 17.3) * 43758.5; return v - floor(v); };
-export const DUREE_PASS = 7.2;
-// images : les portraits qui sortent. or : premium. t : les secondes. Renvoie rien, dessine tout.
-export function dessinerPass(x, l, h, t, images, or, nom) {
-  const m = min(l, h), cx = l / 2, coup = t - 2.1, secoue = coup > 0 && coup < .7 ? (1 - coup / .7) * m * .02 : 0, C = or ? ['#5a1f7a', '#a02fa8', '#ffd95e'] : ['#0f1a4a', '#25387f', '#8fe6d2'];
-  x.save(); x.clearRect(0, 0, l, h); x.translate(sin(t * 91) * secoue, cos(t * 77) * secoue);
-  const g = x.createLinearGradient(0, 0, 0, h), jour = doux(coup / .5); g.addColorStop(0, '#070b24'); g.addColorStop(1, jour > 0 ? C[1] : '#1b2a66'); x.fillStyle = g; x.fillRect(-40, -40, l + 80, h + 80);
-  x.fillStyle = '#fff6d2'; for (let i = 0; i < 70; i++) { x.globalAlpha = .35 + .65 * abs(sin(t * 2 + i)); x.beginPath(); x.arc(alea(i) * l, alea(i + 99) * h * .7, m * (.001 + alea(i + 7) * .003), 0, TAU); x.fill(); } x.globalAlpha = 1;
-  // Les rayons partent du cadran quand minuit sonne.
-  const z = 1 + doux(t / 2) * .12 + (coup > 0 ? doux(coup / .8) * .1 : 0), r = m * .27 * z, cy = h * .4 + (1 - rebond(t / .8)) * h * .8;
-  if (coup > 0) { x.save(); x.translate(cx, cy); x.rotate(t * .22); x.globalAlpha = doux(coup / .3) * .55; for (let i = 0; i < 18; i++) { x.fillStyle = i % 2 ? C[2] : C[1]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, l + h, i * TAU / 18, (i + .55) * TAU / 18); x.fill(); } x.restore(); }
-  // Les toits, devant.
-  const toits = (y0, c, k) => { x.fillStyle = c; for (let i = -1; i * m * .24 < l; i++) { const a = i * m * .24 + k * m * .1, y = y0 - alea(i + k * 13) * h * .1, w = m * .22; x.beginPath(); x.moveTo(a, h + 50); x.lineTo(a, y); x.lineTo(a + w / 2, y - m * .08); x.lineTo(a + w, y); x.lineTo(a + w, h + 50); x.fill(); if (alea(i + k * 31) > .4) { x.fillStyle = '#ffd95e'; x.fillRect(a + w * .34, y + m * .03, w * .2, m * .05); x.fillStyle = c; } } };
-  toits(h * .84, '#141d4d', 1);
-  // La tour et le cadran.
-  x.fillStyle = '#2b2140'; x.fillRect(cx - r * .82, cy, r * 1.64, h); x.fillStyle = '#ffd95e'; x.fillRect(cx - r * .92, cy + r * 1.12, r * 1.84, r * .12);
-  x.fillStyle = N; x.beginPath(); x.arc(cx, cy, r * 1.16, 0, TAU); x.fill(); x.fillStyle = '#c98f3a'; x.beginPath(); x.arc(cx, cy, r * 1.1, 0, TAU); x.fill(); x.fillStyle = coup > 0 ? '#fffbe0' : '#f7ecce'; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill();
-  x.fillStyle = N; for (let i = 0; i < 12; i++) { x.save(); x.translate(cx, cy); x.rotate(i * PI / 6); x.fillRect(-r * .03, -r * .94, r * .06, r * (i % 3 ? .1 : .2)); x.restore(); }
-  const reste = coup < 0 ? (-coup / 2.1) ** 2 : 0; for (const [lo, e, tours] of [[.8, .055, 17], [.52, .085, 1.42]]) { x.save(); x.translate(cx, cy); x.rotate(-reste * tours * TAU); x.beginPath(); x.roundRect(-r * e / 2, -r * lo, r * e, r * (lo + .12), r * .03); x.fill(); x.restore(); } x.beginPath(); x.arc(cx, cy, r * .08, 0, TAU); x.fill();
-  // Douze coups : des ondes qui partent.
-  for (let i = 0; i < 4; i++) { const q = coup - i * .28; if (q < 0 || q > 1.1) continue; x.globalAlpha = 1 - q / 1.1; x.strokeStyle = C[2]; x.lineWidth = m * .018 * (1 - q / 1.4); x.beginPath(); x.arc(cx, cy, r * 1.1 + q * m * .9, 0, TAU); x.stroke(); } x.globalAlpha = 1;
-  toits(h * .97, '#0a1030', 2);
-  if (coup > 0 && coup < .22) { x.globalAlpha = 1 - coup / .22; x.fillStyle = '#fff'; x.fillRect(-40, -40, l + 80, h + 80); x.globalAlpha = 1; }
-  // Confettis : étoiles, lunes et ronds.
-  if (coup > 0) for (let i = 0; i < 80; i++) { const v = coup - alea(i) * .35, a = alea(i + 5) * TAU, u = m * (.5 + alea(i + 9) * 1.1), px = cx + cos(a) * u * (1 - Math.exp(-v * 1.7)), py = cy + sin(a) * u * .8 * (1 - Math.exp(-v * 1.7)) + v * v * m * .07, s = m * (.008 + alea(i + 3) * .014); if (v < 0 || py > h + 20) continue; x.save(); x.translate(px, py); x.rotate(t * 4 + i); x.fillStyle = [C[2], '#5fcdb4', '#ff7f9f', '#fff6d2'][i % 4]; if (i % 3) x.fillRect(-s, -s * .6, s * 2, s * 1.2); else { x.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? s * .6 : s * 1.5; x.lineTo(cos(k * PI / 5) * q, sin(k * PI / 5) * q); } x.fill(); } x.restore(); }
-  // Les personnages sautent du cadran, un par un.
-  const n = images.length, q = min(l * .92 / n, h * .46); images.forEach((im, i) => { const v = (t - 2.7 - i * .3) / .62; if (v <= 0) return; const k = min(1, v), a = cx + (i - (n - 1) / 2) * q * .98, px = cx + (a - cx) * doux(k), py = cy + (h * .83 - cy) * doux(k) - sin(k * PI) * h * .24, s = q * (.25 + .75 * doux(k)) * (v > 1 ? 1 + .05 * sin(t * 5 + i) : 1); x.fillStyle = '#0006'; if (k === 1) { x.beginPath(); x.ellipse(px, h * .84, q * .28, q * .05, 0, 0, TAU); x.fill(); } x.drawImage(im, px - s / 2, py - s * 1.06, s, s * 1.125); });
-  // Le titre tombe, puis la bannière avec le nom du joueur.
-  const T = or ? 'PASS PREMIUM' : 'PASS DES NUITS', f = min(h * .19, l * .115); x.font = `400 ${f}px Ranchers,Impact,sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineJoin = 'round'; let a = cx - x.measureText(T).width / 2;
-  [...T].forEach((c, i) => { const w = x.measureText(c).width, v = (t - 4.1 - i * .045) / .3; if (v > 0) { const k = min(1, v), s = 1 + (1 - k) * 2.2; x.save(); x.globalAlpha = k; x.translate(a + w / 2, h * .13 + sin(t * 3 + i * .5) * h * .006); x.scale(s, s); x.lineWidth = f * .2; x.strokeStyle = N; x.strokeText(c, -w / 2, 0); x.fillStyle = C[2]; x.fillText(c, -w / 2, 0); x.restore(); } a += w; });
-  const b = rebond((t - 5) / .4); if (t > 5) { const w = min(l * .5, m * .8), hb = h * .1; banniere(x, cx - w / 2, h - hb * b * 1.25, w, hb, or ? 10 : 5, `${nom}, la nuit est à toi`); }
-  x.restore();
+const { sin, cos, PI, min, max, floor, abs, exp } = Math, TAU = PI * 2, N = '#1d1a1c', borne = v => max(0, min(1, v)), doux = v => { v = borne(v); return v * v * (3 - 2 * v); }, rebond = v => { v = borne(v); return 1 + 2.7 * (v - 1) ** 3 + 1.7 * (v - 1) ** 2; }, alea = n => { const v = sin(n * 91.7 + 17.3) * 43758.5; return v - floor(v); }, part = v => v - floor(v);
+// Le déroulé. coup : minuit. perso : le premier cadeau, puis un tous les pas. titre, nom : quand ils arrivent. fin : la durée.
+export const deroule = (or, n) => { if (!or) { const titre = 4.2 + n * .42 + .5; return { coup: 3, perso: 3.9, pas: .42, titre, nom: titre + 1, fin: titre + 4.1 }; } const range = 5.6 + n * 1.05, titre = range + .7; return { coup: 4.8, perso: 5.6, pas: 1.05, range, titre, nom: titre + 1.1, fin: titre + 4.9 }; };
+// Les bruits : [quand, lequel, force].
+export function bruitages(or, n) {
+  const D = deroule(or, n), l = []; if (!or) { for (let i = 0; i < 11; i++) l.push([.3 + i * .24, 'tic', .7]); l.push([D.coup, 'cloche', 1], [D.coup + .05, 'seisme', .6]); for (let i = 0; i < n; i++) l.push([D.perso + i * D.pas, 'pouf', .9]); }
+  else { l.push([.2, 'vent', .6]); for (let i = 0; i < 12; i++) l.push([2 + i * .21, i % 3 === 2 ? 'clic' : 'tic', .6 + i * .05]); l.push([D.coup, 'cloche', 1], [D.coup + .02, 'seisme', 1], [D.coup + .5, 'attrape', .8]); for (let i = 0; i < n; i++) l.push([D.perso + i * D.pas, 'fumee', .7], [D.perso + i * D.pas + .22, 'attrape', .75]); l.push([D.range, 'pouf', 1], [D.nom + 1, 'pouf', .7], [D.nom + 1.6, 'pouf', .6]); }
+  l.push([D.titre, 'victoire', .9]); return l;
+}
+const rond = (x, a, b, r) => { x.beginPath(); x.arc(a, b, max(0, r), 0, TAU); x.fill(); };
+const etoile = (x, a, b, r, t, n = 4, creux = .3) => { x.beginPath(); for (let i = 0; i < n * 2; i++) { const q = i % 2 ? r * creux : r, u = t + i * PI / n; x.lineTo(a + cos(u) * q, b + sin(u) * q); } x.closePath(); x.fill(); };
+const lueur = (x, a, b, r, c, f = 1) => { if (r <= 0 || f <= 0) return; const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, c); g.addColorStop(1, c.slice(0, 7) + '00'); x.globalAlpha = min(1, f); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); x.globalAlpha = 1; };
+const ciel = (x, l, h, c) => { const g = x.createLinearGradient(0, 0, 0, h); c.forEach((k, i) => g.addColorStop(i / (c.length - 1), k)); x.fillStyle = g; x.fillRect(-60, -60, l + 120, h + 120); };
+const semis = (x, l, h, m, t, n, dy = 0) => { x.fillStyle = '#fff6d2'; for (let i = 0; i < n; i++) { x.globalAlpha = .3 + .7 * abs(sin(t * 1.6 + i)); rond(x, alea(i) * l, part(alea(i + 99) + dy) * h * .8, m * (.001 + alea(i + 7) * .003)); } x.globalAlpha = 1; };
+// Les toits au loin ou devant. dx : le défilement. f : la couleur des fenêtres.
+const toits = (x, l, h, m, y0, c, k, dx = 0, f = '#ffd95e', e = 1) => { const p = m * .24 * e; for (let i = floor(dx / p) - 1; (i - dx / p) * p < l + p; i++) { const a = i * p - dx, y = y0 - alea(i + k * 13) * h * .1 * e, w = p * .94; x.fillStyle = c; x.beginPath(); x.moveTo(a, h + 60); x.lineTo(a, y); x.lineTo(a + w / 2, y - m * .08 * e); x.lineTo(a + w, y); x.lineTo(a + w, h + 60); x.fill(); if (alea(i + 5 * k) > .5) x.fillRect(a + w * .7, y - m * .09 * e, w * .1, m * .09 * e); if (alea(i + k * 31) > .3) { x.fillStyle = f; for (const u of alea(i + k) > .5 ? [.2, .58] : [.38]) x.fillRect(a + w * u, y + m * .03 * e, w * .19, m * .05 * e); } } };
+// La tour et son cadran. ang : les deux aiguilles, en tours. lus : combien d'heures sont allumées.
+function tour(x, h, a, b, r, ang, lus, C) {
+  x.fillStyle = C.mur; x.fillRect(a - r * .84, b, r * 1.68, h + 60); x.fillStyle = C.ombre; x.fillRect(a + r * .3, b, r * .54, h + 60); x.fillStyle = C.mur; x.beginPath(); x.moveTo(a - r * 1.02, b - r * .72); x.lineTo(a, b - r * 1.85); x.lineTo(a + r * 1.02, b - r * .72); x.fill(); x.fillStyle = C.metal; x.fillRect(a - r * .94, b + r * 1.2, r * 1.88, r * .13); x.fillRect(a - r * .025, b - r * 2.12, r * .05, r * .34);
+  x.fillStyle = N; rond(x, a, b, r * 1.17); x.fillStyle = C.metal; rond(x, a, b, r * 1.11); x.fillStyle = N; rond(x, a, b, r * 1.02); x.fillStyle = lus >= 12 ? C.cadran : '#f7ecce'; rond(x, a, b, r * .98);
+  for (let i = 1; i <= 12; i++) { const on = i <= lus; x.save(); x.translate(a, b); x.rotate(i * PI / 6); x.fillStyle = on && lus < 12 ? C.vif : N; const q = on ? 1.35 : 1; x.fillRect(-r * .03 * q, -r * .92, r * .06 * q, r * (i % 3 ? .11 : .21) * q); x.restore(); }
+  x.fillStyle = N; [[.8, .055], [.52, .09]].forEach(([lo, e], i) => { x.save(); x.translate(a, b); x.rotate(ang[i] * TAU); x.beginPath(); x.roundRect(-r * e / 2, -r * lo, r * e, r * (lo + .12), r * .03); x.fill(); x.restore(); }); rond(x, a, b, r * .085); x.fillStyle = C.vif; rond(x, a, b, r * .04);
+}
+const rayons = (x, a, b, R, t, n, c, f, k = .5) => { if (f <= 0) return; x.save(); x.translate(a, b); x.rotate(t); x.globalAlpha = f; x.fillStyle = c; for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * TAU / n, (i + k) * TAU / n); x.fill(); } x.restore(); };
+const onde = (x, a, b, r, q, m, c, e = 1) => { if (q < 0 || q > 1) return; x.globalAlpha = 1 - q; x.strokeStyle = c; x.lineWidth = m * .02 * e * (1 - q * .7); x.beginPath(); x.arc(a, b, r + q * m * .95, 0, TAU); x.stroke(); x.globalAlpha = 1; };
+const confettis = (x, h, m, a, b, u, n, C, k = 1) => { if (u > 0) for (let i = 0; i < n; i++) { const v = u - alea(i) * .35, q = alea(i + 5) * TAU, d = m * (.5 + alea(i + 9) * 1.2) * k, X = a + cos(q) * d * (1 - exp(-v * 1.7)), Y = b + sin(q) * d * .8 * (1 - exp(-v * 1.7)) + v * v * m * .06, s = m * (.008 + alea(i + 3) * .014); if (v < 0 || Y > h + 20) continue; x.fillStyle = C[i % C.length]; if (i % 3 === 2) { etoile(x, X, Y, s * 1.7, u * 3 + i, 5, .45); continue; } x.save(); x.translate(X, Y); x.rotate(u * 4 + i); x.fillRect(-s, -s * .6, s * 2, s * 1.2); x.restore(); } };
+// Le titre : les lettres tombent une par une. reflet : une bande de lumière passe dessus.
+function titre(x, l, h, t, T, y, f, C, reflet = -1) {
+  x.font = `400 ${f}px Ranchers,Impact,sans-serif`; while (x.measureText(T).width > l * .9) { f *= .95; x.font = `400 ${f}px Ranchers,Impact,sans-serif`; } x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const L = x.measureText(T).width; let a = l / 2 - L / 2; const g = x.createLinearGradient(0, -f * .5, 0, f * .5); C.forEach((k, i) => g.addColorStop(i / (C.length - 1), k));
+  [...T].forEach((c, i) => { const w = x.measureText(c).width, v = (t - i * .05) / .32, q = (a + w / 2 - l / 2 + L / 2) / L; if (v > 0) { const k = min(1, v), s = 1 + (1 - k) ** 2 * 2.4, br = reflet >= 0 ? max(0, 1 - abs(q - reflet) * 7) : 0; x.save(); x.globalAlpha = k; x.translate(a + w / 2, y + sin(t * 3 + i * .5) * h * .006 - br * h * .012); x.scale(s, s); x.lineWidth = f * .22; x.strokeStyle = N; x.strokeText(c, -w / 2, f * .05); x.strokeText(c, -w / 2, 0); x.fillStyle = g; x.fillText(c, -w / 2, 0); if (br > 0) { x.globalAlpha = br; x.fillStyle = '#fff'; x.fillText(c, -w / 2, 0); } x.restore(); } a += w; });
+}
+// L'aura : une lumière derrière le personnage, et des flammes d'étincelles qui montent.
+export function aura(x, a, b, s, t, c, f = 1, n = 16) { if (f <= 0) return; lueur(x, a, b - s * .45, s * 1.02, c + 'd0', f * (.8 + .2 * sin(t * 5))); x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const p = part(t * (.55 + alea(i) * .5) + alea(i + 20)), d = (alea(i + 40) - .5) * s * .95, X = a + d * (1 - p * .35) + sin(t * 3 + i) * s * .02, Y = b - p * s * 1.15, w = s * (.007 + alea(i + 8) * .011) * (1 - p * .5), H = s * (.12 + alea(i + 3) * .2); x.globalAlpha = f * sin(p * PI) * .8; x.fillStyle = c; if (i % 4 === 3) etoile(x, X, Y, w * 3.2, t * 2 + i); else { x.beginPath(); x.moveTo(X, Y + H * .3); x.quadraticCurveTo(X + w * 1.6, Y, X, Y - H); x.quadraticCurveTo(X - w * 1.6, Y, X, Y + H * .3); x.fill(); } } x.restore(); x.globalAlpha = 1; }
+const pose = (x, im, a, b, s, e = 1) => { const w = s * (im.width / im.height > .889 ? 1 : im.width / im.height / .889), H = w * im.height / im.width; x.drawImage(im, a - w / 2, b - H * .94 * e, w, H * e); };
+const ombre = (x, a, b, s) => { x.fillStyle = '#0006'; x.beginPath(); x.ellipse(a, b, s * .28, s * .05, 0, 0, TAU); x.fill(); };
+
+// images : les portraits des cadeaux. or : premium. t : les secondes.
+export function dessinerPass(x, l, h, t, images, or, nom) { const D = deroule(or, images.length); x.save(); x.clearRect(0, 0, l, h); (or ? premium : normal)(x, l, h, t, images, nom, D, min(l, h)); x.restore(); const f = borne((t - D.fin + .35) / .35); if (f) { x.globalAlpha = f; x.fillStyle = '#070b24'; x.fillRect(0, 0, l, h); x.globalAlpha = 1; } }
+
+// --- Normal : clair de lune. Vert de nuit, menthe et crème.
+function normal(x, l, h, t, images, nom, D, m) {
+  const C = { mur: '#143f42', ombre: '#0d2f33', metal: '#e8dcb0', cadran: '#f4fff2', vif: '#3fcfa8' }, a = l / 2, u = t - D.coup, sec = u > 0 && u < .7 ? (1 - u / .7) * m * .018 : 0, k = doux(u / .6), r = m * .23 * (1 + doux(t / D.coup) * .14 + k * .08), b = h * .43 + (1 - rebond(t / .9)) * h * .8;
+  x.translate(sin(t * 91) * sec, cos(t * 77) * sec); ciel(x, l, h, ['#04161f', '#0a333d', '#12565a']); if (k) { x.globalAlpha = k; ciel(x, l, h, ['#063036', '#12706c', '#7fe0b8']); x.globalAlpha = 1; } semis(x, l, h, m, t, 70);
+  // L'aurore, puis la grande lune derrière la tour.
+  if (k) for (let n = 0; n < 3; n++) { x.globalAlpha = k * (.3 - n * .06); x.fillStyle = ['#8fffd8', '#5fd8ff', '#d8ffb0'][n]; x.beginPath(); for (let i = 0; i <= 24; i++) x.lineTo(l * i / 24, h * (.1 + n * .1) + sin(i * .4 + t * .8 + n * 2) * h * .06); for (let i = 24; i >= 0; i--) x.lineTo(l * i / 24, h * (.26 + n * .1) + sin(i * .4 + t * .7 + n * 2.6) * h * .09); x.fill(); } x.globalAlpha = 1;
+  const my = h * 1.05 - doux(t / 2.6) * h * .66, R = m * .42; lueur(x, a, my, R * 1.9, '#eaffdca0'); x.fillStyle = '#f6f7d8'; rond(x, a, my, R); x.fillStyle = '#dfe8bf'; for (const [p, q, s] of [[-.6, -.3, .14], [.62, .1, .18], [.4, -.62, .1], [-.66, .35, .09]]) rond(x, a + p * R, my + q * R, s * R);
+  rayons(x, a, b, l + h, t * .16, 16, '#d8fff0', k * .28); toits(x, l, h, m, h * .85, '#0b2c33', 1, t * m * .012, '#ffe9a0');
+  const v = u < 0 ? (-u / D.coup) ** 2 : 0; tour(x, h, a, b, r, [-v * 14, -v * 1.17], u >= 0 ? 12 : 0, C); for (let i = 0; i < 4; i++) onde(x, a, b, r * 1.1, (u - i * .3) / 1.1, m, '#d8fff0');
+  // Les lanternes montent de la ville.
+  if (u > .3) for (let i = 0; i < 16; i++) { const p = (u - .3 - alea(i) * 2.4) / (4.6 + alea(i + 4) * 2); if (p < 0 || p > 1) continue; const X = l * (.04 + alea(i + 9) * .92) + sin(t + i) * m * .02, Y = h * (1.05 - p * 1.15), s = m * (.018 + alea(i + 2) * .018); lueur(x, X, Y, s * 3.4, '#ffb05e90'); x.fillStyle = i % 3 ? '#ff9a5a' : '#ffd36e'; x.beginPath(); x.moveTo(X - s * .6, Y - s); x.quadraticCurveTo(X, Y - s * 1.5, X + s * .6, Y - s); x.lineTo(X + s * .85, Y + s * .5); x.lineTo(X + s * .4, Y + s); x.lineTo(X - s * .4, Y + s); x.lineTo(X - s * .85, Y + s * .5); x.fill(); x.fillStyle = '#fff3c0'; rond(x, X, Y + s * .5, s * .32); }
+  toits(x, l, h, m, h * .97, '#061c24', 2, t * m * .03, '#ffe9a0'); if (u > 0 && u < .25) { x.globalAlpha = 1 - u / .25; x.fillStyle = '#f4fff2'; x.fillRect(-60, -60, l + 120, h + 120); x.globalAlpha = 1; }
+  confettis(x, h, m, a, b, u, 70, ['#8fe6d2', '#f7ecce', '#5fcdb4', '#ffb05e']);
+  const n = images.length, q = min(l * .92 / n, h * .46); images.forEach((im, i) => { const w = (t - D.perso - i * D.pas) / .62; if (w <= 0) return; const p = min(1, w), X = a + (i - (n - 1) / 2) * q * .98 * doux(p), Y = b + (h * .85 - b) * doux(p) - sin(p * PI) * h * .24, s = q * (.25 + .75 * doux(p)); if (p === 1) { aura(x, X, Y, s, t + i, '#8fffd8', .55, 9); ombre(x, X, h * .85, q); } pose(x, im, X, Y, s, 1 + (p === 1 ? .025 * sin(t * 5 + i) : 0)); });
+  titre(x, l, h, t - D.titre, 'PASS DES NUITS', h * .13, min(h * .2, l * .12), ['#ffffff', '#8fe6d2', '#3fcfa8']); if (t > D.nom) { const w = min(l * .5, m * .85), H = h * .1; banniere(x, a - w / 2, h - H * rebond((t - D.nom) / .4) * 1.2, w, H, 5, `${nom}, la nuit est à toi`); }
+}
+
+// --- Premium : minuit d'or. Les couleurs du logo : nuit violette, rose, corail et or.
+function premium(x, l, h, t, images, nom, D, m) {
+  const C = { mur: '#5a2430', ombre: '#411a28', metal: '#f2b83c', cadran: '#fff6d8', vif: '#e8503f' }, a = l / 2, u = t - D.coup, k = doux(u / .5), charge = doux((t - 2) / 2.7) * (u < 0 ? 1 : 0), sec = u > 0 && u < 1 ? (1 - u) * m * .03 : charge * m * .004, vol = 1 - doux(t / 2.2), rng = doux((t - D.range) / .6), hero = t >= D.perso && t < D.range ? floor((t - D.perso) / D.pas) : -1;
+  const r = m * .25 * (.45 + .55 * doux(t / 2.2)) * (1 + charge * .1 + k * .06), b = h * (.41 + vol * .16); x.translate(sin(t * 93) * sec, cos(t * 79) * sec);
+  ciel(x, l, h, ['#0b0a2c', '#1f1650', '#4a2470']); if (charge) { x.globalAlpha = charge * .7; ciel(x, l, h, ['#05040f', '#1a0f3a', '#6a2060']); x.globalAlpha = 1; } if (k) { x.globalAlpha = k; ciel(x, l, h, ['#1d1a5c', '#5a2b86', '#b8408a', '#f2705a', '#ffc45a']); x.globalAlpha = 1; } semis(x, l, h, m, t, 110, -t * .008);
+  // L'éclipse se forme derrière l'horloge pendant que les douze coups se chargent.
+  const R = r * 1.5; if (u < 0) { lueur(x, a, b, R * (1.3 + charge * 1.3), '#ff8a5ac0', charge); lueur(x, a, b, R * 1.5, '#ffd95ed0', charge * .8); } else { lueur(x, a, b, m * 1.25, '#ffe08ae0', k * (.75 + .1 * sin(t * 4))); rayons(x, a, b, l + h, t * .2, 14, '#fff0b8', k * .34); rayons(x, a, b, l + h, -t * .13, 9, '#ff5f7a', k * .24, .4); }
+  // La couronne de feu.
+  const co = max(charge, k); if (co) { x.save(); x.translate(a, b); x.fillStyle = u < 0 ? '#ff8a4a' : '#ffd95e'; x.globalAlpha = co * .9; x.beginPath(); for (let i = 0; i < 72; i++) { const q = r * (1.2 + (i % 2 ? .05 : .18 + .13 * sin(t * 7 + i * 1.7)) * co); x.lineTo(cos(i * TAU / 72 + t * .1) * q, sin(i * TAU / 72 + t * .1) * q); } x.closePath(); x.fill(); x.restore(); x.globalAlpha = 1; }
+  // Les comètes.
+  if (u > .4) for (let i = 0; i < 9; i++) { const p = part(t * (.26 + alea(i) * .12) + alea(i + 3)), X = l * (1.2 - p * 1.6 + (alea(i + 6) - .5) * .9), Y = h * (-.15 + p * .95), s = m * (.006 + alea(i + 2) * .008), g = x.createLinearGradient(X, Y, X + m * .26, Y - m * .16); g.addColorStop(0, '#fff6d8'); g.addColorStop(1, '#ffd95e00'); x.globalAlpha = sin(p * PI) * k; x.fillStyle = g; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + m * .26, Y - m * .16); x.lineTo(X + s, Y + s); x.fill(); x.fillStyle = '#fff'; etoile(x, X, Y, s * 2.6, t * 5, 4); } x.globalAlpha = 1;
+  // On survole les toits, puis on s'arrête devant la tour.
+  const dx = (1 - vol ** 2) * m * 1.6 + t * m * .01; toits(x, l, h, m, h * (.8 + vol * .06), '#2a1850', 1, dx * .4, '#ffb45e'); const v = u < 0 ? (-u / D.coup) ** 1.7 : 0; tour(x, h, a, b, r, [-v * 26, -v * 2.17], t < 2 ? 0 : u < 0 ? floor((t - 2) / .21) + 1 : 12, C);
+  if (u < 0) for (let i = 0; i < 12; i++) { const q = (t - 2 - i * .21) / .5; onde(x, a, b, r * 1.15, q / 1, m * .5, '#ffd95e', .7); }
+  // Tout est aspiré vers le cadran.
+  if (charge) { x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const p = part(t * (.7 + alea(i) * .6) + alea(i + 7)), q = alea(i + 14) * TAU + p * 1.6, d = r * 1.1 + (1 - p) * m * .75; x.globalAlpha = charge * p * .9; x.fillStyle = ['#ffd95e', '#ff7f9f', '#b48aff'][i % 3]; etoile(x, a + cos(q) * d, b + sin(q) * d, m * (.004 + alea(i + 1) * .011), t * 4 + i); } x.restore(); x.globalAlpha = 1; }
+  for (let i = 0; i < 6; i++) onde(x, a, b, r * 1.1, (u - i * .22) / 1.2, m, ['#fff6d8', '#ffd95e', '#ff7f9f'][i % 3], 1.7);
+  toits(x, l, h, m, h * (.97 + vol * .12), '#160d33', 2, dx, '#ffcf6e', 1 + vol * .4); if (u > 0 && u < .38) { x.globalAlpha = 1 - u / .38; x.fillStyle = '#fffbe8'; x.fillRect(-60, -60, l + 120, h + 120); x.globalAlpha = 1; }
+  confettis(x, h, m, a, b, u, 130, ['#ffd95e', '#ff7f9f', '#fff6d8', '#b48aff', '#f2705a'], 1.25);
+  // Poussière d'or qui monte, tout le reste du temps.
+  if (k) { x.fillStyle = '#ffe9a0'; for (let i = 0; i < 46; i++) { const p = part(t * (.1 + alea(i) * .12) + alea(i + 5)); x.globalAlpha = k * sin(p * PI) * .9; etoile(x, alea(i + 9) * l + sin(t + i) * m * .02, h * (1.02 - p * 1.05), m * (.004 + alea(i + 1) * .008), t * 2 + i); } x.globalAlpha = 1; }
+  // Chaque cadeau en grand, tout seul, avec son aura. Puis ils se rangent tous.
+  const n = images.length, q = min(l * 1.12 / n, h * .47), G = min(h * .92, l * .62), K = ['#ffd95e', '#ff7f9f', '#8fd8ff', '#c79aff', '#ff9a5a'];
+  if (hero >= 0 || (t >= D.range && rng < 1)) { x.globalAlpha = .5 * (1 - rng) * min(1, (t - D.perso) * 4); x.fillStyle = '#1a0b38'; x.fillRect(-60, -60, l + 120, h + 120); x.globalAlpha = 1; }
+  images.forEach((im, i) => {
+    const w = t - D.perso - i * D.pas; if (w <= 0) return; const px = a + (i - (n - 1) / 2) * q * .84, py = h * .87, c = K[i % 5];
+    if (w < D.pas && t < D.range) { const e = rebond(w / .34), so = doux((w - D.pas + .22) / .22), X = a + (i % 2 ? -1 : 1) * (1 - doux(w / .3)) * l * .5, s = G * (.55 + .45 * e) * (1 - so * .5), Y = h * .95; rayons(x, a, h * .52, l + h, t * .5 * (i % 2 ? -1 : 1), 12, c, .34 * (1 - so)); aura(x, X, Y, s, t * 1.3, c, 1 - so, 26); if (w > .2) onde(x, a, h * .52, s * .2, (w - .2) / .6, m, '#fff', 1.4); x.globalAlpha = 1 - so; pose(x, im, X, Y, s, 1 + sin(w * 9) * .02); x.globalAlpha = 1; }
+    if (t >= D.range) { const f = rebond((t - D.range - i * .08) / .45); if (f > 0) { const Y = py + (1 - f) * h * .4; aura(x, px, Y, q, t + i, c, .8 * rng, 12); ombre(x, px, py, q); pose(x, im, px, Y, q, 1 + .03 * sin(t * 5 + i)); } }
+  });
+  // Le titre en or, les feux d'artifice et la bannière.
+  const T = t - D.titre; if (T > .6) for (let i = 0; i < 6; i++) { const p = part((T - .6) * .55 + i * .37), z = floor((T - .6) * .55 + i * .37) * 7 + i; if ((T - .6) * .55 + i * .37 < 1 && i > 1) continue; const X = l * (.08 + alea(z) * .84), Y = h * (.12 + alea(z + 4) * .36), c = K[z % 5]; x.fillStyle = c; x.globalAlpha = (1 - p) ** .8; for (let j = 0; j < 18; j++) { const o = j * TAU / 18 + z, d = m * .22 * (1 - (1 - p) ** 3); etoile(x, X + cos(o) * d, Y + sin(o) * d + p * p * m * .06, m * .011 * (1 - p * .5), o); } } x.globalAlpha = 1;
+  if (T > 0) { lueur(x, a, h * .14, l * .42, '#5a1a50d0', doux(T / .4)); } titre(x, l, h, T, 'PASS PREMIUM', h * .14, min(h * .24, l * .145), ['#fff8d8', '#ffd95e', '#ff8a4a'], T > 1 ? part((T - 1) / 2.1) * 1.5 - .25 : -1);
+  if (t > D.nom) { const w = min(l * .56, m * .98), H = h * .115; banniere(x, a - w / 2, h - H * rebond((t - D.nom) / .4) * 1.18, w, H, 63, `${nom}, minuit est à toi`); }
 }
