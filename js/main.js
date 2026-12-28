@@ -801,13 +801,15 @@ function ouvrirPaquet() {
 let menuCalme = 0; setInterval(() => { menuCalme = ecran === 'accueil' && premierePasse && !pleinEcran && !document.hidden && !document.querySelector('dialog[open]') ? menuCalme + 1 : 0; if (menuCalme > 2 && moi.cadeaux.recus.length) { menuCalme = 0; ouvrirPaquet(); } }, 450);
 $('offreCroix').addEventListener('click', () => $('offre').close()); $('offre').addEventListener('click', e => { if (e.target === $('offre')) $('offre').close(); });
 // --- Les codes cadeaux : js/codes.js. Un code sert une fois par joueur.
+// Le code est peut-être plus récent que le jeu ouvert : on relit la liste en ligne avant de dire non.
+const codeFrais = async mot => { const m = await import(`./codes.js?v=${Date.now()}`); return m.chercherCode(mot); };
 const passOffert = l => l.find(c => VERSIONS[c]);
 function donnerCode(l) { // Un cadeau par lettre, comme sur la roue. En plus : L tickets, e emote, et « normal » ou « premium » pour le Pass.
   return l.filter(c => !VERSIONS[c]).map(c => { const i = +c.slice(1); if (c[0] === 'L') { moi.tickets.n += i; return [enTickets(i), 'Pour les roues.', () => figureSvg('ticket', i), c]; } if (c[0] === 'e') { const deja = moi.danses.includes(i); if (deja) moi.pieces += 100; else moi.danses = [...moi.danses, i].sort((a, b) => a - b); return [deja ? '100 pièces' : `Emote ${EMOTES[i].nom} !`, deja ? `Tu avais déjà ${EMOTES[i].nom}.` : 'Elle est dans ton casier.', () => deja ? figureSvg('piece', 100) : figureImage(photoEmote(i, 0, 0)), c]; } const [t, d] = recevoir(c); return [t, d, () => c[0] === 'P' ? figureSvg('piece', i) : c[0] === 'G' ? figureSvg('gong', i) : figureImage(imageDe(c)), c]; });
 }
 $('codeForme').addEventListener('submit', async e => {
-  e.preventDefault(); const dire = (t, bon) => { const a = $('codeAvis'); a.textContent = t; a.className = bon ? 'bon' : ''; son.jouer(bon ? 'attrape' : 'rate', .7); }, mot = propreCode($('codeMot').value), b = $('codeValider'); if (!mot) return dire('Écris d’abord un code.'); b.disabled = true; let q; try { q = await chercherCode(mot); } catch { q = null; } b.disabled = false;
-  if (!q) return dire('Ce code n’existe pas.'); if (moi.codes.includes(q.h)) return dire('Tu as déjà utilisé ce code.'); if (q.etat === 'fini') return dire('Trop tard, ce code n’est plus disponible.'); if (q.etat === 'tot') return dire('Ce code n’est pas encore disponible.');
+  e.preventDefault(); const dire = (t, bon) => { const a = $('codeAvis'); a.textContent = t; a.className = bon ? 'bon' : ''; son.jouer(bon ? 'attrape' : 'rate', .7); }, mot = propreCode($('codeMot').value), b = $('codeValider'); if (!mot) return dire('Écris d’abord un code.'); b.disabled = true; let q; try { q = await chercherCode(mot) || await codeFrais(mot); } catch { q = null; } b.disabled = false;
+  if (!q) return dire(`« ${mot} » : ce code n’existe pas. Vérifie chaque lettre.`); if (moi.codes.includes(q.h)) return dire('Tu as déjà utilisé ce code.'); if (q.etat === 'fini') return dire('Trop tard, ce code n’est plus disponible.'); if (q.etat === 'tot') return dire('Ce code n’est pas encore disponible.');
   if (q.boite) { moi.codes.push(q.h); q.l.forEach((c, i) => moi.cadeaux.recus.push({ id: q.h.slice(0, 20) + i, de: '12 heures pile', c })); garder(); $('codeMot').value = ''; dire('Bravo ! Un cadeau arrive…', true); return; }
   const v = passOffert(q.l); if (v && dejaPris(v)) return dire('Tu as déjà le Pass.');
   moi.codes.push(q.h); const avant = moi.passe.or, l = donnerCode(q.l), noms = [...(v ? [`le Pass ${v}`] : []), ...l.map(x => x[0].replace(/ !$/, ''))]; let suite = () => l.length && fete(l);
@@ -1221,5 +1223,12 @@ document.fonts?.ready.then(refaireSol); garder(); setTimeout(() => { if (amisPos
 let veille; const garderAllume = async () => { try { if (!veille || veille.released) veille = await navigator.wakeLock?.request('screen'); } catch { } };
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
+// Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
+const VERSION = '1798488091';
+{ let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
+  const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
+  const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
+    if (depart && !partie && !lien && majLue() !== v) return mettreAJour(v); if (!partie && !lien && ecran === 'accueil') toast({ perso: moi.perso, tenue: moi.tenue }, 'Le jeu a été mis à jour.', ['Relancer', () => mettreAJour(v), 'oui'], ['Plus tard', () => { }]); };
+  voirVersion(); setInterval(voirVersion, 180000); document.addEventListener('visibilitychange', () => setTimeout(voirVersion, 800)); }
 // Accès pour les tests automatiques.
 window.__mp = { get gala() { return gala; }, get conte() { return conte; }, get monde() { return monde; }, get vue() { return vue; }, get partie() { return partie; }, get ecran() { return ecran; }, get mode() { return mode; }, get lien() { return lien; }, vis: () => vis, cmd, vise, mesure, danger: son.niveauDanger, robots: () => robots };
