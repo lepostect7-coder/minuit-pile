@@ -32,6 +32,7 @@ const Z = m.zone;
   if (Z.fete) { c.fillStyle = 'rgba(222,196,150,.8)'; c.beginPath(); c.ellipse(18 * T, 12.6 * T, 210, 120, 0, 0, 7); c.fill(); }
   for (const e of Z.eau || []) for (let x = e.x; x < e.x + e.w; x++) {
     const X = x * T, Y = e.y * T, h = e.h * T;
+    if (Z.vide) { if (e.ponts.includes(x)) { c.fillStyle = '#7a74a8'; c.fillRect(X, Y - 6, T, h + 12); c.fillStyle = '#e9e4f2'; for (let y = 0; y < h + 12; y += 16) c.fillRect(X + 2, Y - 4 + y, T - 4, 12); } else { c.fillStyle = '#080a1c'; c.fillRect(X, Y, T + 1, h); c.fillStyle = '#8f86a8'; c.fillRect(X, Y - 5, T + 1, 7); c.fillRect(X, Y + h - 3, T + 1, 5); for (let i = 0; i < 4; i++) { c.fillStyle = ['#ffffff', '#ffe08a', '#8fd8ff'][i % 3]; c.fillRect(X + r() * T, Y + 6 + r() * (h - 14), 1.6, 1.6); } } continue; }
     if (e.ponts.includes(x)) { c.fillStyle = '#8a5f42'; c.fillRect(X, Y - 6, T, h + 12); c.fillStyle = 'rgba(30,14,10,.4)'; for (let y = 0; y < h + 12; y += 12) c.fillRect(X, Y - 6 + y, T, 2); c.fillStyle = '#5c3c2b'; if (!e.ponts.includes(x - 1)) c.fillRect(X, Y - 6, 5, h + 12); if (!e.ponts.includes(x + 1)) c.fillRect(X + T - 5, Y - 6, 5, h + 12); }
     else { c.fillStyle = '#2f7f9d'; c.fillRect(X, Y, T + 1, h); c.fillStyle = '#1c566f'; c.fillRect(X, Y, T + 1, 12); c.fillStyle = '#d9d2c2'; c.fillRect(X, Y - 5, T + 1, 6); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(X, Y + h - 3, T + 1, 3); }
   }

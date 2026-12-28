@@ -10,7 +10,8 @@ export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophon
   'drapeau', 'soucoupe', 'cactus', 'bobine', 'cube', 'reverbere', 'poubelle', 'valise',
   'corail', 'coquillage', 'anemone', 'champignon', 'souche', 'buisson', 'chevalet',
   'pupitre', 'globe', 'squelette', 'cartable', 'ballon', 'tambour',
-  'chandelier', 'poupee', 'balai'];
+  'chandelier', 'poupee', 'balai',
+  'engrenage', 'sablier', 'clochette', 'remontoir', 'meteorite', 'telescope', 'lanterneau', 'transat'];
 
 // Les zones. V et Z : murs verticaux et horizontaux, avec leurs passages. eau : on ne passe pas, mais on voit à travers.
 // obj : numéros dans OBJETS. Pour ajouter une zone, copie un bloc et change les valeurs.
@@ -223,6 +224,25 @@ export const ZONES = [
       { nom: 'L’emballage', x: 10, y: 17, w: 16, h: 6, sol: '#f2d27a', style: 'dalles', obj: [4, 32, 6] },
       { nom: 'La dégustation', x: 27, y: 17, w: 8, h: 6, sol: '#ffb8a0', style: 'damier', obj: [0, 23, 24] }],
     centre: { x: 1, y: 8, w: 34, h: 8, style: 'dalles' } },
+  // Les maps secrètes : on n'y entre qu'à minuit, avalé par le trou noir. a : du lundi au jeudi. b : du vendredi au dimanche.
+  { nom: 'L’envers de l’horloge', secrete: 'a', style: 'rouages', regle: 'aiguille', genre: 'Map secrète, minuit', consigne: 'La grande aiguille tourne. Si sa lumière te touche, elle te dénonce. Mets un mur entre vous.', nuit: '', mur: ['#a8743c', '#6b3f22', '#f0c668'], sol: ['#8a5a34', '#7a4d2c'], hall: [49, 50, 52, 51], grands: ['rouage', 'balancier'],
+    V: [[10, 1, 8, [4, 5]], [25, 1, 8, [4, 5]], [10, 15, 22, [18, 19]], [25, 15, 22, [18, 19]], [14, 9, 14, [11]], [21, 9, 14, [12]]],
+    Z: [[8, 1, 10, [5, 6]], [8, 25, 34, [29, 30]], [15, 1, 10, [5, 6]], [15, 25, 34, [29, 30]], [5, 14, 21, [17, 18]], [18, 14, 21, [17, 18]]],
+    salles: [
+      { nom: 'Les ressorts', x: 1, y: 1, w: 9, h: 7, sol: '#5f3a26', style: 'planches', obj: [51, 49, 52] },
+      { nom: 'Le coucou', x: 26, y: 1, w: 9, h: 7, sol: '#6f4a2a', style: 'parquet', obj: [52, 50, 49] },
+      { nom: 'Les minutes perdues', x: 1, y: 16, w: 9, h: 7, sol: '#6b4a32', style: 'planches', obj: [50, 50, 51] },
+      { nom: 'Le tic-tac', x: 26, y: 16, w: 9, h: 7, sol: '#5f3a26', style: 'parquet', obj: [49, 51, 52] }],
+    centre: { x: 11, y: 1, w: 14, h: 22, style: 'dalles' } },
+  { nom: 'La face cachée', secrete: 'b', style: 'lune', regle: 'cometes', vide: true, genre: 'Map secrète, minuit', consigne: 'Des comètes tombent. Un cercle prévient : sors-en vite, sinon tout le monde saura où tu es.', nuit: '', mur: ['#e9e4f2', '#6f6aa0', '#fff6d2'], sol: ['#cfc8dc', '#cfc8dc'], hall: [53, 55, 54, 53], grands: ['cristaux', 'croissant'], densite: .85,
+    V: [[17, 1, 6, [3, 4]], [18, 17, 22, [19, 20]], [8, 10, 13, []], [27, 10, 13, []]], Z: [[4, 4, 8, []], [4, 27, 31, []], [19, 4, 8, []], [19, 27, 31, []]],
+    eau: [{ x: 1, y: 7, w: 34, h: 2, ponts: [3, 4, 5, 12, 13, 14, 21, 22, 23, 30, 31, 32] }, { x: 1, y: 15, w: 34, h: 2, ponts: [3, 4, 5, 12, 13, 14, 21, 22, 23, 30, 31, 32] }],
+    salles: [
+      { nom: 'Les cratères', x: 1, y: 1, w: 16, h: 6, sol: '#bdb4d2', style: 'gravier', obj: [53, 53, 55] },
+      { nom: 'L’observatoire', x: 18, y: 1, w: 17, h: 6, sol: '#c9c0da', style: 'gravier', obj: [54, 55, 53] },
+      { nom: 'La plage sans mer', x: 1, y: 17, w: 17, h: 6, sol: '#d8cdb8', style: 'gravier', obj: [56, 56, 55] },
+      { nom: 'Le champ de lampions', x: 19, y: 17, w: 16, h: 6, sol: '#b8b0d0', style: 'gravier', obj: [55, 55, 53] }],
+    centre: { x: 1, y: 9, w: 34, h: 6, style: 'gravier' } },
 ];
 
 export function hasard(graine) {

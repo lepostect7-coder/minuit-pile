@@ -242,3 +242,27 @@
 /* La petite flamme est grise tant que le feu n'est pas rallumé aujourd'hui. */
 #versFeu.eteint{background:#3a4348!important;color:#c9d2d6!important}#versFeu.eteint canvas{filter:grayscale(1) brightness(.85);opacity:.75}
 #feuEssai{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:auto}#feuEssai[hidden]{display:none}
+
+/* Le ralenti, minuit et le treizième coup : deux bandes noires, un titre, et plus aucun bouton. */
+#jeu[data-film=oui] :is(#haut,#plan,#pause,#stick,.action,#fige,#annonce,#zoom,#regarde,#plus){visibility:hidden}
+#film{position:absolute;inset:0;z-index:6;overflow:hidden}#film[hidden]{display:none}
+#film>i{position:absolute;left:0;right:0;height:11%;background:#0a0708;animation:bandeH .3s both}#film>i:first-child{top:0}#film>i+i{bottom:0;animation-name:bandeB}
+@keyframes bandeH{from{transform:translateY(-100%)}}@keyframes bandeB{from{transform:translateY(100%)}}
+#film p{position:absolute;left:0;right:0;bottom:13%;margin:0;padding:0 24px;text-align:center;display:grid;gap:4px;justify-items:center;color:#fff6da;text-shadow:0 3px 0 #1d1a1c,0 0 14px #1d1a1c}
+#film p[data-la=oui]>*{animation:tombe .34s cubic-bezier(.2,1.5,.4,1) both}#film p[data-la=oui] span{animation-delay:.5s}@keyframes tombe{from{opacity:0;transform:translateY(-22px) rotate(-3deg)}}
+#film small{font:700 15px/1.2 Cabin,sans-serif;color:var(--jaune,#ffd45e)}#film b{font:400 clamp(30px,6.4vw,58px)/1.05 Ranchers,Impact,sans-serif;max-width:18em}#film span{font:italic 600 clamp(15px,2.2vw,20px)/1.3 Cabin,sans-serif}
+#film small:empty,#film b:empty,#film span:empty{display:none}#film em{position:absolute;right:16px;top:3.4%;font:600 13px/1 Cabin,sans-serif;color:#cfc4ae}#film em[hidden]{display:none}
+#film[data-genre=minuit] p{bottom:auto;top:15%}
+#coup12{position:absolute;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);font:400 74px/1 Ranchers,Impact,sans-serif;color:#ffd45e;-webkit-text-stroke:7px #1d1a1c;paint-order:stroke fill;opacity:0;pointer-events:none;z-index:4}
+#coup12.la{animation:coup .46s both}@keyframes coup{0%{opacity:0;transform:translateX(-50%) scale(1.9)}22%,70%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.96)}}
+#film[data-genre=treize]{background:radial-gradient(circle,rgba(120,8,18,.12) 20%,rgba(70,4,10,.86));animation:rougit .5s both}@keyframes rougit{from{background-color:#fff}}#film[data-genre=treize] p{bottom:auto;top:50%;transform:translateY(-50%)}#film[data-genre=treize] b{font-size:clamp(74px,17vw,150px);color:#ff5a4a}#film[data-genre=treize] span{font:400 clamp(24px,4.4vw,38px)/1.1 Ranchers,Impact,sans-serif}
+/* Ce que disent les personnages. */
+#paroles{position:absolute;inset:0;pointer-events:none;z-index:5}#paroles p{position:absolute;left:0;top:0;margin:0;max-width:min(230px,34vw);background:#fffaf0;color:#1d1a1c;border:3px solid #1d1a1c;border-radius:14px 14px 14px 4px;padding:8px 11px;font:600 15px/1.25 Cabin,sans-serif;text-wrap:balance}#paroles p span{display:block;transform-origin:20% 100%}#paroles p.la{animation:gonfle .28s cubic-bezier(.2,1.6,.4,1) both}@keyframes gonfle{from{opacity:0;scale:.4}}
+@media(max-height:480px){#coup12{top:66px;font-size:58px}#paroles p{font-size:13px;padding:6px 9px}#film small{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#film *,#coup12.la,#paroles p.la{animation-duration:.01s!important}#coup12.la{animation-duration:.46s!important}}
+
+/* L'histoire du début. */
+#histoire{overflow:hidden;display:block;z-index:5}#histoire>i{position:absolute;left:0;right:0;height:11%;background:#0a0708}#histoire>i:first-child{top:0}#histoire>i+i{bottom:0}
+#histoire>p{position:absolute;left:0;right:0;bottom:14%;margin:0;padding:0 24px;text-align:center}#histoire>p b{font:400 clamp(25px,4.6vw,46px)/1.1 Ranchers,Impact,sans-serif;color:#fff6da;text-shadow:0 3px 0 #1d1a1c,0 0 16px #1d1a1c;display:inline-block;max-width:20em;text-wrap:balance}#histoire>p b.la{animation:tombe .5s cubic-bezier(.2,1.3,.4,1) both}
+#histPasser{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#histToucher{position:absolute;left:0;right:0;bottom:3.4%;text-align:center;font:700 17px/1 Cabin,sans-serif;color:#ffd45e;animation:clignote 1.4s infinite alternate}@keyframes clignote{to{opacity:.35}}
+#histTitre{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;background:rgba(10,7,8,.5)}#histTitre p{margin:0;font:700 clamp(18px,2.8vw,26px)/1.2 Cabin,sans-serif;text-shadow:0 2px 0 #1d1a1c}#histTitre h1{animation:tombe .5s cubic-bezier(.2,1.5,.4,1) both}

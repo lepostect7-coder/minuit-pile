@@ -59,6 +59,7 @@
       <h2 id="mapVue"></h2>
       <p id="mapRegle"></p>
       <button class="gros" id="lancerMap">Lancer cette map</button>
+      <div class="rang" id="essaisSecrets" hidden><button class="petit" id="essaiMinuit">Essayer minuit</button><button class="petit" id="essaiTreize">Essayer le treizième coup</button></div>
       <div id="listeMaps"></div>
       <div class="ligne"><span>Ton rôle</span><div class="rang choix2" id="essaiRole"><button class="petit" data-v="1">Caché</button><button class="petit" data-v="0">Chasseur</button></div></div>
       <div class="reglage"><span>Robots</span><div class="rang nbRobots"></div></div>
@@ -193,6 +194,7 @@
   </div>
 </section>
 
+<section id="histoire" class="ecran" hidden><i></i><i></i><p><b></b></p><div id="histTitre" hidden><h1>Minuit Pile</h1><p>Douze secondes pour te cacher.</p></div><button class="petit" id="histPasser">Passer</button><span id="histToucher">Touche l’écran pour commencer</span></section>
 <section id="jeu" hidden>
   <div id="haut"><div id="role"></div><div id="temps"><b id="chrono"></b><span id="quoi"></span></div><div id="manche"></div><div id="scores"></div></div>
   <canvas id="plan" width="144" height="96"></canvas>
@@ -218,6 +220,9 @@
   <canvas id="bouh" width="288" height="324"></canvas>
   <div id="fige" hidden></div>
   <div id="annonce" role="status"></div>
+  <div id="coup12" aria-hidden="true"></div>
+  <div id="paroles" aria-live="polite"></div>
+  <div id="film" hidden><i></i><i></i><p><small></small><b></b><span></span></p><em>Touche l’écran pour passer</em></div>
 </section>
 
 <section id="fin" class="ecran panneau" hidden>
@@ -237,9 +242,12 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="tiroir" aria-label="Menu"><nav role="tablist"><button role="tab" data-t="Infos" aria-selected="true">Infor&shy;mations</button><button role="tab" data-t="Reglages" aria-selected="false">Para&shy;mètres</button></nav><button class="croix" id="tiroirCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="page" id="tirInfos"><h2>Informations</h2>
+    <h3>L’histoire</h3><p>Quelqu’un a mangé la dernière seconde avant demain. On cherche encore qui.</p><button class="petit" id="revoirHistoire">Revoir l’histoire</button>
     <h3>Le but</h3><p>Tu te caches 12 secondes, puis tu tiens une minute. Chacun pour soi. Celui qui a le plus de points gagne la nuit.</p>
     <button class="petit" data-va="aide">Lire les règles du jeu</button>
-    <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
+    <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Gagner au treizième coup</dt><dd>20</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
+    <h3>Le treizième coup</h3><p>À la fin de la minute, l’horloge sonne douze coups. Parfois, treize. Alors les rôles s’inversent : les cachés ont la lampe, et le chasseur a treize secondes pour leur échapper.</p>
+    <h3>À minuit</h3><p>On dit qu’il se passe quelque chose si tu joues entre 0 h et 0 h 30. On ne t’en dira pas plus.</p>
     <h3>Les flammes</h3><p>Une flamme par jour où tu viens. Toutes les 10 flammes, tu gagnes un bouclier, 2 au plus. Un jour raté casse un bouclier. Sans bouclier, le feu s’éteint et tu repars de zéro.</p>
     <h3>La fin de la saison</h3><p>Quand une saison du Pass se termine, ses skins, ses tenues, ses bannières et ses emotes arrivent en boutique pour tout le monde. Seules les tenues de l’après-pass ne reviennent jamais.</p>
     <h3>Les cadeaux du jour</h3><p>Six par jour, au-dessus de Jouer. Un par partie finie d’au moins 3 manches, et un ticket à la sixième. À minuit, tout repart, même ceux que tu n’as pas pris.</p>

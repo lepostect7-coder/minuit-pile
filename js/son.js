@@ -52,6 +52,7 @@ function planifier() {
   if (prochain < ac.currentTime - .3) prochain = ac.currentTime + .05;
   while (prochain < ac.currentTime + .25) {
     const t = prochain, k = temps++;
+    if (piste === 'silence') { prochain += .2; continue; }
     if (piste === 'menu') {
       const m = Math.floor(k / 3) % 8, b = k % 3;
       if (!b) note(hz(BASSE[m]), t, .5, .32); else ACC[m].forEach(n => note(hz(n), t, .16, .07));
@@ -101,6 +102,15 @@ function planifier() {
       const a = [72, 0, 76, 0, 79, 0, 76, 74, 0, 71, 0, 74, 72, 0, 0, 0, 69, 0, 72, 0, 77, 0, 76, 74, 0, 71, 67, 0, 72, 0, 0, 0][k % 32]; if (a) { note(hz(a), t, .16, .1, 'triangle'); note(hz(a + 12), t, .06, .05, 'sine'); }
       const b = [36, 0, 0, 0, 43, 0, 0, 0, 38, 0, 0, 0, 43, 0, 41, 0][k % 16]; if (b) note(hz(b), t, .22, .3); if (k % 8 === 4) souffle(t, .03, .25, 2600, mus, .3, 4); if (k % 32 === 30) souffle(t, .05, .2, 1400, mus, -.5, 3);
       prochain += .17 - .05 * tension;
+    } else if (ambiance === 'rouages') {
+      // Un tic-tac obstiné, des petits rouages qui tintent, et une basse qui remonte le ressort.
+      if (k % 2 === 0) { note(k % 4 ? 1900 : 1400, t, .03, .09, 'square'); souffle(t, .02, .16, k % 4 ? 5200 : 3600, mus, k % 4 ? .4 : -.4, 6); }
+      const a = [69, 0, 76, 0, 74, 72, 0, 71, 0, 0, 64, 0, 0, 68, 0, 0, 69, 0, 77, 0, 76, 74, 0, 72, 0, 0, 71, 0, 0, 68, 0, 0][k % 32], b = [33, 0, 0, 0, 40, 0, 0, 0, 36, 0, 0, 0, 40, 0, 39, 0][k % 16]; if (a) { note(hz(a + 12), t, .7, .06, 'sine'); note(hz(a), t, .3, .07, 'triangle'); } if (b) note(hz(b), t, .3, .3);
+      prochain += .2 - .06 * tension;
+    } else if (ambiance === 'lune') {
+      // Très peu de notes, très loin, et une nappe qui respire.
+      const a = [76, 0, 0, 83, 0, 0, 0, 79, 0, 0, 0, 0, 74, 0, 0, 81, 0, 0, 78, 0, 0, 0, 0, 0][k % 24]; if (a) { note(hz(a), t, 2.2, .08, 'sine', mus, 1.003); note(hz(a + 12), t + .3, 1.4, .025, 'sine', mus, 1, .5); note(hz(a), t + .6, 1.2, .03, 'sine', mus, 1, -.5); } if (k % 12 === 0) for (const n of [[40, 47, 54], [38, 45, 52]][k / 12 & 1]) note(hz(n), t, 3.2, .13, 'sine'); if (tension > .3 && k % 2 === 0) note(hz(40), t, .16, .2 * tension, 'triangle');
+      prochain += .25 - .07 * tension;
     } else if (ambiance === 'mer') {
       const a = [64, 0, 0, 71, 0, 0, 67, 0, 0, 74, 0, 0, 69, 0, 0, 66, 0, 0][k % 18]; if (a) { note(hz(a), t, 1.7, .08, 'sine', mus, 1.01); note(hz(a + 7), t + .25, 1.1, .03, 'sine'); } if (k % 9 === 0) note(hz([28, 33, 31][k / 9 % 3 | 0]), t, 2.8, .32, 'sine'); if (k % 5 === 2) note(700 + (k * 131 % 500), t, .09, .05, 'sine', mus, 1.7);
       prochain += .24 - .06 * tension;
@@ -126,7 +136,7 @@ function planifier() {
 }
 
 // Dans le film muet, seuls la musique et les menus font du bruit.
-const PERMIS = ['clic', 'roulette', 'arrive', 'point', 'cloche'];
+const PERMIS = ['clic', 'roulette', 'arrive', 'point', 'cloche', 'gong', 'treize', 'trou', 'implose', 'chute'];
 // Les sons d'Iwan : de vrais fichiers, chargés au premier besoin. Un seul à la fois : le nouveau coupe l'ancien. duree : le son tourne en boucle pendant ce temps.
 const fichiers = new Map(), enCours = new Map();
 export function charger(nom) { if (!ac) return Promise.resolve(null); if (!fichiers.has(nom)) fichiers.set(nom, fetch(`sons/${nom}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, non) => ac.decodeAudioData(b, ok, non))).catch(() => { fichiers.delete(nom); return null; })); return fichiers.get(nom); }
@@ -137,6 +147,8 @@ export async function fichier(nom, vol = 1, duree = 0) {
 export function couper(nom) { for (const [n, [s, g]] of [...enCours]) if (!nom || n === nom) { enCours.delete(n); g.gain.setTargetAtTime(0, ac.currentTime, .03); s.stop(ac.currentTime + .15); } }
 // Les bruits des joueurs : plusieurs à la fois, plus ou moins forts, à gauche ou à droite.
 async function cri(nom, vol, pan) { const q = await charger(nom); if (!q || ac.state !== 'running') return; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner?.(); s.buffer = q; g.gain.value = vol; s.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(bruit); } else g.connect(bruit); s.start(); }
+// Une petite voix sans mots, propre à chaque personnage.
+export function baragouin(f, v = .6) { if (!ac || ac.state !== 'running' || !reglages.sons || ambiance === 'muet') return; const t = ac.currentTime + .02, n = 5 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) note(f * (.82 + Math.random() * .5), t + i * .095, .085, .16 * v, i % 2 ? 'triangle' : 'square', bruit, .8 + Math.random() * .5); }
 export const sonsEnCours = () => [...enCours.keys()];
 export function jouer(nom, vol = 1, pan = 0) {
   if (ambiance === 'muet' && piste === 'partie' && !PERMIS.includes(nom)) return;
@@ -193,6 +205,14 @@ export function jouer(nom, vol = 1, pan = 0) {
     encrier: () => { S(0, .5, .8, 500, .8, 150); N(260, 0, .3, .4, 'sine', .3); }, aspire: () => { S(0, .8, .6, 300, 1.4, 2200); N(110, 0, .8, .4, 'sine', 3); }, galop: () => { for (let i = 0; i < 6; i++) N(i % 2 ? 210 : 260, i * .07, .05, .35, 'square', .7); }, oreilles: () => { for (const f of [660, 990]) N(f, 0, .6, .2, 'sine', 1.05); },
     colle: () => { S(0, .35, .6, 260, 2, 120); N(170, .05, .25, .3, 'sine', .5); }, brouilleur: () => { for (let i = 0; i < 9; i++) N(300 + Math.random() * 1600, i * .04, .05, .16, 'square'); S(0, .4, .3, 3000, 2); }, radar: () => { for (const d of [0, .3, .6]) N(1180, d, .22, .22, 'sine', .98); },
     entendu: () => { S(0, .8, .8, 420, 2, 1700); for (const f of [233, 247]) N(f, 0, .9, .22, 'sawtooth', 1.9); },
+    ralenti: () => { N(520, 0, 1.1, .3, 'sine', .18); N(390, .05, 1.3, .2, 'triangle', .2); S(0, 1.2, .35, 1800, .8, 160); },
+    gong: () => { for (const [m, v] of [[1, .8], [2.02, .4], [2.76, .32], [4.1, .14], [5.4, .1]]) N(98 * m, 0, 3.4 / m ** .4, v, 'sine'); S(0, .12, .3, 1800, 1); },
+    coupH: () => { for (const [m, v] of [[1, .55], [2.02, .26], [2.76, .2], [5.4, .07]]) N(165 * m, 0, 1.3 / m ** .4, v, 'sine'); S(0, .05, .25, 2400, 2); },
+    treize: () => { for (const [m, v] of [[1, .9], [1.06, .7], [2.12, .4], [2.9, .34], [4.4, .16]]) N(65 * m, 0, 4 / m ** .4, v, 'sine'); for (const f of [233, 247, 349]) N(f, .02, 1.6, .2, 'sawtooth', .7); S(0, 1.4, .7, 300, .8, 60); },
+    trou: () => { S(0, 8.5, .9, 70, .7, 420); N(38, 0, 8.5, .7, 'sine', 1.7); N(57, .5, 8, .3, 'sawtooth', .6); S(2.5, 6, .35, 500, 1.5, 2600); },
+    implose: () => { S(0, .55, .8, 300, 1, 5000); N(60, .5, 1.6, .9, 'sine', .4); S(.5, .9, 1, 220, .6, 60); N(1800, .5, 2.4, .1, 'sine', 1.02); },
+    chute: () => { S(0, 5.2, .55, 300, .7, 3000); N(700, 0, 5.2, .1, 'sine', .3); }, impact: () => { S(0, .5, .9, 260, .8, 70); N(80, 0, .4, .6, 'sine', .4); for (const f of [1568, 2093]) N(f, .03, .5, .07, 'sine', .8); }, comete: () => { N(1900, 0, 1.6, .06, 'sine', .3); S(0, 1.6, .12, 3400, 2, 900); },
+    aiguille: () => { N(1320, 0, .5, .2, 'triangle', .98); N(1865, .06, .5, .14, 'triangle', .98); },
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }
