@@ -32,7 +32,7 @@ export function creerAmis({ moi, garder, etat, change, recu }) {
       else if (m.k === 'invite' && /^[A-Z]{4}$/.test(m.code)) { if (etat().ou === 'partie') return dire(g, { k: 'occupe' }); if (Date.now() - (g.inv || 0) < 4000) return; g.inv = Date.now(); recu('invite', a, m.code); }
       else if (m.k === 'occupe') recu('occupe', a);
       // Un cadeau : on répond toujours, même s'il est déjà arrivé. L'autre le garde en réserve tant qu'il n'a pas la réponse.
-      else if (m.k === 'cadeau' && /^[0-9a-f]{16}$/.test(m.id) && /^[stbvne]\d{1,5}$/.test(m.c)) dire(g, { k: 'merci', id: m.id, r: recu('cadeau', a, m) });
+      else if (m.k === 'cadeau' && /^[0-9a-f]{16}$/.test(m.id) && /^[stbvnepxr]\d{1,6}$/.test(m.c)) dire(g, { k: 'merci', id: m.id, r: recu('cadeau', a, m) });
       else if (m.k === 'merci' && /^[0-9a-f]{16}$/.test(m.id)) recu('merci', a, { id: m.id, r: texte(m.r, 8) });
     });
     const fin = () => { if (liens.get(g.code) === g) { liens.delete(g.code); change(); } }; c.on('close', fin); c.on('error', fin); if (code) liens.set(code, g); return g;

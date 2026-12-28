@@ -42,9 +42,11 @@ const porter = (p, t) => { moi.perso = p; moi.tenue = aMoiTenue(t, p) ? t : 0; m
 // Les cadeaux. envois : payés, pas encore arrivés (a : le code de l'ami, p : le prix, m : la monnaie, parti : déjà envoyé une fois). recus : à ouvrir. vus : ceux déjà traités, avec la réponse donnée.
 function lireCadeaux(g) {
   const L = (l, f, n) => (Array.isArray(l) ? l : []).filter(q => q && typeof q === 'object' && f(q)).slice(0, n), T = (s, n) => String(s || '').slice(0, n), N = v => Math.max(0, Math.min(99999, v | 0)), I = q => typeof q.id === 'string' && q.id.length <= 24;
-  return { envois: L(g?.envois, q => I(q) && cadeauBon(q.c), 60).map(q => ({ id: q.id, a: T(q.a, 8), nom: T(q.nom, 10), c: q.c, p: N(q.p), m: q.m === 'gongs' ? 'gongs' : 'pieces', parti: q.parti ? 1 : 0 })), recus: L(g?.recus, q => I(q) && (cadeauBon(q.c) || /^[PG]\d{1,5}$/.test(q.c)), 60).map(q => ({ id: q.id, de: T(q.de, 16), c: q.c })), vus: L(g?.vus, I, 400).map(q => ({ id: q.id, r: T(q.r, 8) })) };
+  return { envois: L(g?.envois, q => I(q) && cadeauBon(q.c), 60).map(q => ({ id: q.id, a: T(q.a, 8), nom: T(q.nom, 10), c: q.c, p: N(q.p), m: ['gongs', 'tickets'].includes(q.m) ? q.m : 'pieces', parti: q.parti ? 1 : 0 })), recus: L(g?.recus, q => I(q) && (cadeauBon(q.c) || /^[PG]\d{1,5}$/.test(q.c)), 60).map(q => ({ id: q.id, de: T(q.de, 16), c: q.c })), vus: L(g?.vus, I, 400).map(q => ({ id: q.id, r: T(q.r, 8) })) };
 }
-const cadeauBon = c => { if (!/^[stbvne]\d{1,5}$/.test(c)) return false; const i = +c.slice(1); return !!(c[0] === 's' ? PERSOS[i] && PRIX_SKINS[i] : c[0] === 't' ? PERSOS[i / HAB | 0] && PRIX_TENUES[i % HAB] : c[0] === 'e' ? EMOTES[i]?.prix : (q => q && (q.p || q.g))({ b: BANNIERES, v: CINEMATIQUES, n: SURNOMS }[c[0]][i])); };
+// En plus des objets : p (pack du jour : le jour * 10 + son rang, car les packs changent chaque nuit), x (une grande roue), r (des tours de la roue de minuit).
+const packDe = n => packsDuJour(n / 10 | 0, BANNIERES.map(b => b.p), CINEMATIQUES.map(b => b.p))[n % 10], TOURS = [1, 3, 5, 10];
+const cadeauBon = c => { if (!/^[stbvnepxr]\d{1,6}$/.test(c)) return false; const i = +c.slice(1); return !!(c[0] === 'p' ? i < 99999 && packDe(i) : c[0] === 'x' ? SURPRISES_PACKS[i] : c[0] === 'r' ? TOURS.includes(i) : c[0] === 's' ? PERSOS[i] && PRIX_SKINS[i] : c[0] === 't' ? PERSOS[i / HAB | 0] && PRIX_TENUES[i % HAB] : c[0] === 'e' ? EMOTES[i]?.prix : (q => q && (q.p || q.g))({ b: BANNIERES, v: CINEMATIQUES, n: SURNOMS }[c[0]][i])); };
 const vus = { h: false, a: false }; function chargerMoi(texte) { try {
   const g = JSON.parse(texte || '{}'); if (g.vuH) vus.h = true; if (g.vuA) vus.a = true;
   // Remise à zéro demandée par Iwan le 26 décembre : pièces, skins, tenues, emotes et bruits, une seule fois par joueur.
@@ -344,7 +346,7 @@ function essayer(k) {
   else if (a.aToi) boutons.push(['Déjà à toi', null]); else if (a.manque) boutons.push([`Il te faut d’abord ${a.manque}`, null]);
   else if (a.tickets) boutons.push(['Tourner', fermer(() => demander(k)), `${enTickets(a.tickets)}, tu en as ${moi.tickets.n}`, 'oui']);
   else boutons.push(['Acheter', fermer(() => demander(k)), prixCourt({ p: enBoutique(k) && a.prix, g: a.gongs }), 'oui']);
-  if (cadeauBon(k)) boutons.unshift(boutonOffrir(k));
+  { const c = k[0] === 'p' ? 'p' + (jour * 10 + i) : k; if (cadeauBon(c)) boutons.unshift(boutonOffrir(c)); }
   grandAnime = null; const s = k[0] === 's' && PERSOS[i]; ouvrirGrand({ figure: figureVivante(k), r: 'stbne'.includes(k[0]) ? rareteDe(k) : -1, sur: s ? s.espece : k[0] === 't' ? `Tenue pour ${PERSOS[i / HAB | 0].nom}` : SORTE[k[0]], nom: a.nom, texte: s ? s.mot : a.texte || '', pouvoirs: s && [['Caché', s.proie[1], s.proie[2]], ['Chasseur', s.chasse[1], s.chasse[2]]], boutons });
 }
 // Les images de la boutique : dessinées une seule fois, et seulement quand on arrive dessus en descendant.
@@ -654,7 +656,7 @@ function recevoir(c) {
 const etatRoue = { pack: -1, cases: [], pos: 0, gagne: -1, tourne: false, lots: [], vus: 0, retour: 'accueil', jour: 0 };
 
 function montrerRoue() {
-  $('rouePoint').hidden = !moi.tickets.n; $('rouePoint').textContent = moi.tickets.n; if (ecran !== 'roue') return; const e = etatRoue, P1 = e.pack >= 0, fini = P1 && e.vus >= e.lots.length; $('roueTitre').textContent = P1 ? SURPRISES_PACKS[e.pack].nom : 'La roue de minuit';
+  $('rouePoint').hidden = !moi.tickets.n; $('rouePoint').textContent = moi.tickets.n; if (ecran !== 'roue') return; const e = etatRoue, P1 = e.pack >= 0, fini = P1 && e.vus >= e.lots.length; $('roueOffrir').hidden = P1; $('roueOffrir').disabled = e.tourne; $('roueTitre').textContent = P1 ? SURPRISES_PACKS[e.pack].nom : 'La roue de minuit';
   const b = $('roueTourner'); b.disabled = e.tourne; b.replaceChildren(P1 ? fini ? 'Super' : `Cadeau ${e.vus + 1} sur ${e.lots.length}` : e.lots.length ? 'Rejouer' : 'Tourner'); if (!P1) { const s = document.createElement('small'); s.textContent = enTickets(ROUE.prix); b.append(s); }
   $('roueStop').hidden = !e.lots.length || fini; $('roueStop').textContent = e.tourne || P1 ? 'Stop' : 'Super';
   $('roueRetour').disabled = e.tourne; if (!e.tourne) $('roueBourse').textContent = enTickets(moi.tickets.n);
@@ -683,7 +685,7 @@ async function tournerRoue() {
 function stopRoue() { const e = etatRoue; if (e.tourne) e.coupe = true; else toutLePack(); }
 function toutLePack() { const l = etatRoue.lots; if (!l.length) return quitterRoue(); if ($('recu').open || $('revele').open) return; const neufs = l.filter(([c, q]) => c[0] === 's' && !q.includes('en double')).map(q => q[0]); if (neufs.length && !l.vus) { l.vus = true; return reveler(neufs, '', toutLePack); } fete(l.map(([c, t, d]) => [t, d, () => { const im = styleCase.image(c); return im ? figureImage(im) : figureSvg('piece', ''); }]), () => { if (etatRoue.retour === 'nuits') return quitterRoue(); va('accueil'); if (ecran === 'accueil') { montrerRayon(); ouvrirOnglet('Jeu'); } }, l.length > 1); }
 function quitterRoue() { const e = etatRoue; if (e.tourne) return; if (e.retour === 'nuits') { va('nuits'); montrerPasse(); } else { va('accueil'); montrerRayon(); } }
-$('versRoue').addEventListener('click', () => ouvrirRoue()); $('roueTourner').addEventListener('click', tournerRoue); $('roueRetour').addEventListener('click', quitterRoue); $('roueStop').addEventListener('click', stopRoue);
+$('versRoue').addEventListener('click', () => ouvrirRoue()); $('roueOffrir').addEventListener('click', () => { if (!etatRoue.tourne) ouvrirOffre('r1'); }); $('roueTourner').addEventListener('click', tournerRoue); $('roueRetour').addEventListener('click', quitterRoue); $('roueStop').addEventListener('click', stopRoue);
 $('roueChances').addEventListener('click', () => {
   const q = SURPRISES_PACKS[etatRoue.pack], pc = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 4 }) + ' %', S = q ? q.skins : PARTS_SKINS, B = q ? q.bans : PARTS_BANS, l = [...RARETES.map((r, i) => [`Bannière ${r.nom.toLowerCase()}`, B[i]]), ...RARETES.map((r, i) => [`Skin ${r.nom.toLowerCase()}`, S[i]]), ...(q ? [...['Tenue', 'Cinématique', 'Surnom'].map((n, i) => [n, q.parts[i]]), ...q.gains.map(([c, p]) => [c.slice(1) + (c[0] === 'P' ? ' pièces' : ' Gongs'), p])] : GROUPES.map(g => [g.nom, g.part]))];
   $('chances').querySelector('table').replaceChildren(...l.map(([n, v]) => { const tr = document.createElement('tr'); for (const s of [n, pc(v)]) { const td = document.createElement('td'); td.textContent = s; tr.append(td); } return tr; }));
@@ -760,40 +762,52 @@ function acheter(monnaie) {
 }
 // --- Offrir. On paie tout de suite. Le cadeau part quand les deux amis ont le jeu ouvert en même temps, sinon il attend sur cet appareil.
 const boutonOffrir = k => ['Offrir', () => { $('grand').close(); ouvrirOffre(k); }, '', 'offrir'];
+// Ce qu'il faut savoir d'un cadeau : nom, prix, s'il l'a déjà, s'il lui manque le skin.
+function infosDon(c) {
+  const i = +c.slice(1); if (c[0] === 'x') return { nom: SURPRISES_PACKS[i].nom, tickets: SURPRISES_PACKS[i].prix }; if (c[0] === 'r') return { nom: i > 1 ? `${i} tours de roue` : 'un tour de roue', tickets: ROUE.prix * i };
+  if (c[0] !== 'p') { const q = infos(c); return { ...q, prix: enBoutique(c) ? q.prix : 0 }; }
+  const P = packDe(i), somme = P.dans.reduce((n, q) => n + (q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] : infos(q).prix), 0), prix = Math.ceil(somme / 10) * 5; return { nom: P.nom, prix, gongs: enGongs(prix), aToi: P.dans.every(q => infos(q).aToi) };
+}
+const itemsDon = c => { const P = packDe(+c.slice(1)); return P.dans.map(q => q[0] === 'T' ? 't' + (P.pose * HAB + +q.slice(1)) : q); };
+const MONNAIES = { pieces: ['pièce', 'oui'], gongs: ['Gong', 'gong'], tickets: ['ticket', 'oui'] }, enM = (n, m) => `${n} ${MONNAIES[m][0]}${n > 1 ? 's' : ''}`, bourse = m => m === 'tickets' ? moi.tickets.n : moi[m], bouger1 = (m, n) => { if (m === 'tickets') moi.tickets.n += n; else moi[m] += n; };
 const don = { k: '', a: '', sur: '' };
 function ouvrirOffre(k) { Object.assign(don, { k, a: '', sur: '' }); amis.ouvrir(); amis.chercher(); montrerOffre(); if (!$('offre').open) $('offre').showModal(); }
 function montrerOffre() {
-  const k = don.k; if (!k) return; const q = infos(k), i = +k.slice(1), l = moi.amis.l.map(a => ({ ...a, e: amis.enLigne(a.code) })).sort((a, b) => !!b.e - !!a.e || a.nom.localeCompare(b.nom)), S = $('offreListe').scrollTop, pr = { pieces: enBoutique(k) ? q.prix || 0 : 0, gongs: q.gongs || 0 }, ami = l.find(a => a.code === don.a);
-  $('offreTitre').textContent = `Offrir ${k[0] === 't' ? `la tenue ${q.nom}` : q.nom}`; const possible = amisPossibles();
+  const k = don.k; if (!k) return; const q = infosDon(k), i = +k.slice(1), l = moi.amis.l.map(a => ({ ...a, e: amis.enLigne(a.code) })).sort((a, b) => !!b.e - !!a.e || a.nom.localeCompare(b.nom)), S = $('offreListe').scrollTop, pr = { pieces: q.prix || 0, gongs: q.gongs || 0, tickets: q.tickets || 0 }, ami = l.find(a => a.code === don.a);
+  $('offreTitre').textContent = `Offrir ${k[0] === 't' ? `la tenue ${q.nom}` : k[0] === 'p' ? `le ${q.nom}` : k[0] === 'x' ? `la ${q.nom}` : q.nom}`; const possible = amisPossibles();
   $('offreTexte').textContent = !possible ? 'Les amis marchent sur le site du jeu, pas sur cette page de test. Ici, tu peux t’en envoyer un pour voir.' : !l.length ? 'Tu n’as pas encore d’ami ici. Ajoute-en un avec son code.' : k[0] === 't' ? `Pour qui ? Il faut que ton ami ait ${PERSOS[i / HAB | 0].nom}.` : 'Pour qui ?';
+  $('offreTours').hidden = k[0] !== 'r'; if (k[0] === 'r') $('offreTours').replaceChildren(...TOURS.map(n => { const b = touche(`${n}`, () => { don.k = 'r' + n; don.sur = ''; montrerOffre(); }, enM(ROUE.prix * n, 'tickets')); b.setAttribute('aria-pressed', n === i); b.setAttribute('aria-label', `${n} tours, ${enM(ROUE.prix * n, 'tickets')}`); return b; }));
   $('offreListe').replaceChildren(...l.map(a => { const r = document.createElement('button'), n = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'); r.type = 'button'; r.className = 'ami la'; r.setAttribute('aria-pressed', a.code === don.a); b.textContent = a.nom; s.textContent = a.e ? 'En ligne' : 'Pas là : il l’aura quand vous serez tous les deux sur le jeu'; n.append(b, s); r.append(teteAmi(a), n); r.addEventListener('click', () => { don.a = a.code; don.sur = ''; son.jouer('clic', .5); montrerOffre(); }); return r; })); $('offreListe').scrollTop = S;
   const B = []; if (!possible) B.push(touche('Me l’envoyer pour essayer', () => { moi.cadeaux.recus.push({ id: secretCadeau(), de: 'Toi-même', c: k }); garder(); $('offre').close(); if (ecran !== 'accueil') va('accueil'); }, 'Gratuit, page de test seulement')); else if (!l.length) B.push(touche('Voir mes amis', () => { $('offre').close(); $('versAmis').click(); }));
-  else for (const [m, nom, c] of [['pieces', 'pièces', 'oui'], ['gongs', 'Gongs', 'gong']]) { const p = pr[m]; if (!p) continue; const manque = p - moi[m], b = touche(!ami ? `${p} ${nom}` : manque > 0 ? `Il te manque ${manque} ${nom}` : don.sur === m ? `Confirmer : ${p} ${nom}` : `Offrir pour ${p} ${nom}`, () => { if (don.sur !== m) { don.sur = m; return montrerOffre(); } envoyerCadeau(ami, k, m, p); }, !ami ? 'Choisis d’abord un ami' : don.sur === m ? `À ${ami.nom}` : ''); b.classList.add(c); b.disabled = !ami || manque > 0; B.push(b); }
+  else for (const [m, [, c]] of Object.entries(MONNAIES)) { const p = pr[m]; if (!p) continue; const manque = p - bourse(m), b = touche(!ami ? enM(p, m) : manque > 0 ? `Il te manque ${enM(manque, m)}` : don.sur === m ? `Confirmer : ${enM(p, m)}` : `Offrir pour ${enM(p, m)}`, () => { if (don.sur !== m) { don.sur = m; return montrerOffre(); } envoyerCadeau(ami, k, m, p); }, !ami ? 'Choisis d’abord un ami' : don.sur === m ? `À ${ami.nom}` : ''); b.classList.add(c); b.disabled = !ami || manque > 0; B.push(b); }
   $('offreBoutons').replaceChildren(...B);
 }
 const secretCadeau = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
 function envoyerCadeau(a, k, m, p) {
-  if (moi[m] < p || !moi.amis.l.some(q => q.code === a.code)) return; const E = moi.cadeaux.envois; if (E.length >= 50) { $('offreTexte').textContent = 'Trop de cadeaux attendent déjà. Laisse-les partir d’abord.'; return; }
-  moi[m] -= p; E.push({ id: secretCadeau(), a: a.code, nom: a.nom, c: k, p, m, parti: 0 }); garder(); montrerPieces(); $('offre').close(); son.jouer('attrape', .8); toast(a, amis.enLigne(a.code) ? `Cadeau envoyé à ${a.nom} !` : `C’est emballé ! ${a.nom} l’aura quand vous serez tous les deux sur le jeu.`); livrer(a.code); montrerAmis();
+  if (nouveauJour() && 'pst'.includes(k[0])) return $('offre').close(); // Minuit vient de passer : les prix du jour ont changé.
+  if (bourse(m) < p || !moi.amis.l.some(q => q.code === a.code)) return; const E = moi.cadeaux.envois; if (E.length >= 50) { $('offreTexte').textContent = 'Trop de cadeaux attendent déjà. Laisse-les partir d’abord.'; return; }
+  bouger1(m, -p); E.push({ id: secretCadeau(), a: a.code, nom: a.nom, c: k, p, m, parti: 0 }); garder(); montrerPieces(); montrerRoue(); $('offre').close(); son.jouer('attrape', .8); toast(a, amis.enLigne(a.code) ? `Cadeau envoyé à ${a.nom} !` : `C’est emballé ! ${a.nom} l’aura quand vous serez tous les deux sur le jeu.`); livrer(a.code); montrerAmis();
 }
 function livrer(code) { let n = 0; for (const q of moi.cadeaux.envois) if (q.a === code && amis.donner(code, q.id, q.c)) { q.parti = 1; n++; } if (n) garder(); }
 setInterval(() => { for (const c of new Set(moi.cadeaux.envois.map(q => q.a))) livrer(c); if ($('offre').open && !don.sur) montrerOffre(); }, 9000);
 // L'argent revient à celui qui offre.
-function reprendre(q) { moi.cadeaux.envois = moi.cadeaux.envois.filter(x => x !== q); moi[q.m] += q.p; garder(); montrerPieces(); }
+function reprendre(q) { moi.cadeaux.envois = moi.cadeaux.envois.filter(x => x !== q); bouger1(q.m, q.p); garder(); montrerPieces(); montrerRoue(); }
 // Chez celui qui reçoit. Réponse : 'ok', 'deja' (il l'a), 'sans' (tenue d'un skin qu'il n'a pas), 'non'.
 function recevoirCadeau(a, m) {
-  const C = moi.cadeaux, v = C.vus.find(q => q.id === m.id); if (v) return v.r; const q = cadeauBon(m.c) && infos(m.c), r = !q || C.recus.length >= 50 ? 'non' : q.manque ? 'sans' : q.aToi || C.recus.some(x => x.c === m.c) ? 'deja' : 'ok';
+  const C = moi.cadeaux, v = C.vus.find(q => q.id === m.id); if (v) return v.r; const q = cadeauBon(m.c) && infosDon(m.c), r = !q || C.recus.length >= 50 ? 'non' : q.manque ? 'sans' : q.aToi || (!'xr'.includes(m.c[0]) && C.recus.some(x => x.c === m.c)) ? 'deja' : 'ok';
   if (r === 'ok') C.recus.push({ id: m.id, de: a.nom, c: m.c }); C.vus = [...C.vus, { id: m.id, r }].slice(-400); garder(); return r;
 }
 function cadeauArrive(a, m) {
-  const q = moi.cadeaux.envois.find(x => x.id === m.id && x.a === a.code); if (!q) return; const nom = infos(q.c).nom; if (m.r === 'ok') { moi.cadeaux.envois = moi.cadeaux.envois.filter(x => x !== q); garder(); toast(a, `${a.nom} a reçu ton cadeau : ${nom} !`); } else { reprendre(q); toast(a, `${m.r === 'deja' ? `${a.nom} a déjà ${nom}` : m.r === 'sans' ? `${a.nom} n’a pas ${PERSOS[+q.c.slice(1) / HAB | 0].nom}` : 'Le cadeau n’est pas passé'}. Tu récupères tes ${q.p} ${q.m === 'gongs' ? 'Gongs' : 'pièces'}.`); } montrerAmis();
+  const q = moi.cadeaux.envois.find(x => x.id === m.id && x.a === a.code); if (!q) return; const nom = infosDon(q.c).nom; if (m.r === 'ok') { moi.cadeaux.envois = moi.cadeaux.envois.filter(x => x !== q); garder(); toast(a, `${a.nom} a reçu ton cadeau : ${nom} !`); } else { reprendre(q); toast(a, `${m.r === 'deja' ? `${a.nom} a déjà ${nom}` : m.r === 'sans' ? `${a.nom} n’a pas ${PERSOS[+q.c.slice(1) / HAB | 0].nom}` : 'Le cadeau n’est pas passé'}. Tu récupères ${q.p > 1 ? 'tes' : 'ton'} ${q.p > 1 ? enM(q.p, q.m) : MONNAIES[q.m][0]}.`); } montrerAmis();
 }
 // Le paquet s'ouvre dans le menu. Le cadeau est donné et enregistré dès qu'on le touche : fermer le jeu au milieu ne fait rien perdre.
 let paquet = false;
 function ouvrirPaquet() {
   const q = moi.cadeaux.recus[0]; if (!q || paquet) return; paquet = true; const d = $('paquet'), c = d.firstElementChild, x = c.getContext('2d'); let k = toileEntiere(c), t0 = performance.now() / 1000, tu = 0, pose = false, fini = false; const ajuste = () => { k = toileEntiere(c); }; addEventListener('resize', ajuste); pleinEcran = true; d.showModal(); son.jouer('fumee', .5); if ('PG'.includes(q.c[0])) styleCase.image(q.c);
-  const toucher = () => { if (tu || performance.now() / 1000 - t0 < .7) return; tu = performance.now() / 1000; moi.cadeaux.recus = moi.cadeaux.recus.filter(z => z !== q); const l = donnerCode([q.c]); garder(); montrerPieces(); montrerPerso(); montrerMesSkins(); son.jouer('roulement', .5); setTimeout(() => son.jouer('paf', .8), 450);
-    setTimeout(() => { fini = true; paquet = pleinEcran = false; removeEventListener('resize', ajuste); d.close(); const double = /en double|^100 pièces$/.test(l[0][0]); if (double) fete(l); else reveler([q.c], `De la part de ${q.de}`); }, calmeVoulu() ? 300 : OUVRE * 1000); };
+  const toucher = () => { if (tu || performance.now() / 1000 - t0 < .7) return; tu = performance.now() / 1000; const g = q.c[0], n = +q.c.slice(1), retirer = () => { moi.cadeaux.recus = moi.cadeaux.recus.filter(z => z !== q); }; let l = null; if (g !== 'x') retirer();
+    if (g === 'r') moi.tickets.n += ROUE.prix * n; else if (g === 'p') { const mettre = (L, v) => { if (!moi[L].includes(v)) moi[L] = [...moi[L], v].sort((a, b) => a - b); }; for (const z of packDe(n).dans) if (z[0] === 'T') PERSOS.forEach((_, p) => mettre('habits', p * HAB + +z.slice(1))); else mettre(LISTES[z[0]], +z.slice(1)); } else if (g !== 'x') l = donnerCode([q.c]); garder(); montrerPieces(); montrerPerso(); montrerMesSkins(); son.jouer('roulement', .5); setTimeout(() => son.jouer('paf', .8), 450);
+    setTimeout(() => { fini = true; paquet = pleinEcran = false; removeEventListener('resize', ajuste); d.close(); if (g === 'x') { retirer(); return ouvrirPack(n); } if (g === 'r') { ouvrirRoue(); $('roueTexte').textContent = `${n > 1 ? `${n} tours offerts` : 'Un tour offert'} par ${q.de}. À toi de jouer !`; return; } if (g === 'p') return reveler(itemsDon(q.c), `De la part de ${q.de}`);
+      const double = /en double|^100 pièces$/.test(l[0][0]); if (double) fete(l); else reveler([q.c], `De la part de ${q.de}`); }, calmeVoulu() ? 300 : OUVRE * 1000); };
   c.onclick = toucher; d.oncancel = e => { e.preventDefault(); toucher(); };
   (function pas() { if (fini) return; const n = performance.now() / 1000; if (!pose && n - t0 > .48) { pose = true; son.jouer('impact', .6); } dessinerCadeau(x, c.width, c.height, n - t0, tu ? n - tu : -1, q.de, moi.cadeaux.recus.length); requestAnimationFrame(pas); })();
 }
@@ -1224,7 +1238,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798488091';
+const VERSION = '1798488558';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
