@@ -187,3 +187,6 @@
 @media(min-width:1000px) and (min-height:600px){#bulleMini{width:104px;height:104px;margin-bottom:130px;font-size:17px}#bulleMini svg{width:54px;height:44px}#miniCases{grid-template-columns:repeat(4,1fr);gap:22px}#miniCases b{font-size:34px}#miniCases small{font-size:19px}#miniCases i{font-size:110px}#pinceGain p{font-size:21px}}
 #pinceGain{padding:10px 22px 14px;width:max-content;max-width:min(620px,calc(100vw - 28px));border:4px solid var(--encre);border-radius:22px;background:#1d1238}
 #miniCases{grid-auto-rows:max-content}#miniCases button{aspect-ratio:auto;height:auto;padding:0 0 calc(100% - 8px)}@media(orientation:landscape) and (max-height:350px){#pinceGain{padding:6px 18px 9px}#pinceGain h2{font-size:26px}#pinceGain p{margin:0 0 3px;font-size:14px}#pinceEncore{font-size:22px}}
+/* Tablette : le titre laisse la place à la bourse, même avec de grands nombres. */
+@media(orientation:landscape) and (min-width:900px) and (min-height:600px){#accueil h1{font-size:min(112px,8.4vw)!important}}
+@media(orientation:landscape) and (min-width:700px) and (min-height:600px){.bourse b,.bourse i{font-size:clamp(24px,2.7vw,38px)}.bourse svg{width:clamp(32px,3.6vw,48px);height:clamp(32px,3.6vw,48px)}}

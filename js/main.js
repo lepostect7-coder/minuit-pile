@@ -592,7 +592,7 @@ function montrerMesSkins() {
 }
 $('versMesSkins').addEventListener('click', () => { va('mesSkins'); montrerMesSkins(); });
 // Sur la page de test privée d'Iwan : niveau 100, pas de Pass, 10 000 Gongs et 10 000 pièces, une fois, pour tout essayer. Jamais sur le site public.
-const montrerTout = () => { if (surClaude() && !moi.tickets.essai) { moi.tickets.essai = 1; moi.tickets.n += 50; garder(); montrerPieces(); montrerRoue(); } if (moi.passe.vitrine || !surClaude()) return; Object.assign(moi.passe, { vitrine: 5, xp: Math.max(moi.passe.xp, xpPour(120)) }); rendrePass(); moi.gongs = Math.max(moi.gongs, 10000); moi.pieces = Math.max(moi.pieces, 10000); garder(); montrerPieces(); montrerRayon(); }; setTimeout(montrerTout, 0); setTimeout(montrerTout, 1500);
+const montrerTout = () => { if (moi.tickets.essai === 1) { moi.tickets.essai = 0; moi.tickets.n = Math.max(0, moi.tickets.n - 50); garder(); montrerPieces(); montrerRoue(); } if (moi.passe.vitrine || !surClaude()) return; Object.assign(moi.passe, { vitrine: 5, xp: Math.max(moi.passe.xp, xpPour(120)) }); rendrePass(); moi.gongs = Math.max(moi.gongs, 10000); moi.pieces = Math.max(moi.pieces, 10000); garder(); montrerPieces(); montrerRayon(); }; setTimeout(montrerTout, 0); setTimeout(montrerTout, 1500);
 montrerPasse();
 $('refuser').addEventListener('click', () => $('achat').close());
 function acheter(monnaie) {
