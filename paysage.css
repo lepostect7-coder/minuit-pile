@@ -328,3 +328,8 @@
 @media(orientation:landscape) and (max-height:480px){#finPanneau{gap:4px!important;padding-top:6px!important}#finPanneau #finScores{gap:3px!important}#finPanneau #finScores canvas{width:26px!important}}
 #finPasse{right:auto;left:calc(14px + var(--g));top:max(12px,env(safe-area-inset-top));bottom:auto}
 html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile';position:fixed;inset:0;display:grid;place-items:center;font:400 44px/1 Ranchers,Impact,sans-serif;color:#ffd45e;background:#0c2224}
+
+/* Le suspense : les bords se ferment et l'image bat comme un cœur (--bat : le temps d'un battement). Puis l'éclair du sacre. */
+#fin{--bat:1s}#finVoile{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,transparent 42%,#05030ce0 100%)}#fin.coeur #finVoile{opacity:1;animation:bat var(--bat) infinite}@keyframes bat{0%,55%,100%{transform:scale(1.18)}8%{transform:scale(1)}18%{transform:scale(1.12)}28%{transform:scale(1.03)}}
+#fin.sacre #finVoile{background:#fff2c4;animation:eclair .7s ease-out both}@keyframes eclair{0%{opacity:.95}100%{opacity:0}}
+#finAnnonce.la>*{animation:claque .42s cubic-bezier(.2,1.4,.4,1) both!important}#finAnnonce.la b{animation-delay:.14s!important}@keyframes claque{0%{opacity:0;transform:scale(3.4);filter:blur(7px)}60%{opacity:1;transform:scale(.94);filter:none}100%{transform:none}}#fin.sacre #finAnnonce b{color:#ffd95e;font-size:clamp(46px,17vh,130px)}

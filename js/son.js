@@ -53,6 +53,23 @@ function planifier() {
   while (prochain < ac.currentTime + .25) {
     const t = prochain, k = temps++;
     if (piste === 'silence') { prochain += .2; continue; }
+    if (piste === 'suspense') {
+      // La remise des trophées : un cœur qui accélère, des cordes qui montent d'un demi-ton à la fois. tension : de 0 à 1.
+      const q = tension, p = q > .72 ? 3 : q > .4 ? 4 : 6, h = Math.floor(q * 7);
+      if (k % p === 0) { note(74, t, .16, .95, 'sine', mus, .55); note(148, t, .07, .22, 'triangle', mus, .5); note(64, t + .17 - q * .05, .18, .7, 'sine', mus, .55); }
+      if (k % 12 === 0) { note(hz(38), t, 3, .2, 'sawtooth'); note(hz(38) * 1.006, t, 3, .16, 'sawtooth'); note(hz(26), t, 3.2, .5, 'triangle'); note(hz(45 + (k % 24 ? 1 : 0)), t, 2.8, .1, 'sawtooth'); }
+      note(hz([50, 57, 53, 57, 56, 57, 53, 57][k % 8] + h), t, .11, .07 + q * .09, 'triangle'); if (q > .25) { note(hz(74 + h), t, .15, .012 + q * .03, 'sawtooth'); note(hz(75 + h), t + .05, .13, .01 + q * .026, 'sawtooth'); }
+      if (q > .5 && k % 2) souffle(t, .05, .05 + q * .1, 6500, mus, 0, 2); if (k % 24 === 18) note(hz(86), t, 2, .05, 'sine');
+      prochain += .19 - q * .065; continue;
+    }
+    if (piste === 'aura') {
+      // Le sacre : lent, lourd, avec un chœur. Grosse caisse, claquement, cloches.
+      const m = Math.floor(k / 16) % 4, b = k % 16, A = [[50, 57, 62, 65], [46, 58, 62, 65], [41, 57, 60, 65], [45, 57, 61, 64]][m];
+      if (!b) A.forEach((n, i) => { note(hz(n + 12), t, 3.3, .06, 'triangle', mus, 0, (i - 1.5) * .4); note(hz(n + 12) * 1.005, t + .03, 3.2, .035, 'sawtooth', mus, 0, (1.5 - i) * .4); });
+      if ([0, 3, 10].includes(b)) { note(130, t, .5, .95, 'sine', mus, .32); note(hz(A[0] - 12) * 2, t, .55, .3, 'triangle'); } if (b === 8) { souffle(t, .22, .5, 1500, mus, 0, .7); souffle(t + .02, .3, .25, 3200, mus, 0, .8); } if (k % 2 === 0 || b > 12) souffle(t, .035, .1, 8500, mus, 0, 3);
+      const a = [86, 0, 0, 81, 0, 0, 84, 0, 0, 82, 0, 81, 0, 77, 0, 0, 82, 0, 0, 77, 0, 0, 81, 0, 0, 79, 0, 77, 0, 74, 0, 0][k % 32]; if (a) { note(hz(a), t, 1.1, .1, 'sine'); note(hz(a) * 2.76, t, .4, .02, 'sine'); }
+      prochain += .185; continue;
+    }
     if (piste === 'menu') {
       const m = Math.floor(k / 3) % 8, b = k % 3;
       if (!b) note(hz(BASSE[m]), t, .5, .32); else ACC[m].forEach(n => note(hz(n), t, .16, .07));
@@ -205,7 +222,10 @@ export function jouer(nom, vol = 1, pan = 0) {
     encrier: () => { S(0, .5, .8, 500, .8, 150); N(260, 0, .3, .4, 'sine', .3); }, aspire: () => { S(0, .8, .6, 300, 1.4, 2200); N(110, 0, .8, .4, 'sine', 3); }, galop: () => { for (let i = 0; i < 6; i++) N(i % 2 ? 210 : 260, i * .07, .05, .35, 'square', .7); }, oreilles: () => { for (const f of [660, 990]) N(f, 0, .6, .2, 'sine', 1.05); },
     colle: () => { S(0, .35, .6, 260, 2, 120); N(170, .05, .25, .3, 'sine', .5); }, brouilleur: () => { for (let i = 0; i < 9; i++) N(300 + Math.random() * 1600, i * .04, .05, .16, 'square'); S(0, .4, .3, 3000, 2); }, radar: () => { for (const d of [0, .3, .6]) N(1180, d, .22, .22, 'sine', .98); },
     entendu: () => { S(0, .8, .8, 420, 2, 1700); for (const f of [233, 247]) N(f, 0, .9, .22, 'sawtooth', 1.9); },
-    roulement: () => { for (let i = 0; i < 66; i++) S(i * .049, .05, .16 + i * .0065, 210 + (i % 2) * 40, 1.4); }, cymbale: () => { S(0, 1.6, .55, 7000, .6, 4200); N(65, 0, .5, .6, 'sine', .5); },
+    roulement: () => { for (let i = 0; i < 66; i++) S(i * .049, .05, .16 + i * .0065, 210 + (i % 2) * 40, 1.4); }, pose: () => { N(150, 0, .5, .9, 'sine', .28); S(0, .3, .6, 700, .8, 180); [50, 57, 62].forEach(f => N(hz(f), .02, .7, .12, 'sawtooth')); },
+    montee: () => { for (let i = 0; i < 13; i++) { S(i * .2, .3, .04 + i * .022, 500 + i * 330, 1.6); N(hz(50 + i), i * .2, .26, .05 + i * .011, 'sawtooth', 1.06); } },
+    sacre: () => { N(110, 0, 1.6, 1, 'sine', .26); N(58, 0, 2.2, .8, 'triangle', .6); S(0, 1.2, .9, 900, .5, 120); [50, 57, 62, 65, 69, 74].forEach((n, i) => { N(hz(n), i * .012, 1.9, .16, 'sawtooth'); N(hz(n) * 1.007, i * .012, 1.7, .1, 'sawtooth'); }); [86, 93, 98].forEach((n, i) => N(hz(n), .25 + i * .11, 1.6, .13, 'sine')); },
+    cymbale: () => { S(0, 1.6, .55, 7000, .6, 4200); N(65, 0, .5, .6, 'sine', .5); },
     ralenti: () => { N(520, 0, 1.1, .3, 'sine', .18); N(390, .05, 1.3, .2, 'triangle', .2); S(0, 1.2, .35, 1800, .8, 160); },
     gong: () => { for (const [m, v] of [[1, .8], [2.02, .4], [2.76, .32], [4.1, .14], [5.4, .1]]) N(98 * m, 0, 3.4 / m ** .4, v, 'sine'); S(0, .12, .3, 1800, 1); },
     coupH: () => { for (const [m, v] of [[1, .55], [2.02, .26], [2.76, .2], [5.4, .07]]) N(165 * m, 0, 1.3 / m ** .4, v, 'sine'); S(0, .05, .25, 2400, 2); },

@@ -9,7 +9,7 @@ export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE
 // La remise des trophées : le premier sort au bout de tant de secondes.
 export const CEREMONIE = 14.6;
 export const RALENTI = 5, TREIZE = 13, SILENCE = 3.6, MINUIT = 22.6, NUITS = 3;
-export const estMinuit = (d = new Date()) => d.getHours() % 12 === 0 && d.getMinutes() < 30; // À midi et à minuit.
+export const estMinuit = (d = new Date()) => d.getHours() % 12 === 0 && d.getMinutes() < 5; // À midi et à minuit, pendant cinq minutes.
 export const MANCHES = 6; // Une partie : six joueurs, six manches, chacun chasse une fois.
 // Deux maps pour la semaine : la première du lundi au jeudi, la seconde du vendredi au dimanche.
 export const secreteDuJour = (d = new Date()) => ZONES.findIndex(z => z.secrete === ([5, 6, 0].includes(d.getDay()) ? 'b' : 'a'));
@@ -146,15 +146,15 @@ export class Partie {
     if (!this.sac.length) { this.sac = [...OUVERTES]; for (let i = this.sac.length - 1; i > 0; i--) { const k = Math.floor(this.r() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } if (this.sac.at(-1) === this.zone) this.sac.unshift(this.sac.pop()); }
     return this.sac.pop();
   }
+  // Après le trou noir (neuf), c'est la même manche qui continue ailleurs : même chasseur, et les attrapés ne reviennent pas.
   nouvelleManche() {
-    this.manche++; this.tour++;
-    const neuf = this.prochain; this.prochain = null; this.arret = 0; this.treize = false; this.zone = this.nuits > 0 ? this.secrete : this.force ?? this.choix ?? this.suivante ?? this.tirer(); if (this.nuits > 0) this.nuits--; this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
+    const neuf = this.prochain; this.prochain = null; if (!neuf) { this.manche++; this.tour++; } this.arret = 0; this.treize = false; this.zone = this.nuits > 0 ? this.secrete : this.force ?? this.choix ?? this.suivante ?? this.tirer(); if (this.nuits > 0) this.nuits--; this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
     const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = this.choix !== null ? (sur.includes(this.surpriseVoulue) ? this.surpriseVoulue : '') : passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
     this.monde = neuf || faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.zone); cadrer(this.monde.zone);
     this.phase = 'cache'; this.attend = PRET + (this.presente ? PRESENTE : 0); this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
     this.joueurs.forEach((j, i) => {
-      Object.assign(j, { eq: i === chef ? 0 : 1, vivant: true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [] });
+      Object.assign(j, { eq: neuf ? j.eq : i === chef ? 0 : 1, vivant: neuf ? j.vivant : true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: neuf ? j.gain : 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [] });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
       if (neuf) { [j.x, j.y, j.dir] = pointChute(this.monde, i, this.joueurs.length); return; } [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
       j.dir = a;
@@ -336,7 +336,7 @@ export class Partie {
   // Minuit pour de vrai : un trou noir avale la map, puis on tombe dans une map qui n'existe qu'à cette heure-là.
   sonnerMinuit() {
     this.minuitFait = true; this.phase = 'minuit'; this.reste = MINUIT; this.leurres = []; this.gardien = null; this.mannequins = []; this.nuits = NUITS; this.secrete = secreteDuJour();
-    for (const j of this.joueurs) { j.eff = ''; j.effR = 0; j.mv = 0; j.gain = 0; if (j.eq === 1 && j.vivant) { this.marquer(j, POINTS.tenu); j.st[2]++; } }
+    for (const j of this.joueurs) { j.eff = ''; j.effR = 0; j.mv = 0; }
     this.prochain = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.secrete); cadrer(this.monde.zone); this.dire('minuit', 0, 0);
   }
   // La zone a-t-elle cette règle, d'origine ou en surprise ?

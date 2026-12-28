@@ -56,7 +56,7 @@ export function dessinerCahier(c, L, Ht, dpr, s, dessus) {
   // Murs : hachures, puis deux coups de stylo sur les bords.
   c.lineCap = 'round'; c.strokeStyle = 'rgba(43,79,168,.5)'; c.lineWidth = 1.7; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m.mur[y * W + x] && vu(x * T, y * T)) for (let i = 0; i < 4; i++) { const a = i * T / 4; ligne(c, x * T + a, (y + 1) * T, x * T + T, y * T + a, x + y * 40 + i, 1); if (i) ligne(c, x * T, y * T + T - a, x * T + T - a, y * T, x + y * 40 + i + 7, 1); }
   c.strokeStyle = BLEU; c.lineWidth = 2.8; for (const [a, b, d, e] of chercherBords(m)) if (vu(a * T, b * T)) { ligne(c, a * T, b * T, d * T, e * T, a * 3 + b * 77, 3); }
-  const file = m.objets.filter(o => vu(o.x, o.y, 100)).map(o => [o.y, 0, o]).concat(gens.filter(p => p.net || p.objet >= 0).map(p => [p.y + 6, 1, p]), s.choses.map(q => [q.y + 2, 2, q])).sort((a, b) => a[0] - b[0]);
+  const file = m.objets.filter(o => vu(o.x, o.y, 100)).map(o => [o.y, 0, o]).concat(gens.filter(p => p.net || p.garde || p.objet >= 0).map(p => [p.y + 6, 1, p]), s.choses.map(q => [q.y + 2, 2, q])).sort((a, b) => a[0] - b[0]);
   for (const [, quoi, o] of file) {
     c.save(); c.translate(o.x, o.y);
     if (quoi === 0) { if (o.secoue) c.rotate(Math.sin(t * 50) * .14 * o.secoue); if (o.haut && oeil && Math.abs(oeil.x - o.x) < 48 && oeil.y < o.y && oeil.y > o.y - 90) c.globalAlpha = .4; dessin(c, o.t, Math.round(o.x + o.y) % 97, s); }
