@@ -1,4 +1,4 @@
-// Ce qui revient chaque jour : les flammes (une par jour où l'on vient) et les six récompenses.
+// Ce qui revient chaque jour : les flammes (une par jour où l'on vient) et les six cadeaux.
 // Les flammes. n : la série. b : les boucliers. j : le dernier jour où le feu a été allumé. max : la meilleure série.
 export const BOUCLIERS_MAX = 2, SERIE_BOUCLIER = 10;
 export const feuVide = () => ({ n: 0, b: 0, j: -1, max: 0 });
@@ -9,12 +9,12 @@ export function etatFeu(f, jour) {
 }
 // Allumer le feu : une flamme de plus, et un bouclier toutes les dix flammes, deux au plus.
 export function allumer(f, jour) { const e = etatFeu(f, jour); if (e.fait) return { ...f, gagne: 0 }; const n = e.n + 1, gagne = n % SERIE_BOUCLIER === 0 && e.b < BOUCLIERS_MAX ? 1 : 0; return { n, b: e.b + gagne, j: jour, max: Math.max(f.max, n), gagne }; }
-// Les récompenses : une par jour où l'on vient, dans l'ordre, puis on recommence. Rater un jour ne fait rien perdre. P : pièces. X : un pack surprise gratuit.
-export const RECOMPENSES = ['P20', 'P40', 'X0', 'P60', 'P80', 'X1'];
+// Les six cadeaux du jour : le premier offert, puis un par partie finie. P : pièces. X : un pack surprise (le 2 vaut un ticket).
+export const RECOMPENSES = ['P20', 'P30', 'P40', 'P50', 'P60', 'X2'];
 
-// --- Le salon et sa cheminée, dessinés en 2D. t : le temps. feu : les secondes depuis l'allumage, ou -1. heros(content, bleu) donne l'image du personnage.
+// --- Le salon et sa cheminée, dessinés en 2D. t : le temps. feu : les secondes depuis l'allumage, ou -1. heros(content, bleu) donne l'image du personnage. force : la taille du feu, qui grandit avec les flammes.
 const { sin, cos, PI, min, max, abs } = Math, N = '#1d1a1c', alea = i => { const x = sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
-export function dessinerSalon(x, L, H, t, feu, heros) {
+export function dessinerSalon(x, L, H, t, feu, heros, force = 1) {
   const on = feu >= 0, k = on ? min(1, feu / .9) : 0, s = max(L / 900, H / 480), W = L / s, Y = H / s; x.setTransform(s, 0, 0, s, 0, 0); const cx = W * .6, sol = Y * .79; x.lineJoin = x.lineCap = 'round';
   const boite = (a, b, l, h, c, r = 0, e = 5) => { x.beginPath(); r ? x.roundRect(a, b, l, h, r) : x.rect(a, b, l, h); x.fillStyle = c; x.fill(); if (e) { x.lineWidth = e; x.strokeStyle = N; x.stroke(); } };
   // Les murs, le sol, le tapis.
@@ -30,7 +30,7 @@ export function dessinerSalon(x, L, H, t, feu, heros) {
   for (const q of [-1, 1]) { boite(cx + q * 104 - 8, hy - 56, 16, 36, '#fff2dc', 4, 4); if (on) flamme(x, cx + q * 104, hy - 56, 17 * k, t + q); }
   // Les bûches et le feu.
   for (const [a, r, c] of [[-30, .22, '#8a5a34'], [30, -.22, '#75482a'], [0, 0, '#9a673c']]) { x.save(); x.translate(cx + a, sol - (a ? 13 : 28)); x.rotate(r); boite(-46, -11, 92, 22, c, 11); x.beginPath(); x.ellipse(46, 0, 7, 11, 0, 0, PI * 2); x.fillStyle = '#e8c08a'; x.fill(); x.lineWidth = 4; x.stroke(); x.restore(); }
-  if (on) { const g = k * (1 + .5 * max(0, 1 - abs(feu - .5) * 2)); for (const [a, q, d] of [[-44, 74, 0], [42, 80, 1.3], [-18, 112, 2.1], [18, 104, 3.4], [0, 128, .7]]) flamme(x, cx + a, sol - 14, q * g, t * 1.1 + d); for (let i = 0; i < 12; i++) { const p = (t * .5 + alea(i)) % 1; x.globalAlpha = (1 - p) * k; x.fillStyle = '#ffd95e'; x.beginPath(); x.arc(cx + (alea(i + 9) - .5) * 130 + sin(t * 3 + i) * 8, sol - 30 - p * 150, 3, 0, PI * 2); x.fill(); } x.globalAlpha = 1; }
+  if (on) { const g = force * k * (1 + .5 * max(0, 1 - abs(feu - .5) * 2)); for (const [a, q, d] of [[-44, 74, 0], [42, 80, 1.3], [-18, 112, 2.1], [18, 104, 3.4], [0, 128, .7]]) flamme(x, cx + a, sol - 14, q * g, t * 1.1 + d); for (let i = 0; i < 12; i++) { const p = (t * .5 + alea(i)) % 1; x.globalAlpha = (1 - p) * k; x.fillStyle = '#ffd95e'; x.beginPath(); x.arc(cx + (alea(i + 9) - .5) * 130 + sin(t * 3 + i) * 8, sol - 30 - p * 150, 3, 0, PI * 2); x.fill(); } x.globalAlpha = 1; }
   // Le personnage : il grelotte, puis il se réchauffe.
   const px = cx - 236, pb = sol + 40, im = heros(on && feu > .5), froid = 1 - k, sx = sin(t * 46) * 2.6 * froid, saut = on && feu > .5 && feu < 2.6 ? abs(sin((feu - .5) * 6)) * 26 : 0, ph = 236, pl = ph * im.width / im.height; x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(px, pb - 12, 62 - saut * .7, 12, 0, 0, PI * 2); x.fill(); x.save(); x.translate(px + sx, pb - saut); x.scale(1 + froid * .02 * sin(t * 40), 1 - froid * .05); x.drawImage(im, -pl / 2, -ph, pl, ph); if (froid > .02) { x.globalAlpha = froid; x.drawImage(heros(false, true), -pl / 2, -ph, pl, ph); } x.restore();
   if (froid > .3) { x.globalAlpha = froid; for (let i = 0; i < 2; i++) { const p = (t * .7 + i * .5) % 1; x.globalAlpha = froid * .8 * (1 - p); x.fillStyle = '#e8f6ff'; x.beginPath(); x.arc(px + 48 + p * 44, pb - 128 - p * 24, 5 + p * 13, 0, PI * 2); x.fill(); } x.globalAlpha = froid; x.strokeStyle = '#dff2ff'; x.lineWidth = 5; for (const q of [-1, 1]) for (let i = 0; i < 2; i++) { const a = px + q * (72 + i * 15); x.beginPath(); x.moveTo(a + sx, pb - 170 + i * 8); x.quadraticCurveTo(a + q * 9 + sx, pb - 150 + i * 8, a + sx, pb - 130 + i * 8); x.quadraticCurveTo(a - q * 9 + sx, pb - 110 + i * 8, a + sx, pb - 92 + i * 8); x.stroke(); } x.globalAlpha = 1; }

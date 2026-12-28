@@ -21,7 +21,9 @@ export const GONGS_SKINS = RARETE.map((r, i) => i < 8 ? 0 : i > 12 && i < 16 ? n
 // La règle : à rareté égale, une bannière sort toujours plus souvent qu'un skin (2 points de plus pour les communs).
 export const SURPRISES_PACKS = [
   { nom: 'Pack Minuit', prix: 5, cadeaux: 2, bans: [6.5, 4, 2.5, 1.2, .8], skins: [4.5, 2, 1, .35, .15], parts: [7, 5, 8], gains: [['P100', 14], ['P150', 16], ['P200', 12], ['P300', 5], ['G20', 7], ['G40', 3]] },
-  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8, 10], gains: [['P100', 6], ['P150', 7], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] }];
+  { nom: 'Pack Pleine lune', prix: 10, cadeaux: 4, bans: [9, 6, 3.6, 1.9, 1.2], skins: [7, 4, 2, .9, .4], parts: [11, 8, 10], gains: [['P100', 6], ['P150', 7], ['P200', 8], ['P400', 4], ['G30', 7], ['G60', 3]] },
+  // seul : un petit pack, qui ne compte pas dans la garantie des grands.
+  { nom: 'Pack Étincelle', prix: 1, cadeaux: 1, seul: true, bans: [5, 3, 1.8, .8, .4], skins: [3, 1.2, .5, .15, .05], parts: [4, 3, 6], gains: [['P20', 20], ['P30', 18], ['P50', 16.1], ['P80', 8], ['P100', 4], ['G10', 5]] }];
 export const GARANTI = 50, DOUBLES = { t: 50, v: 80, n: 40 }, doubleSkin = i => Math.ceil((PRIX_SKINS[i] || 0) / 20) * 10, doubleBan = i => Math.ceil(BANNIERES[i].p / 20) * 10;
 // Un cadeau de pack. manque : ce que le joueur n'a pas encore, par sorte ({ b, t, v, n, s }). On donne d'abord ça. Plus rien dans la sorte : des pièces, la moitié du prix.
 export function tirerCadeau(n, manque, ultra = false, hasard = Math.random) {

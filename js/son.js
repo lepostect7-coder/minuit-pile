@@ -196,11 +196,3 @@ export function jouer(nom, vol = 1, pan = 0) {
     clic: () => { N(700, 0, .05, .16, 'triangle', 1.4); },
   })[nom]?.();
 }
-
-// Le moteur de la voiture, dans le mini-jeu. v : de 0 (ralenti) à 1,4 (turbo). Négatif : on coupe.
-let mot = null;
-export function moteur(v) {
-  if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (v < 0) { if (mot) mot.g.gain.setTargetAtTime(0, t, .06); return; }
-  if (!mot) { const g = ac.createGain(), f = ac.createBiquadFilter(), a = ac.createOscillator(), b = ac.createOscillator(); g.gain.value = 0; f.type = 'lowpass'; a.type = 'sawtooth'; b.type = 'square'; a.connect(f); b.connect(f); f.connect(g); g.connect(bruit); a.start(); b.start(); mot = { g, f, a, b }; }
-  const h = 46 + (v * 3.2 % 1) * 34 + v * 74; mot.a.frequency.setTargetAtTime(h, t, .05); mot.b.frequency.setTargetAtTime(h * .5, t, .05); mot.f.frequency.setTargetAtTime(180 + v * 620, t, .08); mot.g.gain.setTargetAtTime(.055 + v * .035, t, .08);
-}
