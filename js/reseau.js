@@ -28,7 +28,7 @@ export async function ouvrir(code, hote) {
 }
 
 let chargement;
-const chargerPeer = () => chargement ??= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'libs/peerjs.min.js'; s.onload = () => ok(window.Peer); s.onerror = () => { chargement = null; ko(faute('reseau')); }; document.head.append(s); });
+export const chargerPeer = () => chargement ??= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'libs/peerjs.min.js'; s.onload = () => ok(window.Peer); s.onerror = () => { chargement = null; ko(faute('reseau')); }; document.head.append(s); });
 
 // Les invités se relient à l'hôte, qui est le centre de l'étoile. Les messages peuvent se perdre :
 // chacun envoie toujours son état complet, numéroté, et répété chaque seconde.
