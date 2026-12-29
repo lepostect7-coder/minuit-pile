@@ -491,26 +491,30 @@ html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile'
 #rayons,#casiers{gap:clamp(4px,.75vw,10px)!important;grid-auto-columns:minmax(max-content,1fr)!important;background:var(--fond)!important;border:0!important;border-radius:0!important;overflow:visible!important}
 #ongletBoutique #rayons button,#ongletSkins #casiers button{border:3px solid var(--encre)!important;border-radius:13px!important;background:#0a1f4d;color:#c6d5fb;box-shadow:0 4px 0 var(--encre)!important}#ongletSkins #casiers button{background:#0c2224;color:#cfe8e2}
 #ongletBoutique #rayons [aria-selected=true],#ongletSkins #casiers [aria-selected=true]{background:#ffd45e!important;color:#1d1a1c!important}
-/* Le bas de l'accueil : quatre plaques penchées de la même taille, l'image qui dépasse. */
-#ongletJeu{--case:clamp(74px,21vh,138px);column-gap:clamp(13px,1.7vw,24px)!important;padding-left:clamp(18px,2vw,28px)!important;padding-right:clamp(16px,2vw,28px)!important}
-#accueil :is(#passe,#versDefis,#versModes,#jouer){--pl:#25387f;--ha:#4660c4;position:relative;isolation:isolate;overflow:visible;background:none!important;border:0!important;box-shadow:none!important;color:#fff}
-#accueil :is(#passe,#versDefis,#versModes,#jouer)::before{content:'';position:absolute;inset:0;z-index:-2;transform:skewX(-7deg);border:4px solid var(--encre);border-radius:16px;background:linear-gradient(var(--ha) 0 46%,var(--pl) 46%);box-shadow:0 7px 0 var(--encre),inset 0 4px 0 rgba(255,255,255,.35),inset 0 -8px 0 rgba(0,0,0,.24)}
-#accueil :is(#passe,#versDefis,#versModes,#jouer):active{transform:translateY(4px)}
-#accueil #versDefis{--pl:#167a6f;--ha:#22a092}#accueil #jouer{--pl:#d43f2f;--ha:#f0644f}
-#accueil :is(#passe,#versDefis){flex-direction:row;justify-content:flex-start;gap:clamp(4px,.8vw,12px);padding:4px clamp(9px,1.2vw,18px) 8px clamp(6px,.9vw,14px);text-align:left;font-size:clamp(17px,min(4.8vh,2.25vw),32px);text-shadow:0 2px 0 var(--encre)}
-#accueil :is(#passe,#versDefis) svg{height:auto;width:clamp(38px,6.9vw,86px);margin-top:calc(var(--case)*-.36);filter:drop-shadow(0 4px 0 rgba(23,19,28,.55))}#accueil #versDefis svg{width:clamp(34px,6vw,74px)}
-#accueil :is(#passe,#versDefis)>span{flex:1 1 0;width:auto}#accueil :is(#passe,#versDefis) small{text-shadow:none;font-weight:700;font-size:clamp(11px,min(2.8vh,1.4vw),17px)}
-#accueil :is(#passe,#versDefis) u{display:block;box-sizing:border-box;width:100%;height:clamp(9px,2.2vh,16px);margin:clamp(3px,.8vh,7px) 0 0;padding:0;border:2.5px solid var(--encre);border-radius:9px;background:#0b1530;overflow:hidden;text-decoration:none}#accueil :is(#passe,#versDefis) u i{display:block;height:100%;border-radius:0;background:#ffd45e}
-#accueil #versModes{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:0 6px clamp(7px,1.5vh,12px);text-align:center}
-#accueil #versModes #modeImage{position:absolute;inset:0;border:4px solid var(--encre)!important;box-sizing:border-box;z-index:-1;height:auto;transform:skewX(-7deg);border:0;border-radius:12px;overflow:hidden}#accueil #versModes #modeImage svg{position:absolute;left:-9%;top:-14%;width:118%;height:100%;transform:skewX(7deg)}#accueil #versModes #modeImage::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(12,14,34,.9) 72%)}
-#accueil #versModes small{position:absolute;left:0;top:-11px;padding:4px 11px;border:3px solid var(--encre);border-radius:9px;background:#f7ecce;color:#1d1a1c;opacity:1}#accueil #versModes b{font-size:clamp(16px,min(5vh,2.3vw),32px);text-shadow:0 2px 0 var(--encre)}#accueil #versModes em{font-size:clamp(11px,min(2.7vh,1.4vw),16px);color:#ffe9a8}
-#accueil #jouer{font-size:clamp(34px,min(12vh,5.6vw),76px);text-shadow:0 5px 0 var(--encre);-webkit-text-stroke:6px var(--encre);paint-order:stroke fill;padding:0 0 6px}#trouNoir{z-index:-1}
-#passePoint,#defisPoint{right:-3px!important;top:-12px!important}
-#accueil #versModes #modeImage svg{top:-20%}#accueil #versModes::before{background:#0c0e22}
-#accueil :is(#passe,#versDefis) svg{align-self:flex-start;margin-top:calc(var(--case)*-.2);width:clamp(42px,8vw,98px)}#accueil #versDefis svg{width:clamp(38px,6.9vw,84px)}
 #rayon.vitrine .art:is(.ar,.ax) .img canvas{inset:0;width:min(82%,190px)!important;height:auto;aspect-ratio:144/162;max-height:94%}
-@media(max-width:740px){#passePoint,#defisPoint{right:-8px!important;top:-16px!important;transform:scale(.85)}}
-#rangee{margin-bottom:clamp(4px,1.6vh,14px)}
-@media(max-width:740px){#accueil #passe svg{width:38px}#accueil #versDefis svg{width:36px}#accueil :is(#passe,#versDefis){gap:2px;padding-left:4px;padding-right:7px;font-size:15.5px}}
 #rayon.vitrine .ticketOr .img svg{width:96%!important;max-height:92%}
-#blocJouer{isolation:isolate}
+/* La suite de la vitrine : emotes, bannières, surnoms, cinématiques. */
+.vitrine .emo{--k:#e07a1f}.vitrine .bans{--k:#2f63d6}.vitrine .surs{--k:#5a3fb0}.vitrine .cins{--k:#a8323a}
+.vitrine .r6 .etal{grid-template-rows:repeat(3,1fr);grid-auto-columns:clamp(170px,42vh,290px)}#rayon.vitrine .r6 .nom{display:none}#rayon.vitrine .r6 .img canvas{inset:0;width:92%!important;height:auto;max-height:92%}
+#rayon.vitrine .r6 .rar{left:4px;top:4px;padding:2px 7px;font-size:11px}
+@media(max-height:480px){.vitrine .r6 .etal{grid-template-rows:1fr 1fr;grid-auto-columns:176px}#rayon.vitrine .r6 .rar{display:none}#rayon.vitrine .r6 .tarif{padding:2px 3px 3px}}
+/* Le bas de l'accueil : quatre plaques penchées. Le Pass est plus haut, Défis plus court, et tout tient dans sa case. */
+#ongletJeu{--case:clamp(58px,14.5vh,100px);--grand:clamp(80px,20.5vh,142px);grid-template-columns:1fr .7fr 1fr 1fr!important;align-items:end!important;column-gap:clamp(13px,1.7vw,24px)!important;padding-left:clamp(18px,2vw,28px)!important;padding-right:clamp(16px,2vw,28px)!important}
+#blocJouer{isolation:isolate;align-self:end!important}#trouNoir{z-index:-1}
+#accueil :is(#passe,#versDefis,#versModes,#jouer){--pl:#25387f;--ha:#4660c4;position:relative;isolation:isolate;align-self:end;overflow:visible;background:none!important;border:0!important;box-shadow:none!important;color:#fff}#accueil #passe{height:var(--grand)}
+#accueil :is(#passe,#versDefis,#versModes,#jouer)::before{content:'';position:absolute;inset:0;z-index:-2;transform:skewX(-7deg);border:4px solid var(--encre);border-radius:16px;background:linear-gradient(var(--ha) 0 46%,var(--pl) 46%);box-shadow:0 6px 0 var(--encre),inset 0 4px 0 rgba(255,255,255,.35),inset 0 -7px 0 rgba(0,0,0,.24)}
+#accueil :is(#passe,#versDefis,#versModes,#jouer):active{transform:translateY(4px)}
+#accueil #versDefis{--pl:#167a6f;--ha:#22a092}#accueil #jouer{--pl:#d43f2f;--ha:#f0644f}#accueil #versModes{--pl:#0c0e22;--ha:#0c0e22}
+#accueil :is(#passe,#versDefis){flex-direction:row;justify-content:flex-start;gap:clamp(5px,.9vw,14px);padding:4px clamp(12px,1.6vw,24px) 7px clamp(12px,1.6vw,22px);text-align:left;text-shadow:0 2px 0 var(--encre)}
+#accueil #passe{font-size:clamp(17px,min(5.2vh,2.4vw),34px)}#accueil #versDefis{font-size:clamp(16px,min(4.6vh,2.2vw),30px)}
+#accueil :is(#passe,#versDefis) svg{height:auto;margin:0;align-self:center;flex:none}#accueil #passe svg{width:clamp(36px,6.6vw,84px)}#accueil #versDefis svg{width:clamp(25px,4vw,50px)}
+#accueil :is(#passe,#versDefis)>span{flex:1 1 0;width:auto;min-width:0}#accueil :is(#passe,#versDefis) small{margin-top:clamp(1px,.4vh,4px);text-shadow:none;font-weight:700;font-size:clamp(11px,min(2.6vh,1.4vw),17px)}
+#accueil :is(#passe,#versDefis) u{display:block;box-sizing:border-box;width:100%;height:clamp(8px,1.9vh,15px);margin:clamp(2px,.6vh,6px) 0 0;padding:0;border:2.5px solid var(--encre);border-radius:9px;background:#0b1530;overflow:hidden;text-decoration:none}#accueil :is(#passe,#versDefis) u i{display:block;height:100%;border-radius:0;background:#ffd45e}
+#accueil #versModes{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,.4vh,4px);padding:4px clamp(10px,1.2vw,18px) 7px 40%;text-align:center}
+#accueil #versModes #modeImage{position:absolute;inset:0;box-sizing:border-box;width:auto;height:auto;margin:0;z-index:-1;transform:skewX(-7deg);border:4px solid var(--encre);border-radius:16px;overflow:hidden}#accueil #versModes #modeImage svg{position:absolute;left:-6%;top:0;width:62%;height:100%;transform:skewX(7deg)}#accueil #versModes #modeImage::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#0c0e22 52%)}
+#accueil #versModes small{position:static;padding:0;border:0;background:none;color:#ffe9a8;opacity:1;font-size:clamp(10px,min(2.4vh,1.25vw),15px)}#accueil #versModes b{font-size:clamp(15px,min(4.4vh,2.1vw),29px);line-height:.98;white-space:normal;text-shadow:0 2px 0 var(--encre)}#accueil #versModes em{display:none}
+#accueil #jouer{font-size:clamp(31px,min(9.4vh,4.8vw),64px);text-shadow:0 4px 0 var(--encre);-webkit-text-stroke:5px var(--encre);paint-order:stroke fill;padding:0 0 5px}
+#passePoint,#defisPoint{right:clamp(3px,.6vw,9px)!important;top:clamp(5px,1vh,9px)!important;min-width:clamp(22px,2.6vw,32px)!important;height:clamp(22px,2.6vw,32px)!important;padding:0 5px!important;font-size:clamp(13px,1.6vw,19px)!important}
+#rangee{margin-bottom:clamp(2px,.8vh,8px)}
+#rayon.vitrine .av .img canvas{inset:0;width:100%!important;height:100%!important;max-height:none;object-fit:cover}
+@media(max-width:740px){#passePoint{right:auto!important;left:7px;top:4px!important}}
