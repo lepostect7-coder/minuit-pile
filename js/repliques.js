@@ -17,7 +17,7 @@ export const REPLIQUES = {
     pris: ['Impossible. J’avais fait un schéma.', 'Je note : ne plus jamais respirer.', 'C’est une erreur de calcul. La tienne.'],
     gagne: ['C’était dans le livre, page 12.', 'Je l’avais dit. Personne n’écoute.'] },
   3: { // Gaston, le mauvais perdant.
-    cache: ['Cette fois l’horloge a intérêt à marcher.', 'La dernière seconde ? Quelle dernière seconde ?'],
+    cache: ['Cette fois l’horloge a intérêt à marcher.', 'Treize coups ? Moi, j’en ai compté douze.'],
     chasse: ['Si je perds, c’est la lampe.', 'Je vous préviens, je vais bouder.'],
     pris: ['L’horloge avance, c’est sûr.', 'Tu m’as à peine touché. J’appelle ma mère.', 'C’est la faute du sol.'],
     gagne: ['Enfin un résultat normal.', 'Voilà. On arrête là, sur ma victoire.'] },

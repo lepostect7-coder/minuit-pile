@@ -5,7 +5,7 @@ import { SMILEYS, dessinSmiley } from './smileys.js';
 import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
 import { retrouver, ranger } from './memoire.js';
-import { DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
+import { MUSIQUES_HISTOIRE, TITRE_HISTOIRE, DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI, PREMIERE, dureeDe } from './emotes.js';
 import { NIVEAUX_MAX, PAR_PAGE, XP, XP_PARTIE, xpDuNiveau, xpPour, convertirXp, lot, niveauDe, SKIN_ACHAT, APRES, VERSIONS, SAISON, SAISONS, saisonDe, gongsDe, PRIX_PALIER, PRIX_APRES, coutPaliers, NIVEAUX_OFFERTS, niveauApres } from './passe.js';
@@ -49,7 +49,7 @@ function lireCadeaux(g) {
 const packDe = n => packsDuJour(n / 10 | 0, BANNIERES.map(b => b.p), CINEMATIQUES.map(b => b.p))[n % 10], TOURS = [1, 3, 5, 10];
 const cadeauBon = c => { if (!/^[stbvnepxr]\d{1,6}$/.test(c)) return false; const i = +c.slice(1); return !!(c[0] === 'p' ? i < 99999 && packDe(i) : c[0] === 'x' ? SURPRISES_PACKS[i] : c[0] === 'r' ? TOURS.includes(i) : c[0] === 's' ? PERSOS[i] && PRIX_SKINS[i] : c[0] === 't' ? PERSOS[i / HAB | 0] && PRIX_TENUES[i % HAB] : c[0] === 'e' ? EMOTES[i]?.prix : (q => q && (q.p || q.g))({ b: BANNIERES, v: CINEMATIQUES, n: SURNOMS }[c[0]][i])); };
 const vus = { h: false, a: false }; function chargerMoi(texte) { try {
-  const g = JSON.parse(texte || '{}'); if (g.vuH) vus.h = true; if (g.vuA) vus.a = true;
+  const g = JSON.parse(texte || '{}'); if (g.vuH === 2) vus.h = true; /* 2 : la deuxième version de l'histoire. Ceux qui ont vu la première voient celle-ci une fois. */ if (g.vuA) vus.a = true;
   // Remise à zéro demandée par Iwan le 26 décembre : pièces, skins, tenues, emotes et bruits, une seule fois par joueur.
   // Ce qu'il avait reste noté dans `ancien`, sans être utilisé : on peut donc le rendre.
   if (g.remise !== 2) { const { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris } = g; Object.assign(g, { ancien: { pieces, avant, danses, emotes, habits, tenues, skins, bruits, cris }, pieces: 0, danses: [0], emotes: [], habits: [], tenues: [], skins: [], bruits: [], cris: [] }); }
@@ -73,7 +73,7 @@ document.documentElement.classList.add('reveil');
 chargerMoi(await retrouver((texte, bon) => { // La sauvegarde arrive en retard : on la prend, sauf si une partie a déjà commencé.
   if (partie || lien || !['histoire', 'aide', 'accueil', 'feu'].includes(ecran)) return; bon(); chargerMoi(texte); vuHistoire ||= vus.h; vuAide ||= vus.a; if (conte) { conte = null; finHistoire(); } remplirMenus(); garder(); va('accueil'); }));
 document.documentElement.classList.remove('reveil');
-const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire, vuA: vuAide });
+const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire ? 2 : 0, vuA: vuAide });
 
 // --- Écrans -------------------------------------------------------------
 let ecran = 'accueil', avant = 'accueil';
@@ -81,17 +81,18 @@ function va(e) { son.couper(); if (e === 'retour') e = avant; else if (e === 'pe
 // La première fois, on passe par la règle du jeu avant de jouer.
 // La toute première fois, le jeu s'ouvre sur les trois images des règles.
 // L'histoire : au tout premier lancement, puis quand on veut depuis le menu.
-let vuHistoire = vus.h, conte = null; try { vuHistoire ||= localStorage.getItem('minuitpile-histoire') === '1'; } catch { }
-function ouvrirHistoire(suite) { conte = { u: 0, joue: false, texte: -1, bruit: 0, suite }; va('histoire'); $('histTitre').hidden = true; $('histToucher').hidden = false; $('histPasser').textContent = 'Passer'; direConte(''); son.musique('silence'); }
+let vuHistoire = vus.h, conte = null; try { vuHistoire ||= localStorage.getItem('minuitpile-histoire') === '2'; } catch { }
+function ouvrirHistoire(suite) { conte = { u: 0, joue: false, texte: -1, bruit: 0, air: 0, suite }; va('histoire'); $('histTitre').hidden = true; $('histToucher').hidden = false; $('histPasser').textContent = 'Passer'; direConte(''); son.musique('silence'); }
 function direConte(m) { const b = $('histoire').querySelector('p b'); b.textContent = m; b.classList.remove('la'); void b.offsetWidth; b.classList.add('la'); }
 function finirHistoire() { if (!conte) return; const s = conte.suite; conte = null; finHistoire(); s(); }
 function dessinerHistoire(t, dt) {
   const c = conte; if (!c) return va('accueil'); if (c.joue) c.u = Math.min(DUREE_HISTOIRE, c.u + dt); $('scene3d').style.visibility = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); histoire3D(t, c.u);
   while (c.joue && c.bruit < BRUITS_HISTOIRE.length && c.u >= BRUITS_HISTOIRE[c.bruit][0]) son.jouer(BRUITS_HISTOIRE[c.bruit++][1], .8); while (c.joue && c.texte + 1 < TEXTES.length && c.u >= TEXTES[c.texte + 1][0]) direConte(TEXTES[++c.texte][2]);
-  const T = $('histTitre'), fin = c.u > 30; if (T.hidden === fin) { T.hidden = !fin; if (fin) { $('histPasser').textContent = 'Jouer'; son.musique('menu'); } } if (c.u >= DUREE_HISTOIRE) finirHistoire();
+  while (c.joue && c.air < MUSIQUES_HISTOIRE.length && c.u >= MUSIQUES_HISTOIRE[c.air][0]) { const [, piste, force] = MUSIQUES_HISTOIRE[c.air++]; son.tendre(force); son.musique(piste); }
+  const T = $('histTitre'), fin = c.u > TITRE_HISTOIRE; if (T.hidden === fin) { T.hidden = !fin; if (fin) { $('histPasser').textContent = 'Jouer'; } } if (c.u >= DUREE_HISTOIRE) finirHistoire();
 }
 let vuAide = vus.a; try { vuAide ||= localStorage.getItem('minuitpile-aide') === '2'; } catch { }
-const premiereFois = () => { if (!vuHistoire) return ouvrirHistoire(() => { vuHistoire = true; try { localStorage.setItem('minuitpile-histoire', '1'); } catch { } garder(); premiereFois(); if (ecran === 'histoire') va('accueil'); }); if (vuAide) return; vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); va('aide'); };
+const premiereFois = () => { if (!vuHistoire) return ouvrirHistoire(() => { vuHistoire = true; try { localStorage.setItem('minuitpile-histoire', '2'); } catch { } garder(); premiereFois(); if (ecran === 'histoire') va('accueil'); }); if (vuAide) return; vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); va('aide'); };
 document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => va(b.dataset.va)));
 // Les onglets de l'accueil.
 let carteVue = null, roueVue = null, packVu = null, fond = '', demo = null, apercu = null, onglet = '', mapVue = -1;
@@ -1208,7 +1209,7 @@ function direGala(a, b) { const d = $('finAnnonce'); d.children[0].textContent =
 $('fin').addEventListener('pointerdown', e => { if (!gala || gala.panneau || e.target.closest('button')) return; const u = performance.now() / 1000 - gala.t; if (u > .8 && u < ENTREES[0] + 2.4) gala.t -= ENTREES[0] + 2.4 - u; });
 function dessinerGala(t) {
   const G = gala, u = t - G.t, l = G.l, une = (k, oui, f) => { if (oui && !G.fait.has(k)) { G.fait.add(k); f(); } }, passe = ENTREES[0] + 2.3 < u; evenements(null);
-  for (let r = l.length - 1; r >= 0; r--) une('r' + r, u > ENTREES[r], () => { if (passe && r) return; const j = l[r], moiJ = j.id === monId; if (r) { son.jouer('pose', .6 + .4 * (1 - r / 6)); son.jouer('trouve', .5); direGala(`${r + 1}e place`, moiJ ? 'C’est toi' : j.nom); } else { son.musique('aura'); son.jouer('sacre'); son.jouer('cymbale'); son.jouer('cri8', .7); direGala('Et le trophée va à…', moiJ ? 'Toi !' : `${j.nom} !`); } });
+  for (let r = l.length - 1; r >= 0; r--) une('r' + r, u > ENTREES[r], () => { if (passe && r) return; const j = l[r], moiJ = j.id === monId; if (r) { son.jouer('socle', .6 + .4 * (1 - r / 6)); son.jouer('trouve', .5); direGala(`${r + 1}e place`, moiJ ? 'C’est toi' : j.nom); } else { son.musique('aura'); son.jouer('sacre'); son.jouer('cymbale'); son.jouer('cri8', .7); direGala('Et le trophée va à…', moiJ ? 'Toi !' : `${j.nom} !`); } });
   { const k = Math.max(0, Math.min(1, u / 11.6)); if (u < ENTREES[0]) son.tendre(k); if (u > ENTREES[0] - .45 && u < ENTREES[0]) son.musique('silence'); const f = $('fin'); f.style.setProperty("--bat", `${(1.05 - k * .62).toFixed(2)}s`); f.classList.toggle('coeur', u < ENTREES[0] - .3); f.classList.toggle('sacre', u > ENTREES[0]); }
   une('roule', u > 8.7, () => { if (!passe) { son.jouer('roulement'); son.jouer('montee'); direGala('Et le premier, c’est…', ''); } }); une('emote', u > ENTREES[0] + 1, () => { $('fin').dataset.danse = 'oui'; }); une('couronne', u > ENTREES[0] + 1.7, () => son.jouer('trouve'));
   if (!G.panneau && u > ENTREES[0] + (l[0].id === monId ? 5.2 : 4.2)) { G.panneau = true; $('fin').dataset.etape = 'stats'; const p = $('finPieces'); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); son.jouer('point'); setTimeout(() => { if (gala === G && ecran === 'fin') offrir(); }, l[0].id === monId ? 14000 : 7000); }
@@ -1267,7 +1268,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798504587';
+const VERSION = '1798514276';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
