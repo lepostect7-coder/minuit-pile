@@ -126,6 +126,7 @@
     <p id="tour">Après, c'est toi qui cherches.</p>
     <button class="gros" data-va="retour">J'ai compris</button>
     <details><summary>Toutes les règles</summary><p>Tu as 12 secondes pour te cacher, puis le chasseur a 1 minute pour trouver tout le monde. Dans l'école, c'est plus long, car elle est plus grande.</p><p>Le chasseur gagne 10 points par joueur attrapé. Toi, tu gagnes 10 points si personne ne t'a trouvé.</p><p>Le bouton haut-parleur fait un bruit au hasard et te donne 2 points. Le chasseur voit d'où ça vient. Près de lui, ou dans les 10 dernières secondes, c'est 4 points.</p><p>Il n'y a pas d'équipe. Les pièges et les gadgets marchent sur tout le monde, même entre cachés. Une partie, c'est six joueurs et six manches : chacun chasse une fois. S'il manque du monde, des robots complètent. Ensuite, on change de chasseur et d'endroit. À chaque endroit, une règle change.</p><p>À la fin d'une partie, tu gagnes 40 pièces pour la boutique.</p><p>Quelques endroits font peur, avec des cris. Tu peux couper ça : roue en haut à droite, puis « Sursauts ».</p></details>
+    <details><summary>Les trois modes</summary><p>Cache-cache : tiens une minute sans être trouvé. L’horloge te sauve : traverse la map et entre dans l’horloge par une de ses deux portes, en 1 minute 30. Le chasseur la garde, mais il ne peut pas rester plus de 3 secondes dans le cercle rouge. Fun : tu allumes des règles bizarres, et rien ne compte.</p><p>Attrapé ? Tu deviens un fantôme. Tu traverses les murs, tu prends un petit meuble et tu le reposes ailleurs.</p></details>
     <details><summary>Bouger et regarder</summary><p>Pouce gauche pour marcher, glisse à droite pour regarder autour. Tape deux fois à droite pour un demi-tour. Vitesse de la caméra : dans le menu de la partie. Pousse doucement le joystick : tes pas ne font aucun bruit. Au clavier : flèches, souris, Espace pour attraper, E pour le pouvoir, F pour le demi-tour, R et T pour les gadgets, C pour crier.</p></details>
     <details><summary>Pouvoirs et gadgets</summary><p>Chaque personnage a deux pouvoirs, un pour se cacher et un pour chasser. Passe sur un paquet rouge pour prendre un gadget, puis touche son bouton. Tu en gardes deux, même d'une manche à l'autre :</p><ul id="listeGadgets"></ul></details>
     
@@ -244,9 +245,13 @@
   <div id="finVoile"></div><div id="finAnnonce" role="status"><small></small><b></b></div><p id="finPasse">Touche l’écran pour passer</p>
   <div class="rang glisse" id="finEmotes"></div>
   <div id="finPanneau"><h2 id="finTitre"></h2><ol id="finScores"></ol><div id="finRecords"></div>
-    <div id="finPieces"><svg aria-hidden="true"><use href="#piece"/></svg><b></b><span></span><em id="finXP"></em></div><div class="rang"><button id="revanche">Revanche</button><button class="petit" id="finMenu">Menu</button></div></div>
+    <div id="finPieces"><svg aria-hidden="true"><use href="#piece"/></svg><b></b><span></span><em id="finXP"></em></div><div class="rang"><button id="revanche">Revanche</button><button id="versFilm">Mon film</button><button class="petit" id="finMenu">Menu</button></div></div>
 </section>
 
+<section id="monFilm" class="ecran" hidden>
+  <canvas id="filmToile" width="720" height="1280"></canvas>
+  <div id="filmCote"><h2>Ton film</h2><p id="filmTexte" aria-live="polite"></p><u><i id="filmJauge"></i></u><button class="gros" id="filmEnvoyer" hidden>Partager</button><button id="filmRevoir" hidden>Revoir</button><button class="petit" id="filmRetour">Retour</button></div>
+</section>
 <section id="menuPause" class="ecran panneau" hidden>
   <div class="carte"><div class="col"><h2>Menu</h2><p>La partie continue pendant ce temps.</p>
   <button class="gros" id="reprendre">Reprendre</button>

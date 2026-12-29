@@ -3,6 +3,9 @@ import { OBJETS, rayon, voit } from './monde.js';
 export const CHOC = 3; // Le moment où ça touche, dans les cinq secondes du ralenti.
 const RECUL = 1.5; let film = [];
 export const oublier = () => { film = []; };
+// Pour le film de la partie : garder une copie de ces deux secondes, et les rejouer plus tard.
+export const copierFilm = () => film.slice();
+export const avecFilm = (f, fait) => { const av = film; film = f; try { return fait(); } finally { film = av; } };
 export function noter(t, joueurs, vis) {
   const j = new Map(); for (const q of joueurs) { const v = vis.get(q.id); if (v && q.vivant) j.set(q.id, { x: v.x, y: v.y, dir: v.dir, pas: v.pas, mv: v.mv, eff: q.eff, dg: q.dg }); }
   film.push({ t, j }); while (film.length && t - film[0].t > 2.4) film.shift();

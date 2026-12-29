@@ -2,7 +2,7 @@
 import { T, W, ZONES, cadrer, bougerMeuble, prendreMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
 import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, TROU, dureeFilm, instant, MANCHES, CEREMONIE, MODES, FUNS, DECOLLE, GARDE, VOL, flotter, guet, pointChute } from './regles.js';
 import { SMILEYS, dessinSmiley } from './smileys.js';
-import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
+import { copierFilm, avecFilm, noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
 import { retrouver, ranger } from './memoire.js';
 import { MUSIQUES_HISTOIRE, TITRE_HISTOIRE, DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
@@ -22,7 +22,7 @@ import { dessinerCadeau, OUVRE } from './cadeau.js';
 import { attente as delaiRevele, aiguille, dessinerRevele, dessinerTout } from './revele.js';
 import { BANNIERES, CINEMATIQUES, banniere, carte } from './presentation.js';
 import { refaireSol } from './dessin.js';
-import { preparer, ENVOL, taille3D, dessiner3D, alleger, mesure, portrait, photoEmote, filmerEmote, casier3D, victoire3D, dessus, angleVigie, flecheCourant, minuit3D, tonnerre, finNuit, ACTES, placeEcran, histoire3D, finHistoire, ceremonie3D, oublierPhotos } from './scene3d.js';
+import { yeuxNoirs, preparer, ENVOL, taille3D, dessiner3D, alleger, mesure, portrait, photoEmote, filmerEmote, casier3D, victoire3D, dessus, angleVigie, flecheCourant, minuit3D, tonnerre, finNuit, ACTES, placeEcran, histoire3D, finHistoire, ceremonie3D, oublierPhotos } from './scene3d.js';
 import { ouvrir, nouveauCode, direct, surClaude } from './reseau.js';
 import { dessinerCahier } from './cahier.js';
 import * as son from './son.js';
@@ -212,8 +212,9 @@ function lireCommandes(dt) {
 // --- Partie -------------------------------------------------------------
 let mode = null, partie = null, robots = [], vue = null, lien = null, codeActuel = '', monId = 'moi', envoi = 0, recu = 0, reste = 0;
 let monde = null, vis = new Map(), traces = [], effets = [], dernierEv = 0, cible = { x: 720, y: 480 }, cleHaut = '', ticAvant = 99, estChasseur = null, lancee = false, jeton = 0;
+const nouveauxSouvenirs = () => ({ prises: [], frole: null, trou: false }); let souvenirs = nouveauxSouvenirs(); // Les meilleurs moments de la partie, pour en faire un film.
 const entrees = new Map(), absents = new Map(), nomDe = () => moi.nom || PERSOS[moi.perso].nom;
-const nettoyer = () => { cmd.s = 0; finies = 0; xpPartie = xpBrut = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
+const nettoyer = () => { souvenirs = nouveauxSouvenirs(); cmd.s = 0; finies = 0; xpPartie = xpBrut = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
 
 function solo(role = -1, surprise = '') {
   quitter(); mode = 'solo'; monId = 'moi'; partie = new Partie(); partie.ajouter('moi', nomDe(), moi.perso, false, moi.tenue, moi.ban, moi.cin, monEmote(), moi.sur); partie.sansIntro = enTest;
@@ -1106,7 +1107,7 @@ function dessinerPartie(t, dt) {
   // Se cogner dans un meuble : il bouge un peu, et on l'entend. Seulement chez moi.
   if (je?.vivant && vue.phase !== 'fin' && Math.hypot(cmd.mx, cmd.my) > .5) { const v = vis.get(monId); for (const o of monde.objets) if (!o.haut && !(o.secoue > 0) && Math.hypot(o.x - v.x, o.y - v.y) < 29 && (o.x - v.x) * cmd.mx + (o.y - v.y) * cmd.my > 14 && performance.now() > cogneT) { cogneT = performance.now() + 450; o.secoue = .32; son.jouer('cogne', .5); } }
   // Le temps et les boutons d'abord : même si un effet échoue, ils restent justes.
-  son.changerAmbiance(monde.zone.style); if (vue.phase === 'chasse' && !vue.arret) noter(t, vue.joueurs, vis); tableau(je, chasse); evenements(je); placerBulles(t); if (vue.phase === 'minuit') return dessinerMinuit(t, dt); if (nuit) sortirDeLaNuit(); if (vue.phase === 'decolle') return dessinerEnvol(t, je, dt); if (film?.genre === 'envol') finFilm(); if (vue.arret?.qui[1]) return dessinerRalenti(t, je, dt); if (film && film.genre === 'ralenti') finFilm(); if (vue.arret && !vue.arret.qui.length) silence(t, je); else if (film?.genre === 'treize') finFilm(); if (je?.vivant || vue.phase === 'fin') regarder(je); if (presenter(t)) return;
+  son.changerAmbiance(monde.zone.style); if (vue.phase === 'chasse' && !vue.arret) { noter(t, vue.joueurs, vis); frole(je, chasse); } tableau(je, chasse); evenements(je); placerBulles(t); if (vue.phase === 'minuit') return dessinerMinuit(t, dt); if (nuit) sortirDeLaNuit(); if (vue.phase === 'decolle') return dessinerEnvol(t, je, dt); if (film?.genre === 'envol') finFilm(); if (vue.arret?.qui[1]) return dessinerRalenti(t, je, dt); if (film && film.genre === 'ralenti') finFilm(); if (vue.arret && !vue.arret.qui.length) silence(t, je); else if (film?.genre === 'treize') finFilm(); if (je?.vivant || vue.phase === 'fin') regarder(je); if (presenter(t)) return;
   const jv = je && vis.get(je.id), tout = !je || !je.vivant || vue.phase === 'fin', oeil = jv ? { x: jv.x, y: jv.y, dir: jv.dir } : null;
   const spectre = fantomeOui(je); if (spectre) regarder(je); const suivi = je?.vivant || spectre ? jv : vis.get(regarder(je)?.id) || cible, saute = estChasseur !== vue.graine;
   if (saute) { elanCam.v = elanCam.tour = 0; estChasseur = vue.graine; { const q = je?.vivant ? je : regarder(je) || je; vise.a = q ? q.dir + (monde.zone.bout ? 0 : 1.5) : 0; } vise.haut = .3; /* De côté : l'horloge du départ ne bouche pas la caméra. */ }
@@ -1162,7 +1163,7 @@ $('film').addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !
 // Les cinq secondes après une capture : la scène rejouée de côté, des rires, et un titre. Ces rires-là ne rapportent rien.
 function dessinerRalenti(t, je, dt) {
   const [ia, ib] = vue.arret.qui, a = parId(ia), b = parId(ib); if (!a || !b) return; const n = vue.graine % 9973 + vue.manche * 7 + b.score + Math.round(b.x);
-  if (film?.cle !== ia + ib + vue.graine) { ouvrirFilm('ralenti', t, { cle: ia + ib + vue.graine, titre: titre(vue, monde, a, b, n), ...cadrage(monde, a, b) }); $('film').classList.remove('choix'); $('smileys').hidden = true; $('reagir').classList.remove('ouvert'); $('reagir').hidden = false; son.jouer('ralenti'); son.danger(0); son.tendre(0); ecrire('Ralenti', '', ''); }
+  if (film?.cle !== ia + ib + vue.graine) { ouvrirFilm('ralenti', t, { cle: ia + ib + vue.graine, titre: titre(vue, monde, a, b, n), ...cadrage(monde, a, b) }); garderPrise(a, b); $('film').classList.remove('choix'); $('smileys').hidden = true; $('reagir').classList.remove('ouvert'); $('reagir').hidden = false; son.jouer('ralenti'); son.danger(0); son.tendre(0); ecrire('Ralenti', '', ''); }
   const u = passe2(t, RALENTI, vue.arret.r), rire = (k, v) => son.reglages.cris !== false && son.jouer('cri' + k, v), pa = moment(ia, u) || { ...a, pas: 0 }, pb = moment(ib, u) || { ...b, pas: 0 }, touche = u >= CHOC;
   une('r1', u > 1.1, () => rire(1, .3));
   une('choc', touche, () => { son.jouer('paf', .9); son.jouer('attrape', .8); choc = .6; const p = replique(b.perso, 'pris', n); ecrire(`${ib === monId ? 'Tu es attrapé' : b.nom + ' est attrapé'}${ia === monId ? ' par toi !' : ''}`, film.titre, p && `« ${p} »`); if (p) voix(b.perso, .5); });
@@ -1172,6 +1173,48 @@ function dessinerRalenti(t, je, dt) {
   const image = { film: { d: film.d * (1.12 - .3 * Math.min(1, u / CHOC)), monte: k }, zoom: 1, choc, regle: '', courant: vue.courant, m: monde, t, cible: { x, y }, vise: { a: film.a + (u - 2.5) * .035, haut: .34 }, saute: u < .05, oeil: null, chasse: false, gens, traces: [], effets: ef, silhouettes: [], choses: vue.choses, mannequins: [], tout: true, reste: vue.reste, total: vue.treize ? TREIZE : monde.zone.duree || CHASSE, gardien: null, peur: 0, eff: '', fige: false, encre: [], main: null };
   const plat = monde.zone.style === 'cahier'; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
 }
+// --- Le film de la partie : quinze secondes, debout comme un téléphone, avec les meilleurs moments. ---
+// Une capture : on garde d'abord celles où je suis. Un frôlement : le chasseur est passé tout près, sans me voir.
+function garderPrise(a, b) { const n = [a.id, b.id].includes(monId) ? 3 : 1, p = { note: n + Math.random(), graine: vue.graine, f: copierFilm(), a: { ...a }, b: { ...b }, ch: vue.eqChasse, titre: film.titre, cam: { a: film.a, d: film.d } }; souvenirs.prises.push(p); souvenirs.prises.sort((x, y) => y.note - x.note).splice(2); }
+let pres = null;
+function frole(je, chasse) {
+  if (!je?.vivant || chasse) { pres = null; return; } const c = vue.joueurs.find(j => j.eq === vue.eqChasse && j.vivant), v = vis.get(monId), w = c && vis.get(c.id); if (!w) return; const d = Math.hypot(v.x - w.x, v.y - w.y);
+  if (d < 190 && (!pres || d < pres.d)) pres = { d, x: w.x, y: w.y }; if (pres && d > pres.d + 55) { if (d < 330 && pres.d > 24 && (!souvenirs.frole || pres.d < souvenirs.frole.d)) { const a = { ...c, x: w.x, y: w.y, dir: w.dir }, b = { ...je, x: v.x, y: v.y, dir: v.dir }; souvenirs.frole = { d: pres.d, graine: vue.graine, f: copierFilm(), a, b, ch: vue.eqChasse, cam: cadrage(monde, a, b) }; } pres = null; }
+}
+let tournage = null, filmPret = null; const FW = 720, FH = 1280, calqueFilm = document.createElement('canvas'); calqueFilm.width = FW; calqueFilm.height = FH;
+const FORMATS = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+function preparerFilm() {
+  const S = souvenirs, g = gala?.l[0], l = [['carte', 2.4]]; if (S.prises[0]) l.push(['prise', 4.1, S.prises[0]]); if (S.frole) l.push(['frole', 3, S.frole]); if (S.trou) l.push(['yeux', 2.6]); if (l.length < 4 && S.prises[1]) l.push(['prise', 3.6, S.prises[1]]); l.push(['fin', 3.4]);
+  arreterFilm(); filmPret = null; son.couper(); tournage = { u: 0, l, total: l.reduce((n, q) => n + q[1], 0), rang: -1, moi: { nom: nomDe(), perso: moi.perso, tenue: moi.tenue, ban: moi.ban, cin: moi.cin, sur: moi.sur }, g: g || { nom: nomDe(), perso: moi.perso, tenue: moi.tenue, id: monId }, morceaux: [], rec: null, son: null, mondes: new Map() };
+  taille3D(FW / 16 * 9, FH / 16 * 9, 16 / 9); $('filmEnvoyer').hidden = $('filmRevoir').hidden = true; $('filmTexte').textContent = 'Ça tourne ! Attends la fin, je l’enregistre.'; dessinerScene(performance.now() / 1000, 0);
+  try { const f = typeof MediaRecorder === 'undefined' ? null : FORMATS.find(k => MediaRecorder.isTypeSupported(k)), v = $('filmToile').captureStream?.(30); if (f && v) { const s = son.flux(); if (s) v.addTrack(s.piste); const T = tournage, r = new MediaRecorder(v, { mimeType: f, videoBitsPerSecond: 6e6 }); T.rec = r; T.son = s; r.ondataavailable = e => { if (e.data.size) T.morceaux.push(e.data); }; r.onstop = () => { s?.fin(); for (const p of v.getTracks()) p.stop(); if (T.jete) return; const mp4 = f.includes('mp4'); filmPret = new File(T.morceaux, `12-heures-pile.${mp4 ? 'mp4' : 'webm'}`, { type: mp4 ? 'video/mp4' : 'video/webm' }); $('filmEnvoyer').hidden = false; $('filmTexte').textContent = 'Il est prêt. Envoie-le ou garde-le.'; }; r.start(500); } } catch (e) { console.warn('film', e.message); }
+}
+function arreterFilm() { if (!tournage) return; const T = tournage; tournage = null; if (T.rec?.state === 'recording') { T.jete = !T.fini; T.rec.stop(); } son.musique('silence'); taille(); }
+function dessinerMonFilm(t, dt) { if (!tournage) return; const T = tournage; T.u += dt; $('filmJauge').style.width = Math.min(100, T.u / T.total * 100) + '%'; if (T.u >= T.total) { T.fini = true; if (!T.rec) $('filmTexte').textContent = 'Ton navigateur ne sait pas enregistrer de vidéo. Tu peux filmer ton écran en touchant « Revoir ».'; $('filmRevoir').hidden = false; return arreterFilm(); } dessinerScene(t, dt); }
+function dessinerScene(t, dt) {
+  const T = tournage, x = $('filmToile').getContext('2d'), c = calqueFilm.getContext('2d'); let d = 0, k = 0; while (k < T.l.length - 1 && T.u >= d + T.l[k][1]) d += T.l[k++][1]; const [genre, duree, S] = T.l[k], u = T.u - d, neuf = T.rang !== k; T.rang = k; if (neuf) T.fait = new Set(); const une = (n, oui, f) => { if (oui && !T.fait.has(n)) { T.fait.add(n); f(); } };
+  const ecrit = (m, y, s, coul = '#fff6da', large = FW * .88) => { if (!m) return; x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; let q = s; x.font = `400 ${q}px Ranchers, Impact, sans-serif`; const mots = m.split(' '), l = ['']; for (const w of mots) { const e = l.at(-1) ? l.at(-1) + ' ' + w : w; if (x.measureText(e).width > large && l.at(-1)) l.push(w); else l[l.length - 1] = e; } const L1 = Math.max(...l.map(v => x.measureText(v).width)); if (L1 > large) { q *= large / L1; x.font = `400 ${q}px Ranchers, Impact, sans-serif`; } x.lineWidth = q * .2; x.strokeStyle = '#1d0f14'; x.fillStyle = coul; l.forEach((v, i) => { const Y = y + (i - (l.length - 1) / 2) * q * 1.02; x.strokeText(v, FW / 2, Y); x.fillText(v, FW / 2, Y); }); x.restore(); }, saute = Math.min(1, u * 5), monde3 = () => { x.drawImage($('scene3d'), 0, 0, FW, FH); x.drawImage(calqueFilm, 0, 0); };
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#0c2224'; x.fillRect(0, 0, FW, FH); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, FW, FH);
+  // Une scène rejouée. muet : on prépare seulement la map, pendant la carte du début, pour ne pas avoir de trou au montage.
+  const scene = (prise, S, u, muet = false) => {
+    const v = prise ? Math.min(4.6, u * 1.12 + .4) : CHOC * .02 + u * .98, m = T.mondes.get(S.graine) || faireMonde(S.graine); T.mondes.set(S.graine, m); cadrer(m.zone); if (!muet) { une('air', true, () => son.musique(prise ? 'suspense' : 'silence')); son.tendre(.8); }
+    avecFilm(S.f, () => {
+      const pa = moment(S.a.id, v) || { ...S.a, pas: 0 }, pb = moment(S.b.id, v) || { ...S.b, pas: 0 }, touche = prise && v >= CHOC, w = Math.min(.45, 90 / (Math.hypot(pa.x - pb.x, pa.y - pb.y) || 1)), X = pb.x + (pa.x - pb.x) * w, Y = pb.y + (pa.y - pb.y) * w, k = touche ? Math.min(1, (v - CHOC) / 1.9) : 0; if (!muet) une('choc', touche, () => { son.jouer('paf', .9); son.jouer('attrape', .9); son.jouer('cri0', .8); }); if (!prise && !muet) { une('c1', u > .3, () => son.jouer('coeur')); une('c2', u > 1, () => son.jouer('coeur')); une('c3', u > 1.6, () => son.jouer('coeur')); une('c4', u > 2.1, () => son.jouer('trouve')); }
+      const gens = [[S.a, pa], [S.b, pb]].map(([j, p], i) => ({ id: 'film' + j.id, x: p.x, y: p.y, dir: p.dir, pas: p.pas, mv: touche ? 0 : p.mv, perso: j.perso, tenue: j.tenue, net: true, echelle: 1, chaud: .8, lampe: !i, eff: '', alpha: 1, objet: p.eff === 'deguise' && !touche ? p.dg : -1, moi: false, peur: i === 1 && (prise ? v > CHOC - .9 : true), nom: '' })); if (touche) gens[1].envol = k * .11;
+      dessiner3D(c, 16 / 9, { film: { d: S.cam.d, large: true, monte: k }, zoom: 1, choc: touche && v < CHOC + .3 ? .5 : 0, regle: '', courant: 0, m, t, cible: { x: X, y: Y }, vise: { a: S.cam.a + (u - 2) * .05, haut: .34 }, saute: neuf || muet, oeil: null, chasse: false, gens, traces: [], effets: touche ? [{ type: 'attrape', x: S.b.x, y: S.b.y, age: v - CHOC, duree: 2 }] : [], silhouettes: [], choses: [], mannequins: [], tout: true, reste: 30, total: 60, gardien: null, peur: 0, eff: '', fige: false, encre: [], main: null }, dt);
+      if (muet) return; monde3(); if (prise) { if (!touche) ecrit(`${S.a.id === monId ? T.moi.nom : S.a.nom} arrive…`, 150, 70); else ecrit(S.titre, 190, 82, '#ffd45e'); } else ecrit(u < 2 ? 'Il est juste là…' : 'Il n’a rien vu.', 160, 84, u < 2 ? '#fff6da' : '#8fe6d2');
+    });
+  };
+  if (genre === 'carte') {
+    une('a', true, () => { son.musique('partie'); son.jouer('gong'); }); une('pre', u > .5, () => { const q = T.l[1]; if (q[2]) scene(q[0] === 'prise', q[2], .2, true); }); une('b', u > .25, () => son.jouer('pouf')); x.fillStyle = '#123f41'; x.fillRect(0, 0, FW, FH); x.save(); x.translate(FW / 2, FH * .46); for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.fillStyle = i % 2 ? '#17504f' : '#1d5f5c'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 1200, t * .12, t * .12 + Math.PI / 6); x.fill(); } x.restore();
+    const w = 470, h = 760; T.carte ??= Object.assign(document.createElement('canvas'), { width: w, height: h }); carte(T.carte.getContext('2d'), w, h, T.moi, portrait(T.moi.perso, false, T.moi.tenue), Math.max(.01, u - .2), true); x.drawImage(T.carte, (FW - w) / 2, FH * .46 - h / 2); ecrit('La partie de ' + T.moi.nom, 130, 84, '#ffd45e'); ecrit('12 heures pile', FH - 120, 62);
+  } else if (genre === 'prise' || genre === 'frole') { scene(genre === 'prise', S, u);
+  } else if (genre === 'yeux') { une('y', true, () => { son.musique('silence'); son.jouer('yeux'); }); une('y2', u > 1.2, () => son.jouer('coeur')); yeuxNoirs(t, 1 + u * .75); monde3(); if (u > .9) ecrit('Je te vois.', FH * .72, 92, '#ffe2b0'); }
+  else { une('f', true, () => { son.musique('aura'); son.jouer('sacre'); son.jouer('cymbale'); }); victoire3D(t, [{ id: 'vedette', perso: T.g.perso, tenue: T.g.tenue, devant: true, seul: true, emote: T.emote ??= { e: T.g.id === monId ? monEmote() & 15 : 0, t } }], false, false); monde3(); ecrit(T.g.id === monId ? `${T.moi.nom} gagne !` : `${T.g.nom} gagne`, 150, 92, '#ffd45e'); const g = Math.min(1, Math.max(0, (u - 1) * 3)); if (g) { x.globalAlpha = g; x.fillStyle = 'rgba(12,34,36,.86)'; x.fillRect(0, FH - 300, FW, 300); ecrit('12 heures pile', FH - 190, 108, '#fff6da'); ecrit('Cache-toi bien.', FH - 86, 50, '#8fe6d2'); x.globalAlpha = 1; } }
+  if (!saute || (k && u < .16)) { x.globalAlpha = 1 - u / .16; x.fillStyle = '#fff6da'; x.fillRect(0, 0, FW, FH); x.globalAlpha = 1; }
+}
+$('versFilm').addEventListener('click', () => { va('monFilm'); preparerFilm(); }); $('filmRevoir').addEventListener('click', () => preparerFilm()); $('filmRetour').addEventListener('click', () => { arreterFilm(); if (gala) { va('fin'); son.musique('menu'); } else accueil(); });
+$('filmEnvoyer').addEventListener('click', async () => { if (!filmPret) return; try { if (navigator.canShare?.({ files: [filmPret] })) return await navigator.share({ files: [filmPret], title: '12 heures pile' }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(filmPret); a.download = filmPret.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); });
 // L'horloge s'envole avec ceux qui sont rentrés. Le chasseur court derrière, trop tard.
 function dessinerEnvol(t, je, dt) {
   if (film?.genre !== 'envol') { ouvrirFilm('envol', t); son.tendre(0); son.danger(0); son.musique('silence'); montrerVictoire(null); }
@@ -1215,7 +1258,7 @@ function debutNuit(t) {
   nuit = { ancien: monde, neuf, n: vue.chutes, total, t: t - Math.max(0, total - vue.reste), moi: i >= 0 ? i : k >= 0 ? k : Math.max(0, l.findIndex(j => j.vivant)), chasseur: l.findIndex(j => j.eq === vue.eqChasse) };
   cadrer(neuf.zone); nuit.sol = l.map((j, i) => pointChute(neuf, i, l.length)); cadrer(monde.zone);
   const autres = l.map((j, i) => i).filter(i => l[i].vivant && i !== nuit.moi).sort((a, b) => (a === nuit.chasseur) - (b === nuit.chasseur)); if (autres.length > 3) autres.unshift(...autres.splice(vue.graine % autres.length)); nuit.cibles = [0, 1, 2].map(i => autres[Math.min(i, autres.length - 1)] ?? nuit.moi);
-  ouvrirFilm('minuit', nuit.t); son.tendre(0); son.musique('silence'); son.danger(0); $('scene3d').style.visibility = '';
+  souvenirs.trou = true; ouvrirFilm('minuit', nuit.t); son.tendre(0); son.musique('silence'); son.danger(0); $('scene3d').style.visibility = '';
 }
 function dessinerMinuit(t, dt) {
   if (!nuit) debutNuit(t);
@@ -1337,6 +1380,7 @@ function boucle(ms) {
   if (ecran === 'salon' || (ecran === 'perso' && avant === 'salon')) { if (ecran === 'salon') salonAJour(); if (vue && vue.phase !== 'attente' && vue.phase !== 'match') { va('jeu'); son.musique('partie'); } }
   const enJeu = vue && vue.phase !== 'attente' && ['jeu', 'fin', 'menuPause'].includes(ecran);
   if (grandAnime && $('grand').open) grandAnime(t);
+  if (ecran === 'monFilm') { if (vue && vue.phase !== 'match' && vue.phase !== 'attente') { arreterFilm(); va('jeu'); son.musique('partie'); } else return dessinerMonFilm(t, dt); }
   if (ecran === 'histoire') return dessinerHistoire(t, dt); if (ecran === 'feu') return dessinerFeu(t); if (ecran === 'amis') return;
   if (!enJeu && pleinEcran) return; if (!enJeu && ecran === 'roue') return dessinerLaRoue(t, dt);
   if (!enJeu) { son.danger(0); // Derrière un menu, le décor se contente de quelques images par seconde.
@@ -1354,11 +1398,11 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798556817';
+const VERSION = '1798557692';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
     if (depart && !partie && !lien && majLue() !== v) return mettreAJour(v); if (!partie && !lien && ecran === 'accueil') toast({ perso: moi.perso, tenue: moi.tenue }, 'Le jeu a été mis à jour.', ['Relancer', () => mettreAJour(v), 'oui'], ['Plus tard', () => { }]); };
   voirVersion(); setInterval(voirVersion, 180000); document.addEventListener('visibilitychange', () => setTimeout(voirVersion, 800)); }
 // Accès pour les tests automatiques.
-window.__mp = { get gala() { return gala; }, get conte() { return conte; }, get monde() { return monde; }, get vue() { return vue; }, get partie() { return partie; }, get ecran() { return ecran; }, get mode() { return mode; }, get lien() { return lien; }, vis: () => vis, cmd, vise, mesure, danger: son.niveauDanger, robots: () => robots };
+window.__mp = { get souvenirs() { return souvenirs; }, get gala() { return gala; }, get conte() { return conte; }, get monde() { return monde; }, get vue() { return vue; }, get partie() { return partie; }, get ecran() { return ecran; }, get mode() { return mode; }, get lien() { return lien; }, vis: () => vis, cmd, vise, mesure, danger: son.niveauDanger, robots: () => robots };

@@ -14,6 +14,8 @@ export function reveiller() {
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
 }
+// Une copie du son du jeu, pour l'enregistrer avec l'image.
+export function flux() { if (!ac?.createMediaStreamDestination) return null; const d = ac.createMediaStreamDestination(); sortie.connect(d); return { piste: d.stream.getAudioTracks()[0], fin: () => sortie.disconnect(d) }; }
 export function appliquer() { if (!ac) return; mus.gain.setTargetAtTime(reglages.musique ? .5 * (1 - .8 * peur) : 0, ac.currentTime, .25); bruit.gain.setTargetAtTime(reglages.sons ? .9 : 0, ac.currentTime, .03); }
 export function musique(p) { if (p !== piste) { piste = p; temps = 0; } }
 export function tendre(v) { tension = v; }
