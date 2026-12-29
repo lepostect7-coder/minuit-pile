@@ -53,6 +53,14 @@ function planifier() {
   while (prochain < ac.currentTime + .25) {
     const t = prochain, k = temps++;
     if (piste === 'silence') { prochain += .2; continue; }
+    if (piste === 'abime') {
+      // Le trou noir : un gouffre qui gronde, deux notes qui se frottent, un chœur faux, un cœur, et une berceuse d'horloge cassée. tension : de 0 à 1.
+      const q = tension; if (k % 16 === 0) { for (const [m, v] of [[26, .55], [38, .3], [39, .16], [44, .12]]) note(hz(m), t, 3.6, v, m < 30 ? 'triangle' : 'sawtooth', mus, .985); [62, 63, 68, 69].forEach((m, i) => note(hz(m), t + i * .12, 3.4, .03 + q * .03, 'triangle', mus, 1.02, (i - 1.5) * .5)); souffle(t, 3, .1 + q * .16, 260, mus, 0, 1.2, 1500); }
+      const p = q > .6 ? 4 : 8; if (k % p === 0) { note(70, t, .18, .9, 'sine', mus, .5); note(140, t, .07, .2, 'triangle', mus, .5); note(62, t + .19, .2, .65, 'sine', mus, .5); }
+      const a = [81, 0, 0, 80, 0, 0, 0, 75, 0, 0, 0, 0, 74, 0, 0, 0, 81, 0, 0, 80, 0, 0, 0, 86, 0, 0, 0, 0, 0, 0, 0, 0][k % 32]; if (a) { note(hz(a), t, 1.5, .1, 'sine', mus, .985); note(hz(a) * 2.76, t, .5, .02, 'sine', mus, .98); }
+      if (k % 32 === 26) { note(hz(50), t, 1.1, .3, 'sawtooth', mus, .7); note(hz(56), t, 1.1, .26, 'sawtooth', mus, .7); } if (k % 7 === 5) souffle(t, .5, .05 + q * .08, 2600 + k * 97 % 1800, mus, k % 2 ? .8 : -.8, 9, 900); if (q > .5 && k % 2) souffle(t, .04, .05 + q * .09, 6800, mus, 0, 3);
+      prochain += .22 - q * .06; continue;
+    }
     if (piste === 'suspense') {
       // La remise des trophées : un cœur qui accélère, des cordes qui montent d'un demi-ton à la fois. tension : de 0 à 1.
       const q = tension, p = q > .72 ? 3 : q > .4 ? 4 : 6, h = Math.floor(q * 7);
@@ -230,6 +238,8 @@ export function jouer(nom, vol = 1, pan = 0) {
     gong: () => { for (const [m, v] of [[1, .8], [2.02, .4], [2.76, .32], [4.1, .14], [5.4, .1]]) N(98 * m, 0, 3.4 / m ** .4, v, 'sine'); S(0, .12, .3, 1800, 1); },
     coupH: () => { for (const [m, v] of [[1, .55], [2.02, .26], [2.76, .2], [5.4, .07]]) N(165 * m, 0, 1.3 / m ** .4, v, 'sine'); S(0, .05, .25, 2400, 2); },
     treize: () => { for (const [m, v] of [[1, .9], [1.06, .7], [2.12, .4], [2.9, .34], [4.4, .16]]) N(65 * m, 0, 4 / m ** .4, v, 'sine'); for (const f of [233, 247, 349]) N(f, .02, 1.6, .2, 'sawtooth', .7); S(0, 1.4, .7, 300, .8, 60); },
+    alarme: () => { for (let i = 0; i < 3; i++) { N(220, i * 1.5, 1.3, .22, 'sawtooth', 1.42); N(233, i * 1.5, 1.3, .16, 'sawtooth', 1.42); } S(0, 5.4, .35, 90, .7, 700); N(36, 0, 5.4, .5, 'sine', 1.5); },
+    yeux: () => { N(73, 0, 2.6, .8, 'sawtooth', .5); N(104, 0, 2.4, .45, 'sawtooth', .5); S(0, 1.6, .7, 240, .7, 60); for (const f of [1245, 1318, 1760]) N(f, .02, 1.5, .09, 'sawtooth', .97); }, eclair: () => { S(0, .09, .8, 6000, .5, 1500); S(.05, 1.3, .7, 320, .6, 50); N(52, .05, 1, .5, 'sine', .5); },
     trou: () => { S(0, 8.5, .9, 70, .7, 420); N(38, 0, 8.5, .7, 'sine', 1.7); N(57, .5, 8, .3, 'sawtooth', .6); S(2.5, 6, .35, 500, 1.5, 2600); },
     implose: () => { S(0, .55, .8, 300, 1, 5000); N(60, .5, 1.6, .9, 'sine', .4); S(.5, .9, 1, 220, .6, 60); N(1800, .5, 2.4, .1, 'sine', 1.02); },
     chute: () => { S(0, 5.2, .55, 300, .7, 3000); N(700, 0, 5.2, .1, 'sine', .3); }, impact: () => { S(0, .5, .9, 260, .8, 70); N(80, 0, .4, .6, 'sine', .4); for (const f of [1568, 2093]) N(f, .03, .5, .07, 'sine', .8); }, comete: () => { N(1900, 0, 1.6, .06, 'sine', .3); S(0, 1.6, .12, 3400, 2, 900); },

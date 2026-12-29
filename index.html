@@ -133,6 +133,7 @@
     <button class="fleche" id="pageApres" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div id="pied"><button class="petit" id="toutPrendre" hidden></button><p id="pageNum"></p></div>
   <div id="lotInfo"><p id="lotTexte" aria-live="polite"></p></div>
+  <div id="saisonBas"><span id="saisonDates"></span><button id="saisonInfo" aria-label="Tout savoir sur le Pass et la saison">i</button></div>
 </section>
 <section id="roue" class="ecran" hidden>
   <header><button class="petit" id="roueRetour">Retour</button><h2 id="roueTitre"></h2><b id="roueBourse"></b></header>
@@ -215,7 +216,7 @@
   <div id="blanc"></div>
   <div id="iris"></div>
   <div id="victoire" hidden><small id="viGenre"></small><b id="viTitre"></b><span id="viTexte"></span></div>
-  <div id="emotes" hidden><div class="rang glisse"></div></div>
+  <div id="emotes" hidden><p id="emoteMot"></p><div class="rang glisse"></div></div>
   <div id="classement" hidden><h2 id="clTitre"></h2><p id="clSuite"></p><div id="clRoue"><div></div></div></div>
   <div id="carton"><small id="cGenre"></small><b id="cNom"></b><span id="cRegle"></span><em id="cSurprise" hidden></em></div>
   <canvas id="bouh" width="288" height="324"></canvas>
@@ -250,9 +251,9 @@
     <button class="petit" data-va="aide">Lire les règles du jeu</button>
     <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Gagner au treizième coup</dt><dd>20</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
     <h3>Le treizième coup</h3><p>À la fin de la minute, l’horloge sonne douze coups. Parfois, treize. Alors les rôles s’inversent : les cachés ont la lampe, et le chasseur a treize secondes pour leur échapper.</p>
-    <h3>À 12 heures pile</h3><p>On dit qu’il se passe quelque chose si tu joues entre 12 h et 12 h 05, ou entre 0 h et 0 h 05. On ne t’en dira pas plus.</p>
+    <h3>À 12 heures pile</h3><p>On dit qu’il se passe quelque chose si tu joues entre 12 h et 12 h 15, ou entre 0 h et 0 h 15. On ne t’en dira pas plus.</p>
     <h3>Les flammes</h3><p>Une flamme par jour où tu viens. Toutes les 10 flammes, tu gagnes un bouclier, 2 au plus. Un jour raté casse un bouclier. Sans bouclier, le feu s’éteint et tu repars de zéro.</p>
-    <h3>La fin de la saison</h3><p>Quand une saison du Pass se termine, ses skins, ses tenues, ses bannières et ses emotes arrivent en boutique pour tout le monde. Seules les tenues de l’après-pass ne reviennent jamais.</p>
+    <h3>La fin de la saison</h3><p>Une saison du Pass dure deux mois. Les dates sont en bas du Pass. Quand une saison du Pass se termine, ses skins, ses tenues, ses bannières et ses emotes arrivent en boutique pour tout le monde. Seules les tenues de l’après-pass ne reviennent jamais.</p>
     <h3>Les cadeaux du jour</h3><p>Six par jour, en bas des défis. Un par partie finie, et un ticket à la sixième. Ils te sont donnés tout seuls à la fin de la partie, comme les défis réussis. À minuit, tout repart, même ceux que tu n’as pas pris.</p>
     <h3>L’argent</h3><p>Les pièces, les Gongs et les tickets se gagnent en jouant. Rien ne se paie en vrai argent. Les chances de la roue et des packs sont affichées à côté.</p>
     <h3>Tes données</h3><p>Tout est gardé sur cet appareil. Si tu effaces les données du navigateur, tu perds ta partie. Les autres joueurs voient seulement ton nom, ton surnom et ton apparence.</p><h3>Les amis</h3><p>Il n’y a pas de messages entre amis. On s’ajoute avec un code, et seulement si l’autre accepte. Vous vous voyez quand vous avez tous les deux le jeu ouvert.</p>
@@ -264,6 +265,7 @@
       <div class="ligne"><span>Bruits des autres<small>Les cris et les rires pendant la partie</small></span><button class="petit son" data-son="cris" aria-pressed="true"></button></div>
       <div class="ligne"><span>Caméra<small>Vitesse quand tu glisses le doigt</small></span><button class="petit allureCam"></button></div></div>
 </dialog>
+<dialog id="saisonFiche" class="fenetre" aria-labelledby="saisonTitre"><button class="croix" id="saisonCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="saisonTitre"></h2><div id="saisonTexte"></div></dialog>
 <dialog id="orInfo" class="fenetre" aria-labelledby="orTitre"><button class="croix" id="orOk" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button><h2 id="orTitre">Obtenir le Pass des Nuits</h2>
   <div id="offres">
     <section class="offre"><h3>Pass normal</h3><div class="orSkins" id="orNormal"></div><ul><li>2 tenues et 500 pièces tout de suite</li><li>Nox, puis Lulu au 50 et Séléné au 100</li><li>11 tenues, 4 bannières et 2 emotes à gagner</li><li>900 Gongs à gagner</li></ul><p class="prix" id="prixNormal"></p><button class="petit" id="prendreNormal" disabled></button></section>
