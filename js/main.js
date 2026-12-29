@@ -15,7 +15,7 @@ import { TENUE_ECLATS, PRIX_TENUES, PRIX_SKINS, GONGS_SKINS, RARETES, RARETE, RA
 import { BOUCLIERS_MAX, SERIE_BOUCLIER, feuVide, etatFeu, allumer, RECOMPENSES, FONTE, dessinerSalon, flamme } from './quotidien.js';
 import { SURNOMS, surnomDe, couleurSurnom, plaque } from './surnoms.js';
 import { creerAmis, lireAmis, propre, joli, amisPossibles } from './amis.js';
-import { DEFIS, BONUS_DEFIS, defisDuJour, EXPLOITS } from './defis.js';
+import { DEFIS, FAMILLES, BONUS_DEFIS, defisDuJour, EXPLOITS } from './defis.js';
 import { ROUE, GROUPES, PARTS_SKINS, PARTS_BANS, casesRoue, tirerRoue, dessinerRoue, lancerRoue } from './roue.js';
 import { deroule, bruitages, dessinerPass } from './animpass.js';
 import { debutSaison, finSaison, enDate, resteSaison } from './saison.js';
@@ -60,7 +60,7 @@ const vus = { h: false, a: false }; function chargerMoi(texte) { try {
   for (const k of ['parties', 'manches', 'tenues', 'prises', 'defis']) moi.stats[k] = Math.max(0, g.stats?.[k] | 0); // tenues : manches jamais trouvé ; prises : joueurs attrapés
   if (g.base !== HAB && Array.isArray(g.habits)) g.habits = g.habits.map(k => g.base === 64 ? (k >> 6) * HAB + (k & 63) : (k >> 4) * HAB + (k & 15)); // Avant, il n'y avait que 16 tenues possibles, puis 64.
   { const l = (q, L) => Array.isArray(q) ? [...new Set(q.filter(i => Number.isInteger(i) && L[i] && L[i].p !== 0))] : [], n = v => Math.max(0, Math.min(9999, v | 0)), d = g.defis || {}, li = q => Array.isArray(q) ? q.filter(Number.isInteger).slice(0, 60) : []; moi.bans = l(g.bans, BANNIERES); moi.cins = l(g.cins, CINEMATIQUES); moi.surs = l(g.surs, SURNOMS); moi.sur = aMoiSur(g.sur) ? g.sur : 0; moi.ban = aMoiBan(g.ban) ? g.ban : 0; moi.cin = aMoiCin(g.cin) ? g.cin : 0; moi.packs = { sans: n(g.packs?.sans), n: n(g.packs?.n) }; moi.roue = { jour: Number.isInteger(g.roue?.jour) ? g.roue.jour : -1, n: n(g.roue?.n), sans: n(g.roue?.sans), sansU: n(g.roue?.sansU) };
-    moi.defis = { jour: Number.isInteger(d.jour) ? d.jour : -1, n: Object.fromEntries(DEFIS.map(q => [q.quoi, n(d.n?.[q.quoi])])), pris: li(d.pris), bonus: d.bonus === true, zones: li(d.zones), persos: li(d.persos), serie: n(d.serie) }; }
+    moi.defis = { jour: d.v === 2 && Number.isInteger(d.jour) ? d.jour : -1, v: 2, n: Object.fromEntries(Object.entries(d.n || {}).filter(([k]) => DEFIS[k]).slice(0, 20).map(([k, v]) => [k, n(v)])), pris: li(d.pris), bonus: d.bonus === true, zones: li(d.zones), persos: li(d.persos), serie: n(d.serie) }; }
   moi.ancien = g.ancien && typeof g.ancien === 'object' ? g.ancien : null;
   moi.nom = String(g.nom || '').slice(0, 10); moi.cam = [0, 1, 2].includes(g.cam) ? g.cam : 1; moi.zoom = g.zv === 2 && g.zoom >= .8 && g.zoom <= 2.6 ? +g.zoom : 1.35; // Remis au réglage de départ avec le retour de la caméra derrière l'épaule.
   moi.dif = [0, 1, 2, 3].includes(g.dif) ? g.dif : 1; moi.mode = Object.hasOwn(MODES, g.mode) ? g.mode : 'cache'; moi.eclats = [0, 1, 2, 3, 4, 5].filter(k => Array.isArray(g.eclats) && g.eclats.includes(k)); moi.funs = Array.isArray(g.funs) ? Object.keys(FUNS).filter(k => g.funs.includes(k)) : ['glisse']; if (moi.mode === 'fun' && !moi.funs.length) moi.mode = 'cache'; moi.pieces = Math.max(0, Math.min(99999, g.pieces | 0)); moi.danses = EMOTES.map((e, i) => i).filter(i => EMOTES[i].prix === 0 || (g.emo === 2 && Array.isArray(g.danses) && g.danses.includes(i))); moi.emote = moi.danses.includes(g.emote) ? g.emote : 0; if (Array.isArray(g.danses) && !g.emo) moi.pieces += [0, 110, 90, 50, 130, 70, 60, 170, 80, 210].reduce((n, p, i) => n + (g.danses.includes(i) ? p : 0), 0); // Les emotes sont retirées en attendant les sons d'Iwan : leurs pièces sont rendues.
@@ -73,7 +73,7 @@ const vus = { h: false, a: false }; function chargerMoi(texte) { try {
 } catch { } }
 document.documentElement.classList.add('reveil');
 chargerMoi(await retrouver((texte, bon) => { // La sauvegarde arrive en retard : on la prend, sauf si une partie a déjà commencé.
-  if ((partie && !tuto) || lien || !['histoire', 'aide', 'accueil', 'feu', 'bienvenue', ...(tuto ? ['jeu'] : [])].includes(ecran)) return; if (tuto) quitter(); bon(); chargerMoi(texte); vuHistoire ||= vus.h; vuAide ||= vus.a; if (conte) { conte = null; finHistoire(); } remplirMenus(); garder(); va('accueil'); }));
+  if ((partie && !tuto) || lien || !['histoire', 'aide', 'accueil', 'feu', 'bienvenue', 'nommer', ...(tuto ? ['jeu'] : [])].includes(ecran)) return; if (tuto) quitter(); bon(); chargerMoi(texte); vuHistoire ||= vus.h; vuAide ||= vus.a; if (conte) { conte = null; finHistoire(); } remplirMenus(); garder(); va('accueil'); }));
 document.documentElement.classList.remove('reveil');
 const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire ? 2 : 0, vuA: vuAide });
 
@@ -99,14 +99,17 @@ let vuAide = vus.a; try { vuAide ||= localStorage.getItem('minuitpile-aide') ===
 const premiereFois = () => {
   if (!vuAide && !accueilli) { accueilli = true; return va('bienvenue'); }
   if (!vuHistoire) { ouvrirHistoire(() => { vuHistoire = true; try { localStorage.setItem('minuitpile-histoire', '2'); } catch { } garder(); premiereFois(); if (ecran === 'histoire') va('accueil'); }); if (!vuAide) { conte.joue = true; $('histToucher').hidden = true; } return; }
-  if (!vuAide) lancerTuto();
+  if (!vuAide) lancerTuto(); else if (!moi.nom) va('nommer');
 };
 $('bienvenueOui').addEventListener('click', () => { if (apresTuto === 'enligne') lancerTuto(); else premiereFois(); });
 $('bienvenueCompte').addEventListener('click', () => { $('bienvenueAvis').textContent = 'Indisponible pour l’instant. Les comptes arrivent plus tard.'; son.jouer('rate', .5); });
 function lancerTuto() {
   quitter(); mode = 'solo'; monId = 'moi'; tuto = new Tuto({ id: 'moi', nom: nomDe(), perso: moi.perso, tenue: moi.tenue }); partie = tuto.P; robots = tuto.robots; lancee = true; $('jeu').classList.add('tuto'); $('tuto').hidden = false; cleTuto = ''; va('jeu'); son.musique('partie');
 }
-function finirTuto() { vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); const e = apresTuto; apresTuto = 'accueil'; accueil(); if (e !== 'accueil') va(e); }
+function finirTuto() { vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); if (!moi.nom) { quitter(); son.musique('menu'); return va('nommer'); } entrer(); }
+// Le nom est obligatoire. On le garde jusqu'à ce qu'on le change dans Mon espace.
+function entrer() { const e = apresTuto; apresTuto = 'accueil'; accueil(); if (e !== 'accueil') va(e); }
+$('nommerForme').addEventListener('submit', e => { e.preventDefault(); const n = nomPropre($('nommerNom').value); if (!n) { $('nommerAvis').textContent = 'Il faut un nom d’au moins 2 lettres.'; son.jouer('rate', .5); return $('nommerNom').focus(); } moi.nom = n; for (const q of noms) q.value = n; $('nommerNom').blur(); garder(); son.jouer('trouve', .7); entrer(); });
 let cleTuto = '';
 function suivreTuto(dt) {
   const u = tuto; u.pas(dt, { angle: vise.a, regarde: doigtCam !== null }); if (u.bravo > (u.vuB || 0)) { u.vuB = u.bravo; son.jouer('trouve', .7); }
@@ -132,16 +135,28 @@ function montrerEspace() {
 // Le mode Test ne sert qu'à essayer : ni pièces, ni statistiques.
 // Sans le premium : XP_PARTIE au plus par partie. Avec : pas de limite, et 1,5 fois le total de la partie, sans arrondi à chaque action.
 let xpPartie = 0, xpBrut = 0; const xpMax = () => moi.passe.or === 'premium' ? Infinity : XP_PARTIE, gagnerXP = n0 => { xpBrut += n0; const n = Math.max(0, Math.min(xpMax(), Math.round(xpBrut * bonusPass())) - xpPartie); moi.passe.xp += n; xpPartie += n; };
-const compter = k => { if (essaiEnCours()) return; moi.stats[k]++; gagnerXP({ manches: XP.manche, tenues: XP.survie, prises: XP.prise }[k] || 0); compterDefi(k); if (k === 'manches') { const d = moi.defis, z = ZONES.findIndex(q => q.nom === monde.zone.nom); if (!d.zones.includes(z)) d.zones.push(z); if (!d.persos.includes(moi.perso)) d.persos.push(moi.perso); d.n.zones = d.zones.length; d.n.perso = d.persos.length; if (moi.tenue) compterDefi('habille'); if (faitPeur()) compterDefi('peur'); if (vue.joueurs.filter(j => !j.bot).length > 1) compterDefi('amis'); } garder(); };
+const compter = k => { if (essaiEnCours()) return; moi.stats[k]++; gagnerXP({ manches: XP.manche, tenues: XP.survie, prises: XP.prise }[k] || 0); compterDefi(k); if (k === 'manches') { const d = moi.defis, z = ZONES.findIndex(q => q.nom === monde.zone.nom); if (!d.zones.includes(z)) d.zones.push(z); if (!d.persos.includes(moi.perso)) d.persos.push(moi.perso); auMoins('zones', d.zones.length); auMoins('persos', d.persos.length); if (faitPeur()) compterDefi('peur'); }
+  if (k === 'prises') { const m = maManche(); if (++m.prises === 2) compterDefi('doubles'); if (m.prises === 3) compterDefi('triples'); } if (k === 'tenues') { const m = maManche(); if (!m.pouvoirs) compterDefi('calme'); if (!m.gadgets) compterDefi('leger'); if (m.bruits > 1) compterDefi('bruyant'); } garder(); };
 // --- Les défis du jour. Ils repartent à zéro à minuit. Le mode Test ne compte pas.
 const faitPeur = () => /horreur/i.test(monde?.zone.genre || '');
-function compterDefi(quoi, n = 1) { if (essaiEnCours()) return; const d = moi.defis; if (d.jour !== jourDe()) moi.defis = { jour: jourDe(), n: Object.fromEntries(DEFIS.map(q => [q.quoi, 0])), pris: [], bonus: false, zones: [], persos: [], serie: 0 }, garder(); if (n) { moi.defis.n[quoi] = (moi.defis.n[quoi] || 0) + n; garder(); } }
+function compterDefi(quoi, n = 1) {
+  if (essaiEnCours()) return; if (moi.defis.jour !== jourDe()) { moi.defis = { v: 2, jour: jourDe(), n: {}, pris: [], bonus: false, zones: [], persos: [], serie: 0 }; garder(); } if (!n) return;
+  if (vue && (maPartie.p !== (partie || lien) || vue.manche < maPartie.m)) maPartie = { p: partie || lien, n: {} }; maPartie.m = vue?.manche || 0; const total = maPartie.n[quoi] = (maPartie.n[quoi] || 0) + n; let fait = false;
+  for (const i of defisDuJour(jourDe())) { const q = DEFIS[i]; if (q.quoi !== quoi) continue; if (q.si === 'partie') moi.defis.n[i] = Math.max(moi.defis.n[i] || 0, total); else if (!condition(q.si)) continue; else moi.defis.n[i] = (moi.defis.n[i] || 0) + n; fait = true; } if (fait) garder();
+}
+// Pour ce qui ne s'ajoute pas : le plus grand nombre atteint aujourd'hui.
+function auMoins(quoi, n) { if (essaiEnCours()) return; compterDefi(quoi, 0); for (const i of defisDuJour(jourDe())) if (DEFIS[i].quoi === quoi) moi.defis.n[i] = Math.max(moi.defis.n[i] || 0, n); }
+let maPartie = { p: null, n: {} }, manche1 = { cle: '' }; // Ce que j'ai fait dans la partie, et dans la manche.
+function maManche() { const cle = String(vue?.manche || 0); if (manche1.cle !== cle) manche1 = { cle, pouvoirs: 0, gadgets: 0, bruits: 0, prises: 0 }; return manche1; }
+function condition(si) {
+  if (!si) return true; const je = vue?.joueurs.find(j => j.id === monId); if (FAMILLES[si]) return FAMILLES[si].includes(monde?.zone.nom); if (si === 'horloge') return vue?.mode === 'horloge'; if (si === 'habille') return !!je?.tenue; if (si === 'expert') return mode !== 'invite' && moi.dif >= 2 && !!vue?.joueurs.some(j => j.bot); if (si === 'ami') return (vue?.joueurs.filter(j => !j.bot).length || 0) > 1; return si[0] === 's' && je?.perso === +si.slice(1);
+}
 function montrerDefis() {
-  compterDefi('manches', 0); const l = defisDuJour(jourDe()), d = moi.defis, faits = l.filter(i => d.n[DEFIS[i].quoi] >= DEFIS[i].n), prets = faits.filter(i => !d.pris.includes(i)).length + (l.every(i => d.pris.includes(i)) && !d.bonus ? 1 : 0);
+  compterDefi('manches', 0); const l = defisDuJour(jourDe()), d = moi.defis, faits = l.filter(i => d.n[i] >= DEFIS[i].n), prets = faits.filter(i => !d.pris.includes(i)).length + (l.every(i => d.pris.includes(i)) && !d.bonus ? 1 : 0);
   $('defisEtat').textContent = prets ? `${prets} cadeau${prets > 1 ? 'x' : ''} à prendre !` : `${d.pris.length} sur ${l.length}`; $('defisJauge').style.width = 100 * d.pris.length / l.length + '%'; $('defisPoint').hidden = !prets; $('defisPoint').textContent = prets; if (ecran !== 'defis') return; $('defisTemps').textContent = avantMinuit();
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, ligne = (nom, a, n, prix, pret, pris, f) => { const b = el('div', 'defi' + (pris ? ' pris' : pret ? ' pret' : '')), g = el('div'), j = el('u'), i = el('i'), q = el('button', 'petit', pris ? 'Fait' : pret ? 'Obtenir' : `${Math.min(a, n)} / ${n}`); i.style.width = Math.min(100, a / n * 100) + '%'; j.append(i); g.append(el('b', '', nom), el('small', '', prix), j); q.disabled = pris || !pret; q.addEventListener('click', f); b.append(g, q); return b; };
   const gagne = q => { moi.pieces += q.p; moi.passe.xp += q.x; garder(); montrerPieces(); montrerPasse(); son.jouer('attrape', .8); montrerDefis(); };
-  $('defisListe').replaceChildren(...l.map(i => { const q = DEFIS[i]; return ligne(q.nom, d.n[q.quoi], q.n, `${q.p} pièces${q.x ? ` et ${q.x} XP` : ''}`, faits.includes(i), d.pris.includes(i), () => { if (d.pris.includes(i) || !(d.n[q.quoi] >= q.n)) return; d.pris.push(i); moi.stats.defis++; gagne(q); }); }), ligne('Les cinq dans la journée', d.pris.length, l.length, `Bonus : ${BONUS_DEFIS.p} pièces`, d.pris.length >= l.length, d.bonus, () => { if (d.bonus || d.pris.length < l.length) return; d.bonus = true; gagne(BONUS_DEFIS); }));
+  $('defisListe').replaceChildren(...l.map(i => { const q = DEFIS[i]; return ligne(q.nom, d.n[i] || 0, q.n, `${q.p} pièces${q.x ? ` et ${q.x} XP` : ''}`, faits.includes(i), d.pris.includes(i), () => { if (d.pris.includes(i) || !(d.n[i] >= q.n)) return; d.pris.push(i); moi.stats.defis++; gagne(q); }); }), ligne('Les cinq dans la journée', d.pris.length, l.length, `Bonus : ${BONUS_DEFIS.p} pièces`, d.pris.length >= l.length, d.bonus, () => { if (d.bonus || d.pris.length < l.length) return; d.bonus = true; gagne(BONUS_DEFIS); }));
   $('exploitsListe').replaceChildren(...EXPLOITS.map(e => { const o = el('div', 'exploit' + (aMoiBan(e.ban) ? ' pris' : '')), c = el('canvas'); c.width = 330; c.height = 84; banniere(c.getContext('2d'), 4, 4, 322, 76, e.ban, BANNIERES[e.ban].nom); o.append(c, el('span', '', e.nom), el('b', '', aMoiBan(e.ban) ? 'Gagnée' : `${moi.stats[e.stat]} / ${e.n}`)); return o; }));
 }
 $('versDefis').addEventListener('click', () => { va('defis'); montrerJours(); offrir(); }); $('gongsPass').addEventListener('click', () => ouvrirPasse()); $('gongsBoutique').addEventListener('click', () => { ouvrirOnglet('Boutique'); choisirRayon('Skins'); });
@@ -171,7 +186,9 @@ function montrerPerso() {
   $('tenues').replaceChildren(...TENUES.flatMap((n, i) => { if (!aMoiTenue(i)) return []; const b = document.createElement('button'), q = document.createElement('canvas'); q.width = 144; q.height = 162; q.getContext('2d').drawImage(portrait(moi.perso, false, i), 0, 0, 144, 162); b.append(q, n, rarete(RARETE_T[i])); b.setAttribute('aria-pressed', i === moi.tenue); b.addEventListener('click', () => { if (ecran === 'accueil') return essayer('t' + (moi.perso * HAB + i)); porter(moi.perso, i); montrerPerso(); garder(); direQui(); }); return [b]; }));
   montrerCompte(); montrerRayon(); $('devise').textContent = `${p.nom}, ${p.espece}. ${p.mot}`; $('pvProie').textContent = `${p.proie[1]} : ${p.proie[2]}`; $('pvChasse').textContent = `${p.chasse[1]} : ${p.chasse[2]}`; 
 }
-const noms = [...document.querySelectorAll('.nom')]; for (const n of noms) { n.value = moi.nom; n.addEventListener('input', () => { moi.nom = n.value.trim().slice(0, 10); for (const q of noms) if (q !== n) q.value = moi.nom; garder(); }); n.addEventListener('keydown', e => { if (e.key === 'Enter') n.blur(); }); }
+// Un nom : de 2 à 10 caractères, avec au moins une lettre ou un chiffre. Sinon, rien.
+function nomPropre(t) { const n = t.replace(/\s+/g, ' ').trim().slice(0, 10).trim(); return n.length > 1 && /[\p{L}\p{N}]/u.test(n) ? n : ''; }
+const noms = [...document.querySelectorAll('.nom')]; for (const n of noms) { n.value = moi.nom; n.addEventListener('input', () => { if (!nomPropre(n.value)) return; moi.nom = nomPropre(n.value); for (const q of noms) if (q !== n) q.value = moi.nom; garder(); }); n.addEventListener('blur', () => { n.value = moi.nom; }); /* Vide ou trop court : l'ancien nom revient. */ n.addEventListener('keydown', e => { if (e.key === 'Enter') n.blur(); }); }
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') { $('code').blur(); $('rejoindre').click(); } });
 
 // --- Commandes ----------------------------------------------------------
@@ -241,7 +258,7 @@ let mode = null, partie = null, robots = [], vue = null, lien = null, codeActuel
 let monde = null, vis = new Map(), traces = [], effets = [], dernierEv = 0, cible = { x: 720, y: 480 }, cleHaut = '', ticAvant = 99, estChasseur = null, lancee = false, jeton = 0;
 const nouveauxSouvenirs = () => ({ prises: [], frole: null, trou: false }); let souvenirs = nouveauxSouvenirs(); // Les meilleurs moments de la partie, pour en faire un film.
 const entrees = new Map(), absents = new Map(), nomDe = () => moi.nom || PERSOS[moi.perso].nom;
-const nettoyer = () => { souvenirs = nouveauxSouvenirs(); cmd.s = 0; finies = 0; xpPartie = xpBrut = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
+const nettoyer = () => { manche1 = { cle: '' }; souvenirs = nouveauxSouvenirs(); cmd.s = 0; finies = 0; xpPartie = xpBrut = 0; gestes.clear(); montrerVictoire(null); $('classement').hidden = true; vis = new Map(); traces = []; effets = []; dernierEv = 0; vue = null; monde = null; estChasseur = null; ticAvant = 99; entrees.clear(); lacher(); };
 
 function solo(role = -1, surprise = '') {
   quitter(); mode = 'solo'; monId = 'moi'; partie = new Partie(); partie.ajouter('moi', nomDe(), moi.perso, false, moi.tenue, moi.ban, moi.cin, monEmote(), moi.sur); partie.sansIntro = enTest;
@@ -497,7 +514,7 @@ function toucherJour(i) {
 // Défis réussis et cadeaux du jour : après la partie, ils arrivent tout seuls, un par un. Tout est enregistré avant d'être montré : rien ne se perd si on ferme le jeu.
 function offrir(suite = null) {
   if ($('recu').open || $('revele').open) return false; const l = [], pieces = (n, titre, texte) => { moi.pieces += n; l.push([titre, texte, () => figureSvg('piece', n)]); }; compterDefi('manches', 0); const d = moi.defis, L = defisDuJour(jourDe());
-  for (const i of L) { const q = DEFIS[i]; if (d.pris.includes(i) || !(d.n[q.quoi] >= q.n)) continue; d.pris.push(i); moi.stats.defis++; moi.passe.xp += q.x; pieces(q.p, 'Défi réussi !', q.nom); }
+  for (const i of L) { const q = DEFIS[i]; if (d.pris.includes(i) || !(d.n[i] >= q.n)) continue; d.pris.push(i); moi.stats.defis++; moi.passe.xp += q.x; pieces(q.p, 'Défi réussi !', q.nom); }
   if (!d.bonus && L.every(i => d.pris.includes(i))) { d.bonus = true; moi.passe.xp += BONUS_DEFIS.x || 0; pieces(BONUS_DEFIS.p, 'Les cinq défis !', 'Tout est fait pour aujourd’hui.'); }
   const J = joursAJour(); while (J.n < cadeauxOuverts()) { const c = RECOMPENSES[J.n++], n = +c.slice(1); if (c[0] === 'P') pieces(n, 'Cadeau du jour', `Partie numéro ${J.n} aujourd’hui.`); else { moi.tickets.n += n; l.push(['Cadeau du jour', `${enTickets(n)} pour la roue.`, () => figureSvg('ticket', n)]); } }
   if (!l.length) return false; l.oui = 'Obtenir'; garder(); montrerPieces(); montrerRoue(); montrerPasse(); montrerDefis(); montrerJours(); fete(l, suite); return true;
@@ -969,7 +986,7 @@ $('confirmer').addEventListener('click', () => acheter('pieces')); $('confirmerG
 montrerModes(); montrerEclats(); ticketDuJour(); montrerPieces(); montrerDefis(); montrerRoue(); montrerJours();
 // Une partie finie rapporte des pièces, à condition d'avoir vraiment joué.
 function payer() {
-  const essaie = essaiEnCours(), ok = !essaie && finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; joursAJour().p++; compterDefi('parties'); if (vue.podium[0]?.id === monId) compterDefi('premier'); gagnerXP(XP.partie); moi.pieces += Math.round(GAIN * bonusPass()); garder(); montrerPieces(); }
+  const essaie = essaiEnCours(), ok = !essaie && finies >= MANCHES_MINI, p = $('finPieces'); if (ok) { finies = 0; moi.stats.parties++; joursAJour().p++; compterDefi('parties'); if (vue.podium[0]?.id === monId) compterDefi('premier'); if (vue.podium.slice(0, 3).some(j => j.id === monId)) compterDefi('podium'); gagnerXP(XP.partie); moi.pieces += Math.round(GAIN * bonusPass()); garder(); montrerPieces(); }
   $('finXP').textContent = xpPartie ? `+${xpPartie} XP pour le Pass des Nuits${xpPartie >= xpMax() ? ', le maximum par partie' : ''}` : ''; xpPartie = xpBrut = 0; p.classList.toggle('rien', !ok); p.classList.remove('la'); void p.offsetWidth; p.classList.add('la'); p.children[1].textContent = ok ? `+${Math.round(GAIN * bonusPass())} pièces` : 'Pas de pièces'; p.children[2].textContent = essaie ? vue.mode === 'fun' ? 'Le mode Fun ne rapporte rien, c’est juste pour rire.' : 'Le mode Test ne rapporte rien.' : ok ? `Tu en as ${moi.pieces}.` : `Joue au moins ${MANCHES_MINI} manches pour en gagner.`;
 }
 // Après chaque manche : qui a gagné, et les gagnants sur l'estrade.
@@ -1064,9 +1081,9 @@ function evenements(je) {
     else if (type === 'comete') son.jouer('comete', Math.max(.15, loin), pan);
     else if (type === 'impact') { son.jouer('impact', Math.max(.1, loin), pan); eff('seisme', .6); if (d < 260) choc = Math.max(choc, .5 * loin); }
     else if (type === 'attrape') { if (moiMeme) compter('prises'); son.jouer('attrape'); eff('attrape', 1.1); const q = parId(b); effets.at(-1).q = q ? q.perso : -1; effets.at(-1).te = q ? q.tenue : 0; choc = .35; annoncer(je && b === je.id ? 'Attrapé !' : je && a === je.id ? 'Tu l’as eu !' : (q ? q.nom : '') + ' est attrapé'); }
-    else if (type === 'pouvoir') { if (je && b === je.id) compterDefi('pouvoirs'); son.jouer(String(a), Math.max(loin, b === je?.id ? 1 : 0), pan); if (a === 'sonar' || a === 'froid' || a === 'seisme') eff(a, .8); if (a === 'seisme') choc = .8; if (a === 'seisme' && monde) for (const m of monde.objets) if (!m.haut && Math.hypot(m.x - x, m.y - y) < 430) m.secoue = 1; }
+    else if (type === 'pouvoir') { if (je && b === je.id) { compterDefi('pouvoirs'); maManche().pouvoirs++; } son.jouer(String(a), Math.max(loin, b === je?.id ? 1 : 0), pan); if (a === 'sonar' || a === 'froid' || a === 'seisme') eff(a, .8); if (a === 'seisme') choc = .8; if (a === 'seisme' && monde) for (const m of monde.objets) if (!m.haut && Math.hypot(m.x - x, m.y - y) < 430) m.secoue = 1; }
     else if (type === 'corde') { eff('corde', .45, Number(a) || 0); effets.at(-1).b = Number(b) || 0; }
-    else if (type === 'trouve') { if (moiMeme) { compterDefi('gadgets'); son.jouer('trouve'); const g = GADGETS[b]; if (g) annoncer(`${g[0]} : ${g[1]} !`); } else son.jouer('trouve', loin * .4, pan); }
+    else if (type === 'trouve') { if (moiMeme) { compterDefi('gadgets'); maManche().gadgets++; son.jouer('trouve'); const g = GADGETS[b]; if (g) annoncer(`${g[0]} : ${g[1]} !`); } else son.jouer('trouve', loin * .4, pan); }
     else if (type === 'clac' || type === 'zip') { son.jouer(type, moiMeme ? 1 : loin, pan); if (moiMeme || d < 420) eff('mot', 1, type === 'clac' ? 'Clac !' : 'Zioup !'); }
     else if (type === 'reve') setTimeout(() => { if (vue?.phase === 'chasse') annoncer('Le rêve change ! ' + (REVES[a] || '')); }, 2300);
     else if (type === 'frisson') { son.jouer('frisson', loin, pan); for (const m of monde?.objets || []) if (!m.haut && Math.hypot(m.x - x, m.y - y) < 4) m.secoue = .7; }
@@ -1083,7 +1100,7 @@ function evenements(je) {
     else if (type === 'ouste') { son.jouer('paf', moiMeme ? 1 : loin, pan); eff('mot', 1, 'OUSTE !'); if (moiMeme) choc = .6; }
     else if (type === 'conta') { son.jouer('deguise', .8); annoncer(moiMeme ? 'Tu es contaminé : attrape-les !' : (parId(a)?.nom || 'Quelqu’un') + ' chasse aussi !'); }
     else if (type === 'guet') { son.jouer('trahi'); choc = Math.max(choc, .4); if (je?.vivant) annoncer(je.eq === vue.eqChasse ? 'Ils sont là !' : 'Il t’a montré. Change de place !'); }
-    else if (type === 'hante') { const pris = !b; son.jouer(pris ? 'emporte' : 'depose', moiMeme ? .8 : loin * .8, pan); if (moiMeme || d < 420) eff('pouf', .5); }
+    else if (type === 'hante') { const pris = !b; if (moiMeme && b) compterDefi('meubles'); son.jouer(pris ? 'emporte' : 'depose', moiMeme ? .8 : loin * .8, pan); if (moiMeme || d < 420) eff('pouf', .5); }
     else if (type === 'pasici') { if (moiMeme) { son.jouer('vide'); eff('mot', .9, je?.tient >= 0 ? 'Pas ici' : 'Rien à prendre'); } }
     else if (type === 'satellite') { son.jouer('satellite'); if (je?.vivant) annoncer('Satellite : tout le monde est repéré'); }
     else if (type === 'main' && monde) { const i = a | 0, o = i >= 0 ? monde.objets[i] : null; rang = { o, k: 0, x0: x, y0: y, x1: (b % W + .5) * T, y1: (Math.floor(b / W) + .5) * T }; son.jouer('main', loin, pan); }
@@ -1097,11 +1114,11 @@ function evenements(je) {
     else if (type === 'ouverture') { son.jouer('ouverture'); if (monde.zone.regle === 'reve') setTimeout(() => annoncer(REVES[vue?.regle] || ''), 1900); if (je) annoncer(je.eq === vue.eqChasse ? 'Trouve-les !' : 'Le chasseur ouvre les yeux'); }
     else if (type === 'partez') { son.jouer('ouverture', .7); if (je && je.eq !== vue.eqChasse) annoncer('Cours te cacher !'); }
     else if (type === 'debut') { son.jouer('debut'); if (a !== 1) carton(); }
-    else if (type === 'cri') { const n = b & 15, q = CRIS[n]; if (q) { if (moiMeme || son.reglages.cris !== false) son.jouer('cri' + n, moiMeme ? .9 : Math.max(.22, 1 - d / 1300), pan); eff('mot', 1.6, q.mot); } }
+    else if (type === 'cri') { const n = b & 15, q = CRIS[n]; if (moiMeme && je.eq !== vue.eqChasse) { compterDefi('bruits'); maManche().bruits++; if (b >> 4 === POINTS.risque) compterDefi('risques'); } if (q) { if (moiMeme || son.reglages.cris !== false) son.jouer('cri' + n, moiMeme ? .9 : Math.max(.22, 1 - d / 1300), pan); eff('mot', 1.6, q.mot); } }
     else if (type === 'entendu') { son.jouer('entendu', Math.max(.16, loin), pan); if (d < 460) annoncer('Elle a entendu'); }
     else if (type === 'brouille') { if (moiMeme) { annoncer('Pouvoir brouillé !'); son.jouer('brouilleur', .8); } else if (d < 500) eff('mot', 1, 'Bzzzt'); }
     else if (type === 'emote') { if (a === monId) compterDefi('emotes'); if (b >= 0 && b < EMOTES.length) { gestes.set(a, { e: b | 0, t: performance.now() / 1000 }); if (a === monId && vue.phase === 'fin' && $('emotes').dataset.choix) $('emotes').hidden = true; if (a === vue.devant) jouerEmote(b | 0, a === monId ? .85 : .7); } }
-    else if (type === 'fin') { finies++; if (je) { const tenu = a < 0 && je.vivant && je.eq !== vue.eqChasse && !monde.zone.bout, d = () => moi.defis; compter('manches'); if (tenu && !vue.treize) { compter('tenues'); if (faitPeur()) compterDefi('peurtenue'); if (moi.dif >= 2 && vue.joueurs.some(j => j.bot)) compterDefi('expert'); if (!je.gad.length) compterDefi('immobile'); } if (je.eq !== vue.eqChasse && !essaiEnCours()) { d().serie = tenu ? d().serie + 1 : 0; d().n.serie = Math.max(d().n.serie || 0, d().serie); } if (a >= 0 && je.eq === a) compterDefi('rafle'); } gestes.clear(); son.jouer(a < 0 ? 'gong' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; if (!monde.zone.bout) annoncer(vue.treize ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu t’es échappé !' : 'Il s’est échappé') : je?.vivant && je.eq !== vue.eqChasse ? '12 heures pile ! Tu as tenu' : '12 heures pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(monde.zone.bout ? (a < 0 ? 'L’horloge est partie' : 'Personne n’est rentré') : vue.treize ? (a < 0 ? 'Le chasseur s’est échappé' : 'Le chasseur est tombé') : a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : '12 heures pile') : 'Tout le monde est trouvé'); }, 6800); }
+    else if (type === 'fin') { finies++; if (je) { const tenu = a < 0 && je.vivant && je.eq !== vue.eqChasse && !monde.zone.bout, d = () => moi.defis; compter('manches'); if (tenu && !vue.treize) { compter('tenues'); } if (je.eq !== vue.eqChasse && !essaiEnCours()) { d().serie = tenu ? d().serie + 1 : 0; auMoins('serie', d().serie); } if (je.gain > 0) compterDefi('points', je.gain); if (a >= 0 && je.eq === a) compterDefi('rafle'); } gestes.clear(); son.jouer(a < 0 ? 'gong' : je && je.eq === a ? 'attrape' : 'fin'); if (a < 0) { choc = .7; if (!monde.zone.bout) annoncer(vue.treize ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu t’es échappé !' : 'Il s’est échappé') : je?.vivant && je.eq !== vue.eqChasse ? '12 heures pile ! Tu as tenu' : '12 heures pile ! Temps écoulé'); } const g = vue.manche; setTimeout(() => { if (vue?.phase === 'fin' && vue.manche === g) classement(monde.zone.bout ? (a < 0 ? 'L’horloge est partie' : 'Personne n’est rentré') : vue.treize ? (a < 0 ? 'Le chasseur s’est échappé' : 'Le chasseur est tombé') : a < 0 ? (je?.vivant && je.eq !== vue.eqChasse ? 'Tu as tenu jusqu’au bout' : '12 heures pile') : 'Tout le monde est trouvé'); }, 6800); }
     else if (type === 'victoire') son.jouer('victoire');
   }
 }
@@ -1488,9 +1505,9 @@ requestAnimationFrame(boucle);
 document.fonts?.ready.then(refaireSol); garder(); setTimeout(() => { if (amisPossibles() && (moi.amis.vu || moi.amis.l.length || moi.amis.attente.length)) amis.ouvrir(); montrerAmis(); }, 2500); // Tant qu'on n'a jamais ouvert « Mes amis », personne n'a notre code : le jeu ne se connecte à rien.
 let veille; const garderAllume = async () => { try { if (!veille || veille.released) veille = await navigator.wakeLock?.request('screen'); } catch { } };
 document.addEventListener('click', garderAllume);
-{ const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (ecran === 'bienvenue') { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } }
+{ const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (['bienvenue', 'nommer'].includes(ecran)) { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798587053';
+const VERSION = '1798587763';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

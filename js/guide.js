@@ -3,7 +3,7 @@ import { ZONES } from './monde.js';
 import { GADGETS, SURPRISES, FUNS, MODES, POINTS, MANCHES } from './regles.js';
 import { RARETES, PRIX_TICKET } from './boutique.js';
 import { XP, XP_PARTIE, NIVEAUX_MAX, VERSIONS, gongsDe } from './passe.js';
-import { DEFIS_PAR_JOUR, BONUS_DEFIS } from './defis.js';
+import { FAMILLES, DEFIS_PAR_JOUR, BONUS_DEFIS } from './defis.js';
 import { RECOMPENSES, SERIE_BOUCLIER, BOUCLIERS_MAX } from './quotidien.js';
 import { ROUE } from './roue.js';
 
@@ -65,7 +65,7 @@ export const GUIDE = [
     { l: [['Finir une partie', `${XP.partie} XP`], ['Jouer une manche', `${XP.manche} XP`], ['Tenir jusqu’au bout', `${XP.survie} XP`], ['Attraper quelqu’un', `${XP.prise} XP`]] },
     `Au plus ${XP_PARTIE} XP par partie. Le Pass normal coûte ${VERSIONS.normal.prix} Gongs, le premium ${VERSIONS.premium.prix}. Le premium donne 1,5 fois plus d’XP, sans limite.`, 'La rangée du bas est gratuite pour tout le monde.'] },
   { titre: 'Chaque jour', blocs: [
-    { l: [['Les défis', `${DEFIS_PAR_JOUR} nouveaux par jour. Si tu les réussis tous, tu gagnes ${BONUS_DEFIS.p} pièces en plus.`], ['Les cadeaux du jour', `${RECOMPENSES.length} cadeaux, un par partie finie.`], ['Les flammes', `Allume le feu chaque jour : tu gagnes une flamme. Toutes les ${SERIE_BOUCLIER} flammes, tu gagnes un bouclier, ${BOUCLIERS_MAX} au plus. Il protège ton feu si tu rates un jour. Sans bouclier, tu repars de zéro.`], ['Le ticket', 'Un ticket gratuit pour la roue.']] }] },
+    { l: [['Les défis', `${DEFIS_PAR_JOUR} nouveaux par jour, tirés d’une réserve de plus de mille. Si tu les réussis tous, tu gagnes ${BONUS_DEFIS.p} pièces en plus.`], ['Les cadeaux du jour', `${RECOMPENSES.length} cadeaux, un par partie finie.`], ['Les flammes', `Allume le feu chaque jour : tu gagnes une flamme. Toutes les ${SERIE_BOUCLIER} flammes, tu gagnes un bouclier, ${BOUCLIERS_MAX} au plus. Il protège ton feu si tu rates un jour. Sans bouclier, tu repars de zéro.`], ['Le ticket', 'Un ticket gratuit pour la roue.']] }, { t: 'Les maps des défis' }, { l: [['En plein air', FAMILLES.dehors.join(', ')], ['Étranges', FAMILLES.etrange.join(', ')], ['À l’intérieur', FAMILLES.dedans.join(', ')]] }] },
   { titre: 'Les fragments', blocs: [
     'L’horloge est cassée en six cristaux violets. Un nouveau arrive chaque semaine.',
     { n: ['Joue en Cache-cache ou en Horloge.', 'Un cristal est caché dans une des six manches.', 'Passe dessus : il est à toi.'] },
