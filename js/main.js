@@ -556,7 +556,7 @@ $('saisonCroix').addEventListener('click', () => $('saisonFiche').close()); $('s
 function montrerPasse() {
   montrerSaison();
   const xp = moi.passe.xp, n = niveauDe(xp), q = aPrendre(), fini = passFini(), reste = xp - xpPour(n), faut = xpDuNiveau(n + 1), part = reste / faut * 100;
-  $('passeEtat').textContent = `Saison ${SAISON}, niveau ${n}${fini ? '' : ` sur ${NIVEAUX_MAX}`}${q ? `. ${q} cadeau${q > 1 ? 'x' : ''} à prendre !` : ''}`; $('passeJauge').style.width = part + '%'; if (ecran !== 'nuits') return;
+  $('passeEtat').textContent = `Niveau ${n}${fini ? '' : ` sur ${NIVEAUX_MAX}`}`; $('passePoint').hidden = !q; $('passePoint').textContent = q; $('passe').setAttribute('aria-label', `Pass des Nuits, saison ${SAISON}, niveau ${n}${q ? `, ${q} cadeau${q > 1 ? 'x' : ''} à prendre` : ''}`); $('passeJauge').style.width = part + '%'; if (ecran !== 'nuits') return;
   const max = apres ? APRES.nombre : NIVEAUX_MAX, pages = max / PAR_PAGE, l = Array.from({ length: PAR_PAGE }, (_, i) => pageNuit * PAR_PAGE + i + 1);
   $('nuitsTitre').textContent = apres ? 'Après-pass' : 'Pass des Nuits'; $('nuitsTitre').dataset.saison = `Saison ${SAISON}`; $('xpNiveau').textContent = `Niveau ${n}`; $('xpJauge').style.width = part + '%'; $('xpReste').textContent = `${reste} / ${faut} XP`;
   $('rangHaut').hidden = apres; $('nuits').classList.toggle('apres', apres); $('rangHaut').replaceChildren(...(apres ? [] : l.map(k => caseLot('haut', k)))); $('rangBas').replaceChildren(...l.map(k => caseLot(apres ? 'apres' : 'bas', k)));
@@ -1411,7 +1411,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798560982';
+const VERSION = '1798563227';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

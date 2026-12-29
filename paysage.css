@@ -427,6 +427,19 @@ html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile'
 #versAmis,#versEclats{box-sizing:border-box;width:176px;justify-content:center}
 @media(orientation:landscape) and (max-width:740px){#versAmis,#versEclats{width:164px}}
 @media(min-width:900px) and (min-height:600px){#versAmis,#versEclats{width:244px}}
-/* Défis : l'image au-dessus du texte, pour que rien ne déborde quand la case est étroite. */
-#ongletJeu #versDefis{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px 8px;text-align:center}#ongletJeu #versDefis svg{width:clamp(26px,7.5vh,50px);height:clamp(26px,7.5vh,50px);flex:none}#ongletJeu #versDefis span{display:block;min-width:0;max-width:100%}
-@media(orientation:landscape) and (max-width:1100px){#ongletJeu #passe{padding-left:8px;padding-right:8px;gap:6px}#ongletJeu #passe svg{width:clamp(34px,6vw,60px);flex:none}#ongletJeu #passe span{font-size:clamp(19px,3.1vw,30px)}#ongletJeu #passe small{font-size:clamp(11px,1.6vw,15px)}#ongletJeu #versDefis small{font-size:clamp(11px,1.6vw,15px)}}
+/* Les quatre cases du bas : exactement la même longueur et la même hauteur, l'image en haut, le texte dessous. */
+@media(orientation:landscape){
+#ongletJeu{--case:clamp(108px,30vh,186px);grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important}
+#blocJouer{position:relative;align-self:stretch}
+#accueil :is(#passe,#versDefis,#versModes,#jouer){box-sizing:border-box;width:100%;height:var(--case);min-height:0;max-height:none;margin:0;align-self:stretch}
+#accueil :is(#passe,#versDefis){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.8vh,7px);padding:6px 8px 8px;text-align:center;font:400 clamp(20px,min(5.4vh,3vw),38px)/1 Ranchers,Impact,sans-serif}
+#accueil :is(#passe,#versDefis) svg{width:auto;height:clamp(32px,10vh,66px);flex:none}
+#accueil :is(#passe,#versDefis)>span{flex:none;display:block;width:100%;min-width:0}
+#accueil :is(#passe,#versDefis) small{display:block;margin-top:clamp(2px,.7vh,6px);font:600 clamp(12px,min(2.9vh,1.6vw),17px)/1.1 Cabin,sans-serif}
+#passe u{width:82%;margin:clamp(3px,.9vh,8px) auto 0;height:clamp(6px,1.4vh,10px)}
+#versModes{align-content:stretch;grid-template-rows:minmax(0,1fr) auto auto auto}#modeImage{height:auto;min-height:0}#modeImage svg{position:absolute;inset:0}
+#trouNoir{position:absolute;left:50%;bottom:calc(100% - 5px);transform:translateX(-50%);margin:0}
+}
+#passePoint{position:absolute;right:-7px;top:-9px;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:99px;background:var(--rouge);border:3px solid var(--encre);color:#fff;font:400 18px/1 Ranchers,Impact,sans-serif;font-style:normal}#passePoint[hidden]{display:none}
+#versModes b{font-size:clamp(15px,min(4.6vh,2.1vw),28px);white-space:nowrap}
+@media(orientation:landscape) and (max-width:740px){#versEclats{top:calc(max(12px,env(safe-area-inset-top)) + 102px);min-height:52px}}
