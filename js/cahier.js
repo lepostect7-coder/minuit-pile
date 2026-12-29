@@ -61,6 +61,7 @@ export function dessinerCahier(c, L, Ht, dpr, s, dessus) {
     c.save(); c.translate(o.x, o.y);
     if (quoi === 0) { if (o.secoue) c.rotate(Math.sin(t * 50) * .14 * o.secoue); if (o.haut && oeil && Math.abs(oeil.x - o.x) < 48 && oeil.y < o.y && oeil.y > o.y - 90) c.globalAlpha = .4; dessin(c, o.t, Math.round(o.x + o.y) % 97, s); }
     else if (quoi === 1) { c.globalAlpha = p1(o); if (o.objet >= 0) { dessin(c, OBJETS[o.objet], 11, s); if (o.moi) { c.fillStyle = '#d8463f'; c.font = '20px Ranchers, Impact, sans-serif'; c.fillText('moi', 0, -62); } } else bonhomme(c, o, t); }
+    else if (o.t === 'eclat') { c.translate(0, Math.sin(t * 3) * 3 - 6); c.rotate(Math.sin(t) * .3); c.fillStyle = '#ffd45e'; c.strokeStyle = '#1d3f8f'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 11); c.arc(0, 11, 24, -2.1, -1.04); c.closePath(); c.fill(); c.stroke(); }
     else if (o.t !== 'fumee') { if (o.t === 'boite') c.translate(0, Math.sin(t * 3 + o.id) * 3); if (o.t === 'reveil' && o.r < 4.5) c.rotate(Math.sin(t * 60) * .2); dessin(c, o.t, o.id * 5, s); }
     c.restore();
   }

@@ -7,8 +7,10 @@ import { BANNIERES } from './presentation.js';
 import { SURNOMS } from './surnoms.js';
 // Une tenue pour un skin : un seul numéro, skin * HAB + tenue. 128 tenues possibles.
 export const HAB = 128;
-const PRIX_BASE = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null), 70, 80, 60, 90, 100, 130, 120, 150, 140, 160, 200, 220, 190, 180, 210, 260, 280, 290, 270, 250, 500, 480, 490, 460, 470];
+const PRIX_BASE = [0, 100, 0, 0, 150, 50, 200, 0, 70, 120, 170, 220, 80, 140, 240, 270, ...Array(21).fill(null), 180, 200, 160, 230, 210, 260, 250, 130, 190, 220, 280, 240, 210, 270, 150, 170, null, 60, 80, 90, 70, 100, 120, 160, 150, 140, 130, 180, 200, 210, 190, 220, 260, 270, 250, 280, 290, 500, 480, 450, 460, 500, ...Array(10).fill(null), 70, 80, 60, 90, 100, 130, 120, 150, 140, 160, 200, 220, 190, 180, 210, 260, 280, 290, 270, 250, 500, 480, 490, 460, 470, null];
 // Les tenues du Pass, saison 1 : en boutique une fois la saison finie. Celles de l'après-pass (24 à 33, 79 à 88) : jamais.
+// La dernière tenue ne se vend jamais : il faut trouver les six morceaux de l'horloge.
+export const TENUE_ECLATS = 114;
 const TENUES_PASS = { 16: 220, 17: 220, 18: 220, 19: 220, 20: 280, 21: 280, 22: 280, 23: 280, 34: 450, 35: 450, 36: 500, 53: 500 };
 export const PRIX_TENUES = PRIX_BASE.map((p, t) => t in TENUES_PASS ? apresSaison(1, TENUES_PASS[t]) : p);
 // Les raretés. p : prix en pièces, g : prix en Gongs, k : la couleur. Plus rare veut dire plus travaillé, jamais plus fort.

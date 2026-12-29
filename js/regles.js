@@ -104,7 +104,7 @@ export const GADGETS = {
 export const TENUES = ['Classique', 'Roi', 'Pirate', 'Sorcier', 'Astronaute', 'Fantôme', 'En or', 'Père Noël', 'Cuistot', 'Cow-boy', 'Vampire', 'Robot', 'Abeille', 'Détective', 'Chevalier', 'Pharaon', 'Ninja', 'Fée', 'Disco', 'Samouraï', 'Pompier', 'Licorne', 'Démon', 'Roi de minuit',
   'Lune rouge', 'Lune verte', 'Lune rose', 'Lune de feu', 'Lune noire', 'Lune citron', 'Lune océan', 'Lune lavande', 'Lune de cuivre', 'Lune dorée', // De 24 à 33 : les variantes de Séléné.
   'Horloger', 'Somnambule', 'Comète', 'DJ', 'Plongeur', 'Jardinier', 'Boxeur', 'Chef de gare', 'Momie', 'Viking', 'Facteur', 'Apiculteur', 'Skateur', 'Gladiateur', 'Dompteur', 'Alpiniste', 'Justicier', 'Clown', 'Peintre', 'Marchand de sable', 'Écolier', 'Footballeur', 'Touriste', 'Maçon', 'Baigneur', 'Pêcheur', 'Magicien', 'Mousquetaire', 'Rockeur', 'Explorateur', 'Pilote', 'Savant fou', 'Aviateur', 'Chef d’orchestre', 'Dinosaure', 'Ange', 'Faucheur', 'Druide', 'Roi des glaces', 'Homme-orchestre', 'Voie lactée', 'Maître de l’orage', 'Automate', 'Néon', 'Soleil levant', 'Lune de givre', 'Lune sucrée', 'Lune fleurie', 'Lune d’orage', 'Lune de corail', 'Lune de cristal', 'Lune d’automne', 'Lune fantôme', 'Lune étoilée', 'Pleine lune',
-  'Boulanger', 'Livreur', 'Campeur', 'Tennis', 'Bibliothécaire', 'Archer', 'Karaté', 'Skieur', 'Photographe', 'Marchand de glaces', 'Espion', 'Cyborg', 'Alchimiste', 'Trappeur', 'Vedette', 'Empereur', 'Valkyrie', 'Dragonnier', 'Vapeur', 'Reine de cœur', 'Phénix', 'Gardien du temps', 'Supernova', 'Roi des abysses', 'Jardin suspendu']; // Données dès l'achat du Pass.
+  'Boulanger', 'Livreur', 'Campeur', 'Tennis', 'Bibliothécaire', 'Archer', 'Karaté', 'Skieur', 'Photographe', 'Marchand de glaces', 'Espion', 'Cyborg', 'Alchimiste', 'Trappeur', 'Vedette', 'Empereur', 'Valkyrie', 'Dragonnier', 'Vapeur', 'Reine de cœur', 'Phénix', 'Gardien du temps', 'Supernova', 'Roi des abysses', 'Jardin suspendu', 'Éclats du temps']; // Données dès l'achat du Pass.
 export const COURANT = 52, COMETE = 78;
 const NOMS_GADGETS = Object.keys(GADGETS), BOITES = 7, FUMEE = 135, POCHES = 2;
 // Une chose est-elle cachée par un nuage ? De tout près, on voit quand même.
@@ -141,7 +141,7 @@ export class Partie {
   constructor(graine = Date.now()) {
     this.r = hasard(graine); this.joueurs = []; this.manche = 0; this.tour = 0;
     this.phase = 'attente'; this.reste = 0; this.attend = 0; this.eqChasse = 0;
-    this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.choix = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1; this.arret = 0; this.arretPour = []; this.treize = false; this.nuits = 0; this.minuitFait = false; this.apres = false; this.chutes = 0; this.prochain = null; this.heure = estMinuit; this.mode = 'cache'; this.funs = [];
+    this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.choix = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1; this.arret = 0; this.arretPour = []; this.treize = false; this.nuits = 0; this.minuitFait = false; this.apres = false; this.chutes = 0; this.prochain = null; this.heure = estMinuit; this.mode = 'cache'; this.funs = []; this.eclats = false; this.mancheEclat = 0;
     this.monde = faireMonde(1);
   }
   // Deux joueurs du même nom : le second devient « Filou 2 ».
@@ -174,7 +174,7 @@ export class Partie {
   f(k) { return this.mode === 'fun' && this.funs.includes(k); }
   get pool() { return laZone(this.mode, this.funs); }
   // total : nombre de manches choisi par les joueurs. 0 = sans fin.
-  nouveauMatch(garder = false) { if (!garder) { this.minuitFait = false; this.nuits = 0; this.chutes = 0; this.prochain = null; } this.podium = null; this.joueurs.forEach(j => { if (!garder) { j.score = 0; j.st = [0, 0, 0, 0]; } j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); this.sac = this.sac.filter(i => this.pool.includes(i)); if (this.suivante !== null && !this.pool.includes(this.suivante)) this.suivante = null; if (!this.manche && this.mode === 'cache') { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = OUVERTES.filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.presente = !this.sansIntro; this.nouvelleManche(); }
+  nouveauMatch(garder = false) { if (!garder) { this.minuitFait = false; this.nuits = 0; this.chutes = 0; this.prochain = null; } this.podium = null; this.joueurs.forEach(j => { if (!garder) { j.score = 0; j.st = [0, 0, 0, 0]; } j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); this.sac = this.sac.filter(i => this.pool.includes(i)); if (this.suivante !== null && !this.pool.includes(this.suivante)) this.suivante = null; if (!this.manche && this.mode === 'cache') { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = OUVERTES.filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.mancheEclat = 1 + Math.floor(this.r() * MANCHES); this.presente = !this.sansIntro; this.nouvelleManche(); }
   // On pioche les zones au hasard, sans remise. Quand toutes sont passées, on remélange et ça repart, sans fin.
   tirer() {
     if (!this.sac.length) { this.sac = [...this.pool]; for (let i = this.sac.length - 1; i > 0; i--) { const k = Math.floor(this.r() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } if (this.sac.at(-1) === this.zone) this.sac.unshift(this.sac.pop()); }
@@ -197,6 +197,8 @@ export class Partie {
       j.dir = a;
     });
     for (let k = 0; k < BOITES * W / 36; k++) this.boite();
+    // Un morceau d'horloge, caché dans une seule manche de la partie. Chaque joueur peut le ramasser une fois.
+    if (!neuf && this.eclats && this.mode !== 'fun' && this.manche === this.mancheEclat) { const [x, y] = this.caseLoin(this.joueurs, 420); this.poser('eclat', x, y, 9999); this.choses.at(-1).pris = []; }
     if (this.a('portails')) for (let k = 0; k < 6; k++) { const c = this.choses.filter(q => q.t === 'portail'), [x, y] = this.caseLoin(c, 240); this.poser('portail', x, y, 9999, k >> 1); }
     if (!this.presente) this.dire('debut', 0, 0, neuf ? 1 : 0); this.presente = false;
   }
@@ -214,6 +216,7 @@ export class Partie {
       if ((c.r -= dt) <= 0) { this.choses = this.choses.filter(q => q !== c); if (c.t === 'comete') this.impact(c); if (c.t === 'attente') this.boite(); continue; }
       if (c.t === 'reveil') { c.bip -= dt; if (c.r < 5 && c.bip <= 0) { c.bip = .45; this.dire('sonnerie', c.x, c.y); if (!c.vu) { c.vu = 1; for (const q of this.joueurs) if (q.vivant && q.eq !== c.eq && Math.hypot(q.x - c.x, q.y - c.y) < 300) this.dire('echo', q.x, q.y, c.eq); } } continue; }
       if (c.t === 'fumee' || c.t === 'attente' || c.t === 'comete') continue;
+      if (c.t === 'eclat') { for (const j of this.joueurs) if (j.vivant && !j.bot && !c.pris.includes(j.id) && Math.hypot(j.x - c.x, j.y - c.y) < 40) { c.pris.push(j.id); this.dire('eclat', c.x, c.y, j.id); } continue; }
       if (c.t === 'portail') {
         for (const j of this.joueurs) if (j.vivant && !(j.portail > this.temps) && Math.hypot(j.x - c.x, j.y - c.y) < 24) { const s = this.choses.find(q => q !== c && q.t === 'portail' && q.eq === c.eq); if (!s) continue; this.dire('portail', c.x, c.y, j.id); [j.x, j.y] = this.placeLibre(s.x, s.y); this.dire('portail', j.x, j.y, j.id); j.portail = this.temps + 1.8; }
         continue;
