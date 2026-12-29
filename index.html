@@ -32,14 +32,14 @@
   <button class="coin gauche" data-onglet="Test">Test</button>
   <button class="coin droite rond" id="versMenu" aria-label="Menu"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button>
   <button id="versAmis"><svg viewBox="0 0 48 36" aria-hidden="true"><g stroke="#1d1a1c" stroke-width="3" stroke-linejoin="round"><circle cx="33" cy="11" r="7.500" fill="#ffd95e"/><path d="M20 34c0-9 5-13 13-13s13 4 13 13z" fill="#ffd95e"/><circle cx="16" cy="12" r="8.500" fill="#fffaf0"/><path d="M2 34c0-10 6-14 14-14s14 4 14 14z" fill="#fffaf0"/></g></svg>Mes amis<b id="amisPoint" hidden></b></button>
-  <button id="versEclats"><canvas id="eclatsPetit" width="132" height="132"></canvas><b id="eclatsNb"></b></button>
+  <button id="versEclats"><canvas id="eclatsPetit" width="132" height="150" aria-hidden="true"></canvas><span>Fragments<b id="eclatsNb"></b><u id="eclatsPoints" aria-hidden="true"></u></span></button>
   <div class="bourse"><svg role="img" aria-label="Tes pièces"><use href="#piece"/></svg><b>0</b><svg class="g" role="img" aria-label="Tes Gongs"><use href="#gong"/></svg><i id="mesGongs">0</i><svg class="g t" role="img" aria-label="Tes tickets"><use href="#ticket"/></svg><i id="mesTickets">0</i></div>
   <div class="titre"><h1>12 heures pile</h1><p class="accroche">Cache-toi bien. Le chasseur arrive !</p></div>
   <div class="bloc">
     <div class="onglet" id="ongletJeu" role="tabpanel">
       <div id="rangee"><button class="petit" id="versRoue"><svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#17131c" stroke-width="4" stroke-linejoin="round"><circle cx="32" cy="36" r="24" fill="#ffd95e"/><path d="M32 36V12A24 24 0 0 1 53 24zM32 36l21 12a24 24 0 0 1-21 12zM32 36L11 48A24 24 0 0 1 11 24z" fill="#d15fd3"/><path d="M24 3h16l-8 14z" fill="#e2503f"/></g></svg>La roue<i id="rouePoint" hidden>1</i></button><button class="petit" id="versFeu" aria-label="Tes flammes"><canvas id="feuPetit" width="60" height="72"></canvas><b id="feuNombre">0</b></button></div>
-      <button id="trouNoir" hidden><i aria-hidden="true"></i>Trou noir</button>
-      <div id="blocJouer"><button id="versModes" aria-label="Choisir le mode"><small>Mode</small><b id="modeNom"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gros" id="jouer">Jouer</button></div>
+      <button id="versModes"><span id="modeImage" aria-hidden="true"></span><small>Mode de jeu</small><b id="modeNom"></b><em id="modeDetail"></em></button>
+      <div id="blocJouer"><button id="trouNoir" hidden><i aria-hidden="true"></i>Trou noir</button><button class="gros" id="jouer">Jouer</button></div>
       <button id="passe"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M43 6a26 26 0 1 0 24 37A22 22 0 0 1 43 6z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M24 24c-3 6-3 13 1 19" fill="none" stroke="#fff6d2" stroke-width="4" stroke-linecap="round"/><path d="M62 8v10M57 13h10M74 25v6M71 28h6" stroke="#f7ecce" stroke-width="3.5" stroke-linecap="round"/></svg><span>Pass des Nuits<small id="passeEtat"></small><u><i id="passeJauge"></i></u></span></button>
       <button id="versDefis"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v44l-18 9-18-9z" fill="#ffd95e" stroke="#17131c" stroke-width="4" stroke-linejoin="round"/><path d="M22 27l8 8 14-15" fill="none" stroke="#17131c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Défis<small id="defisEtat"></small></span><i id="defisPoint" hidden></i></button>
     </div>
@@ -81,8 +81,9 @@
 </section>
 
 <section id="eclats" class="ecran" hidden>
-  <header><button class="petit" data-va="accueil">Retour</button><h2>Le secret de l’horloge</h2><b></b></header>
-  <div id="eclatsPage"><canvas id="eclatsGrand" width="640" height="640" aria-hidden="true"></canvas><ol id="eclatsListe"></ol><div id="eclatsLot"><canvas id="eclatsTenue" width="288" height="324" aria-hidden="true"></canvas><p id="eclatsTexte"></p></div></div>
+  <header><button class="petit" data-va="accueil">Retour</button><h2>Les fragments de l’horloge</h2><b id="eclatsCompte"></b></header>
+  <div id="eclatsPage"><canvas id="eclatsGrand" width="640" height="640" aria-hidden="true"></canvas><ol id="eclatsListe"></ol><div id="eclatsLot"><canvas id="eclatsTenue" width="288" height="324" aria-hidden="true"></canvas><b>Éclats du temps</b><p id="eclatsTexte"></p></div></div>
+  <ol id="eclatsAide"><li><b>1</b>Joue une partie, en Cache-cache ou en Horloge.</li><li><b>2</b>Cherche le cristal violet, caché dans une des six manches.</li><li><b>3</b>Passe dessus : il est à toi. Un nouveau arrive chaque semaine.</li></ol>
 </section>
 <section id="modes" class="ecran" hidden>
   <header><button class="petit" id="modesRetour">Retour</button><h2>Choisis ton mode</h2><b></b></header>
