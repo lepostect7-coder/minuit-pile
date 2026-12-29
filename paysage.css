@@ -244,7 +244,7 @@
 #feuEssai{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:auto}#feuEssai[hidden]{display:none}
 
 /* Le ralenti, minuit et le treizième coup : deux bandes noires, un titre, et plus aucun bouton. */
-#jeu[data-film=oui] :is(#haut,#plan,#pause,#stick,.action,#fige,#annonce,#zoom,#regarde,#plus,#carton,#depart){visibility:hidden}
+#jeu[data-film=oui] :is(#haut,#plan,#pause,#stick,.action,#fige,#annonce,#zoom,#regarde,#plus,#carton,#depart,#approche){visibility:hidden}
 #film{position:absolute;inset:0;z-index:6;overflow:hidden}#film[hidden]{display:none}
 #film>i{position:absolute;left:0;right:0;height:11%;background:#0a0708;animation:bandeH .3s both}#film>i:first-child{top:0}#film>i+i{bottom:0;animation-name:bandeB}
 @keyframes bandeH{from{transform:translateY(-100%)}}@keyframes bandeB{from{transform:translateY(100%)}}
@@ -252,7 +252,26 @@
 #film p[data-la=oui]>*{animation:tombe .34s cubic-bezier(.2,1.5,.4,1) both}#film p[data-la=oui] span{animation-delay:.5s}@keyframes tombe{from{opacity:0;transform:translateY(-22px) rotate(-3deg)}}
 #film small{font:700 15px/1.2 Cabin,sans-serif;color:var(--jaune,#ffd45e)}#film b{font:400 clamp(30px,6.4vw,58px)/1.05 Ranchers,Impact,sans-serif;max-width:18em}#film span{font:italic 600 clamp(15px,2.2vw,20px)/1.3 Cabin,sans-serif}
 #film small:empty,#film b:empty,#film span:empty{display:none}#film em{position:absolute;right:16px;top:3.4%;font:600 13px/1 Cabin,sans-serif;color:#cfc4ae}#film em[hidden]{display:none}
-#film[data-genre=minuit] p{bottom:auto;top:15%}
+#film[data-genre=minuit] p{bottom:12.5%;padding:0 5vw}
+#film[data-genre=minuit] p::before{content:'';position:absolute;z-index:-1;inset:-46px 0 -60px;background:linear-gradient(transparent,rgba(6,2,10,.8) 34%,rgba(6,2,10,.88));opacity:0}
+#film[data-genre=minuit] p[data-genre=regle]::before,#film[data-genre=minuit] p[data-genre^=nom]::before{opacity:1}#film[data-genre=minuit] p[data-genre=compte]::before,#film[data-genre=minuit] p[data-genre=murmure]::before{opacity:.55}
+#film[data-genre=minuit] b{font-size:clamp(38px,7.4vw,86px);text-shadow:0 4px 0 #1d0710,0 0 22px #000}
+#film[data-genre=minuit] small{font:700 clamp(17px,2.5vw,27px)/1.2 Cabin,sans-serif}
+#film[data-genre=minuit] span{font:600 clamp(17px,2.4vw,26px)/1.3 Cabin,sans-serif;max-width:34em}
+#film[data-genre=minuit] p[data-genre=titre]{bottom:auto;top:50%;transform:translateY(-50%)}
+#film[data-genre=minuit] p[data-genre=titre] b{font-size:clamp(46px,10vw,120px)}
+#film[data-genre=minuit] p[data-genre=compte] b{font-size:clamp(60px,min(13vw,24vh),150px);color:#ffd45e;-webkit-text-stroke:2px #1d0710;paint-order:stroke fill}
+#film[data-genre=minuit] p[data-genre='nom rouge'] b{color:#ff5a4a;font-size:clamp(52px,11vw,130px)}
+#film[data-genre=minuit] p[data-genre=murmure] b{color:#ffe2b0;letter-spacing:.04em;animation:murmure 2.2s both}
+@keyframes murmure{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:.04em}}
+#film em.sur{font-size:17px;color:#ffd45e}
+#approche{position:absolute;left:0;right:0;top:max(19%,96px);z-index:5;pointer-events:none;display:grid;justify-items:center;text-align:center;color:#fff6da;text-shadow:0 3px 0 #1d0710,0 0 16px #000}
+#approche[hidden]{display:none}
+#jeu.alerte #annonce{top:56%}
+#approche small{font:700 clamp(18px,2.6vw,27px)/1.2 Cabin,sans-serif}
+#approche b{font:400 clamp(64px,19vh,150px)/1 Ranchers,Impact,sans-serif;color:#ff5a4a}
+#approche b.la{animation:battre .9s both}
+@keyframes battre{0%{transform:scale(1.7);opacity:0}22%{transform:scale(1);opacity:1}40%{transform:scale(1.12)}60%,100%{transform:scale(1);opacity:.9}}
 #coup12{position:absolute;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);font:400 74px/1 Ranchers,Impact,sans-serif;color:#ffd45e;-webkit-text-stroke:7px #1d1a1c;paint-order:stroke fill;opacity:0;pointer-events:none;z-index:4}
 #coup12.la{animation:coup .46s both}@keyframes coup{0%{opacity:0;transform:translateX(-50%) scale(1.9)}22%,70%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.96)}}
 #film[data-genre=treize]{background:radial-gradient(circle,rgba(120,8,18,.12) 20%,rgba(70,4,10,.86));animation:rougit .5s both}@keyframes rougit{from{background-color:#fff}}#film[data-genre=treize] p{bottom:auto;top:50%;transform:translateY(-50%)}#film[data-genre=treize] b{font-size:clamp(74px,17vw,150px);color:#ff5a4a}#film[data-genre=treize] span{font:400 clamp(24px,4.4vw,38px)/1.1 Ranchers,Impact,sans-serif}
@@ -353,7 +372,7 @@ html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile'
 #emotes{z-index:7}#emoteMot{margin:0 0 6px;text-align:center;font:700 clamp(15px,3.6vh,24px)/1.1 Cabin,sans-serif;color:#ffd95e}#emotes button,#finEmotes button{touch-action:manipulation}#emotes button.la,#finEmotes button.la{animation:sautS .35s}@media(min-width:1000px) and (min-height:600px){#emotes button,#finEmotes button{min-height:64px;font-size:22px;padding:10px 24px}}
 #fin[data-danse=oui]:not([data-etape=stats]) #finEmotes:not(:empty){position:absolute;left:12px;right:12px;bottom:calc(12px + var(--b));display:flex;justify-content:safe center;gap:8px;overflow-x:auto;z-index:3}
 /* Le trou noir approche : la lumière saute. */
-#jeu.alerte::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,#2a0418d9 100%);animation:gresille 1.1s infinite steps(1)}@keyframes gresille{0%{opacity:.5}12%{opacity:1}18%{opacity:.35}30%{opacity:.9}52%{opacity:.6}60%{opacity:1}66%{opacity:.4}84%{opacity:.95}}
+#jeu.alerte::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,rgb(8 2 14/calc(var(--approche,0)*.42)) calc(44% - var(--approche,0)*30%),rgb(22 2 16/calc(.5 + var(--approche,0)*.48)) 100%);animation:gresille 1.1s infinite steps(1)}@keyframes gresille{0%{opacity:.5}12%{opacity:1}18%{opacity:.35}30%{opacity:.9}52%{opacity:.6}60%{opacity:1}66%{opacity:.4}84%{opacity:.95}}
 
 /* Les dates de la saison, tout en bas du Pass, et le petit bouton d'infos. */
 #saisonBas{position:absolute;left:0;right:0;bottom:max(5px,var(--b));z-index:2;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;pointer-events:none}#saisonDates{font:600 clamp(11px,2.9vh,17px)/1.2 Cabin,sans-serif;color:#dfe6ff;text-shadow:0 1px 0 #10142f}

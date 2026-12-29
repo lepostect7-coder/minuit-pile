@@ -1,6 +1,6 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
 import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
-import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, MINUIT, TROU, VITE, MANCHES, CEREMONIE, pointChute } from './regles.js';
+import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, TROU, dureeFilm, instant, MANCHES, CEREMONIE, pointChute } from './regles.js';
 import { SMILEYS, dessinSmiley } from './smileys.js';
 import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
@@ -1006,10 +1006,10 @@ function sursaut() { choc = 1; if (son.reglages.sursauts === false) { annoncer('
 function tableau(je, chasse) {
   // Entre deux messages de l'hôte, chaque appareil continue le décompte tout seul.
   const passe = mode === 'invite' ? Math.min(3, (performance.now() - recu) / 1000) : 0, s = Math.max(0, Math.ceil(vue.reste - passe)), role = !je ? 'Spectateur' : !je.vivant ? 'Attrapé' : vue.treize ? (chasse ? 'Attrape le chasseur !' : 'Cours !') : chasse ? 'Tu chasses' : 'Cache-toi', pv = je && PERSOS[je.perso][chasse ? 'chasse' : 'proie'][1];
-  coupsDeMinuit(passe); const cle = [vue.phase, vue.treize, s, role, pv, vue.votes, vue.manche].join();
+  coupsDeMinuit(passe); const cle = [vue.phase, vue.treize, s, role, pv, vue.votes, vue.manche, vue.apres].join();
   if (cle !== cleHaut) {
-    cleHaut = cle; $('role').textContent = role; $('role').className = chasse && je?.vivant ? 'chasse' : ''; $('chrono').textContent = vue.phase === 'match' ? '' : s; $('quoi').textContent = { cache: 'avant la chasse', chasse: vue.treize ? (chasse ? 'pour l’attraper' : 'à tenir') : 'avant minuit', minuit: '', fin: 'avant la manche suivante' }[vue.phase] || ''; $('chrono').className = vue.phase === 'chasse' && s <= 8 ? 'vite' : '';
-    $('scores').textContent = vue.votes[0] ? `${vue.votes[0]} vote sur ${vue.votes[1]} pour arrêter` : ''; $('manche').textContent = `Manche ${vue.manche}${vue.total ? ' sur ' + vue.total : ''}`; $('jeu').classList.toggle('proie', !chasse); $('pouvoir').lastElementChild.textContent = pv || ''; $('pouvoir').classList.toggle('long', (pv || '').length > 9); $('yeux').querySelector('strong').textContent = s; $('jeu').classList.toggle('chasse', chasse);
+    cleHaut = cle; $('role').textContent = role; $('role').className = chasse && je?.vivant ? 'chasse' : ''; $('chrono').textContent = vue.phase === 'match' ? '' : s; $('quoi').textContent = { cache: vue.apres ? (chasse ? 'avant de chercher' : 'pour te cacher') : 'avant la chasse', chasse: vue.treize ? (chasse ? 'pour l’attraper' : 'à tenir') : vue.apres ? (chasse ? 'pour les trouver' : 'à tenir') : 'avant minuit', minuit: '', fin: 'avant la manche suivante' }[vue.phase] || ''; $('chrono').className = vue.phase === 'chasse' && s <= 8 ? 'vite' : '';
+    $('scores').textContent = vue.votes[0] ? `${vue.votes[0]} vote sur ${vue.votes[1]} pour arrêter` : ''; $('manche').textContent = `Manche ${vue.manche}${vue.total ? ' sur ' + vue.total : ''}${vue.apres ? ' · trou noir' : ''}`; $('jeu').classList.toggle('proie', !chasse); $('pouvoir').lastElementChild.textContent = pv || ''; $('pouvoir').classList.toggle('long', (pv || '').length > 9); $('yeux').querySelector('strong').textContent = s; $('jeu').classList.toggle('chasse', chasse);
   }
   { const n = vue.phase === 'cache' ? Math.ceil(vue.attend - (vue.attend ? passe : 0)) : 0, d = $('depart'); if (d.textContent !== String(n)) { d.textContent = n; d.hidden = n <= 0; if (n > 0 && n <= 3) { son.jouer('tic', 1); d.classList.remove('la'); void d.offsetWidth; d.classList.add('la'); } } } $('yeux').hidden = !(vue.phase === 'cache' && chasse && !vue.attend); $('pouvoir').firstElementChild.style.height = (je ? je.cd / (regle('turbo') ? 4 : recharge(je.perso, je.eq === vue.eqChasse)) * 100 : 100) + '%';
   const fig = !!je?.vivant && vue.phase === 'chasse' && je.fige > .05; if (fig === $('fige').hidden) $('fige').hidden = !fig; if (fig) $('fige').textContent = je.fige > .9 ? 'La cloche te sonne…' : 'Étourdi…';
@@ -1019,7 +1019,8 @@ function tableau(je, chasse) {
   // Deux gadgets en poche et une boîte sous le nez : on dit pourquoi ça ne marche pas.
   if (gad.length > 1 && performance.now() > plein && vue.choses.some(c => c.t === 'boite' && Math.hypot(c.x - je.x, c.y - je.y) < 46)) { plein = performance.now() + 2500; effets.push({ type: 'mot', x: je.x, y: je.y, a: 'Poches pleines', age: 0, duree: 1.2 }); son.jouer('vide'); }
   // Quelques secondes avant le trou noir : tout grésille.
-  if ($('jeu').classList.contains('alerte') !== vue.alerte) { $('jeu').classList.toggle('alerte', vue.alerte); if (vue.alerte) { son.jouer('alarme'); annoncer(vue.chutes ? 'Il revient…' : 'Quelque chose approche…'); } }
+  if ($('jeu').classList.contains('alerte') !== vue.alerte) { $('jeu').classList.toggle('alerte', vue.alerte); if (vue.alerte) { son.jouer('alarme'); $('approche').firstElementChild.textContent = vue.chutes ? 'Il revient dans' : 'Le trou noir s’ouvre dans'; } $('approche').hidden = !vue.alerte; }
+  if (vue.alerte) { const n = Math.max(1, Math.ceil(vue.reste - passe - TROU)), b = $('approche').lastElementChild; if (b.textContent !== String(n)) { b.textContent = n; $('jeu').style.setProperty('--approche', Math.min(1, (7 - n) / 6)); son.jouer('coeur'); if (n < 4) { son.jouer('coupH', .7); choc = Math.max(choc, .25); } b.classList.remove('la'); void b.offsetWidth; b.classList.add('la'); } }
   if (vue.phase === 'chasse' && (s > 5 || vue.treize) && s <= 8 && s !== ticAvant && s > 0) son.jouer('tic', s <= 3 ? 1 : .6); ticAvant = s;
 }
 
@@ -1108,13 +1109,13 @@ function dessinerPartie(t, dt) {
 
 // --- Les moments où tout s'arrête ---------------------------------------
 let film = null, nuit = null;
-function ouvrirFilm(genre, t, plus = {}) { film = { genre, t, fait: new Set(), ...plus }; $('jeu').dataset.film = 'oui'; const f = $('film'); f.dataset.genre = genre; f.hidden = false; ecrire('', '', ''); $('filmPasser').hidden = mode !== 'solo' || genre === 'treize'; lacher(); }
+function ouvrirFilm(genre, t, plus = {}) { film = { genre, t, fait: new Set(), ...plus }; $('jeu').dataset.film = 'oui'; const f = $('film'); f.dataset.genre = genre; f.hidden = false; ecrire('', '', ''); $('filmPasser').hidden = mode !== 'solo' || genre === 'treize'; $('filmPasser').textContent = genre === 'minuit' ? '' : 'Touche l’écran pour passer'; $('filmPasser').classList.remove('sur'); f.querySelector('p').dataset.genre = ''; lacher(); }
 function finFilm() { film = null; $('reagir').hidden = $('smileys').hidden = true; $('reactions').replaceChildren(); $('jeu').dataset.film = ''; $('film').hidden = true; }
 function ecrire(a, b, c) { const p = $('film').querySelector('p'); [a, b, c].forEach((x, i) => { p.children[i].textContent = x; }); p.dataset.la = ''; void p.offsetWidth; p.dataset.la = 'oui'; }
 // Le temps écoulé dans la scène. Chez l'hôte, c'est celui de la partie ; un invité compte tout seul, pour que l'image ne saccade pas.
 const passe2 = (t, total, r) => mode === 'invite' ? (t - film.t) * (film.v || 1) : total - r;
 const une = (cle, oui, f) => { if (oui && !film.fait.has(cle)) { film.fait.add(cle); f(); } };
-$('film').addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !== 'solo' || !partie || !film || performance.now() / 1000 - film.t < .6) return; if (film.genre === 'ralenti') partie.arret = .001; else if (film.genre === 'minuit') partie.reste = .001; });
+$('film').addEventListener('pointerdown', e => { e.stopPropagation(); if (mode !== 'solo' || !partie || !film || performance.now() / 1000 - film.t < .6) return; if (film.genre === 'ralenti') partie.arret = .001; else if (film.genre === 'minuit') { const n = performance.now(); if (n - (film.touche || 0) < 2200 && n - film.touche > 250) partie.reste = .001; else { film.touche = n; const q = $('filmPasser'); q.textContent = 'Touche encore une fois pour passer'; q.classList.add('sur'); } } });
 // Les cinq secondes après une capture : la scène rejouée de côté, des rires, et un titre. Ces rires-là ne rapportent rien.
 function dessinerRalenti(t, je, dt) {
   const [ia, ib] = vue.arret.qui, a = parId(ia), b = parId(ib); if (!a || !b) return; const n = vue.graine % 9973 + vue.manche * 7 + b.score + Math.round(b.x);
@@ -1152,16 +1153,46 @@ function silence(t, je) {
   une('roles', u > 2.2, () => { const p = $('film').querySelector('p'); p.children[2].textContent = !je?.vivant ? 'Les cachés chassent le chasseur !' : je.eq === vue.eqChasse ? 'Tu as la lampe. Attrape-le !' : 'Ils ont la lampe. Cours !'; });
 }
 // Minuit pour de vrai : le trou noir, l'espace, l'horloge, la chute.
-function dessinerMinuit(t, dt) {
-  if (!nuit) { const g = vue.prochaine; nuit = { ancien: monde, neuf: partie?.prochain || faireMonde(g), v: vue.chutes > 1 ? VITE : 1, n: vue.chutes }; nuit.t = t - Math.max(0, MINUIT - vue.reste) / nuit.v; cadrer(nuit.neuf.zone); nuit.sol = vue.joueurs.map((j, i) => pointChute(nuit.neuf, i, vue.joueurs.length)); { const l = vue.joueurs, i = l.findIndex(j => j.id === monId && j.vivant), k = l.findIndex(j => j.id === regarder(parId(monId))?.id && j.vivant); nuit.moi = i >= 0 ? i : k >= 0 ? k : Math.max(0, l.findIndex(j => j.vivant)); } cadrer(monde.zone); ouvrirFilm('minuit', nuit.t, { v: nuit.v }); son.tendre(0); son.musique('abime'); son.danger(0); $('scene3d').style.visibility = ''; }
-  const u = passe2(t, MINUIT, vue.reste), A = ACTES; une('0', u > .1, () => { son.jouer('gong'); son.jouer('trou'); ecrire('', new Date().getHours() >= 6 && new Date().getHours() < 18 ? 'Il est midi' : 'Il est minuit', nuit.n > 1 ? ENCORE[nuit.n % ENCORE.length] : '12 heures pile. Pour de vrai.'); }); son.tendre(Math.max(0, Math.min(1, u / A.implose))); une('1', u > 4.2, () => ecrire('', '', '')); une('yeux', u > A.yeux, () => { son.jouer('yeux'); ecrire('', nuit.n > 1 ? 'Il t’attendait' : 'Il t’a vu', ''); }); une('yeux2', u > A.yeux + 2.6, () => ecrire('', '', '')); une('calme', u > A.implose - .1, () => son.musique('silence')); une('chutem', u > A.chute, () => { son.tendre(1); son.musique('abime'); }); une('calme2', u > A.fin - .1, () => son.musique('silence')); une('2', u > A.implose, () => son.jouer('implose'));
-  A.coups.forEach((c, i) => une('c' + i, u > c, () => son.jouer('gong'))); une('3', u > A.chute, () => { son.jouer('chute'); ecrire('', '', ''); }); une('4', u > A.chute + 1.2, () => ecrire('Personne ne vient jamais ici', nuit.neuf.zone.nom, nuit.neuf.zone.consigne)); une('4b', u > A.pose - .5, () => ecrire('', '', '')); une('5', u > A.pose, () => { son.jouer('gong'); son.jouer('seisme'); }); une('6', u > A.fin, () => { son.jouer('impact'); son.jouer('paf', .7); });
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
-  const e = minuit3D(t, u, nuit.ancien, nuit.neuf, vue.joueurs, dt, nuit) || 0, blanc = e * .26; if (tonnerre() && t > (film.tonne || 0)) { film.tonne = t + .55; son.jouer('eclair', .35 + .4 * Math.random()); } if (blanc > .02) { ctx.globalAlpha = Math.min(1, blanc); ctx.fillStyle = '#fff6da'; ctx.fillRect(0, 0, toile.width, toile.height); ctx.globalAlpha = 1; }
-  // Les bords de l'image se ferment et battent, de plus en plus vite. Un éclair les efface.
-  { const k = u < A.implose ? Math.min(1, u / 5) : u < A.chute ? .55 : Math.max(0, 1 - (u - A.chute) / (A.fin - A.chute)), f = 1 + Math.min(2.2, u * .22), b = Math.max(0, Math.sin(u * f * 3)) ** 6, W1 = toile.width, H1 = toile.height, R1 = Math.hypot(W1, H1) / 2, g = ctx.createRadialGradient(W1 / 2, H1 / 2, R1 * (.52 - .1 * b), W1 / 2, H1 / 2, R1); g.addColorStop(0, 'rgba(12,2,20,0)'); g.addColorStop(.6, `rgba(26,3,24,${.5 * k})`); g.addColorStop(1, `rgba(${40 + 60 * b | 0},2,16,${.92 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W1, H1); }
+// Le film du trou noir. Un seul message à la fois, toujours au même endroit, et avant la chute : qui cherche, et combien de temps.
+const COMPTE = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'], quand = i => ACTES.compte + 5.6 * (i / 11) ** .8;
+function debutNuit(t) {
+  const l = vue.joueurs, neuf = partie?.prochain || faireMonde(vue.prochaine), i = l.findIndex(j => j.id === monId && j.vivant), k = l.findIndex(j => j.id === regarder(parId(monId))?.id && j.vivant), total = dureeFilm(vue.chutes);
+  nuit = { ancien: monde, neuf, n: vue.chutes, total, t: t - Math.max(0, total - vue.reste), moi: i >= 0 ? i : k >= 0 ? k : Math.max(0, l.findIndex(j => j.vivant)), chasseur: l.findIndex(j => j.eq === vue.eqChasse) };
+  cadrer(neuf.zone); nuit.sol = l.map((j, i) => pointChute(neuf, i, l.length)); cadrer(monde.zone);
+  const autres = l.map((j, i) => i).filter(i => l[i].vivant && i !== nuit.moi).sort((a, b) => (a === nuit.chasseur) - (b === nuit.chasseur)); if (autres.length > 3) autres.unshift(...autres.splice(vue.graine % autres.length)); nuit.cibles = [0, 1, 2].map(i => autres[Math.min(i, autres.length - 1)] ?? nuit.moi);
+  ouvrirFilm('minuit', nuit.t); son.tendre(0); son.musique('silence'); son.danger(0); $('scene3d').style.visibility = '';
 }
-const ENCORE = ['Il a encore faim.', 'Il revient te chercher.', 'Tu croyais que c’était fini ?', 'Il compte les joueurs.', 'Il ne dort jamais.'];
+function dessinerMinuit(t, dt) {
+  if (!nuit) debutNuit(t);
+  const u = instant(mode === 'invite' ? t - film.t : nuit.total - vue.reste, nuit.n), A = ACTES, l = vue.joueurs, moiJ = parId(monId), encore = nuit.n > 1, nom = i => l[i]?.nom || '', p = $('film').querySelector('p');
+  const dire = (genre, a, b, c) => { p.dataset.genre = genre; ecrire(a, b, c); }, rien = () => dire('', '', '', ''), midi = new Date().getHours() >= 6 && new Date().getHours() < 18;
+  // 1. Le noir. Deux yeux.
+  une('0', u > .05, () => { son.jouer('treize'); dire('titre', '', midi ? 'Il est midi pile' : 'Il est minuit pile', ''); });
+  une('noir', u > 1 && u < A.ouvre, () => { rien(); son.jouer('yeux'); }); une('noir2', u > 2.2 && u < A.ouvre, () => son.jouer('coeur'));
+  // 2. Il compte jusqu'à douze, et la map part avec.
+  une('ouvre', u > A.ouvre, () => { rien(); son.jouer('gong'); son.jouer('trou'); son.musique('abime'); }); son.tendre(u < A.noir ? Math.max(0, Math.min(1, (u - A.ouvre) / (A.face - A.ouvre))) : 1);
+  COMPTE.forEach((m, i) => une('n' + i, u > quand(i) && u < quand(i) + .6, () => { dire('compte', i ? '' : encore ? ENCORE[nuit.n % ENCORE.length] : 'Il compte jusqu’à douze', m, ''); son.jouer('tic', 1); son.jouer('coupH', .25 + i * .06); if (i > 8) son.jouer('coeur'); }));
+  // 3. Il cherche. Un par un.
+  une('cherche', u > A.vide, () => { rien(); son.jouer('yeux'); });
+  A.cherche.forEach((c, i) => une('q' + i, u > c && u < c + .8, () => { dire('nom', 'Il cherche', i && nuit.cibles[i] === nuit.cibles[i - 1] ? 'Qui d’autre ?' : `${nom(nuit.cibles[i])} ?`, ''); son.jouer('aiguille'); }));
+  une('trouve', u > A.trouve, () => { son.jouer('grince'); son.jouer('coeur'); dire('nom rouge', 'Il a trouvé', `${nom(nuit.moi)}.`, ''); });
+  // 4. Seul face à lui.
+  une('face', u > A.face, () => { rien(); son.jouer('yeux'); son.musique('silence'); }); [.5, 1.2, 1.8, 2.3, 2.7].forEach((d, i) => une('b' + i, u > A.face + d && u < A.noir, () => son.jouer('coeur')));
+  une('regard', u > A.face + .7, () => dire('murmure', '', nuit.moi === l.indexOf(moiJ) ? 'Je te vois.' : 'Je le vois.', '')); une('avale', u > A.noir - .75, () => son.jouer('aspire'));
+  // 5. Plus rien. Puis tout.
+  une('rien', u > A.noir, () => { rien(); son.musique('silence'); }); une('boum', u > A.implose, () => { son.jouer('sacre'); son.jouer('seisme'); });
+  // 6. Trois coups : où tu tombes, qui cherche, combien de temps.
+  const ch = l[nuit.chasseur], chasse = ch?.id === monId, perdu = moiJ && !moiJ.vivant, qui = chasse ? 'C’est toi qui cherches' : `${ch?.nom || 'Le chasseur'} cherche`, temps = perdu ? 'Toi, tu es déjà attrapé. Tu reviens à la manche suivante.' : chasse ? '12 secondes les yeux fermés, puis 30 pour les trouver.' : '12 secondes pour te cacher, puis 30 à tenir.';
+  A.coups.forEach((c, i) => une('c' + i, u > c, () => { son.jouer('gong'); if (encore) { if (i === 1) dire('regle', '', qui, temps); } else if (!i) dire('regle', 'La manche n’est pas finie', 'Elle continue chez lui', ''); else if (i === 1) dire('regle', 'Dans le trou noir', qui, ''); else if (perdu) dire('regle', 'Tu es déjà attrapé', 'Regarde qui s’en sort', 'Tu reviens à la manche suivante.'); else dire('regle', chasse ? '12 secondes les yeux fermés' : '12 secondes pour te cacher', chasse ? '30 secondes pour les trouver' : '30 secondes à tenir', ''); }));
+  // 7. La chute.
+  une('chute', u > A.chute, () => { son.tendre(1); son.musique('abime'); son.jouer('chute'); rien(); }); une('lieu', u > A.chute + .7, () => dire('regle', 'Personne ne vient jamais ici', nuit.neuf.zone.nom, nuit.neuf.zone.consigne)); une('lieu2', u > A.pose - .2, rien);
+  une('pose', u > A.pose, () => { son.jouer('gong'); son.jouer('seisme'); }); une('fin', u > A.fin, () => { son.musique('silence'); son.jouer('impact'); son.jouer('paf', .7); });
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
+  const e = minuit3D(t, u, nuit.ancien, nuit.neuf, vue.joueurs, dt, nuit) || 0, blanc = u >= A.implose && u < A.implose + 1.1 ? (1 - (u - A.implose) / 1.1) ** 2 : e * .22; if (tonnerre() && t > (film.tonne || 0)) { film.tonne = t + .55; son.jouer('eclair', .35 + .4 * Math.random()); } if (blanc > .02) { ctx.globalAlpha = Math.min(1, blanc); ctx.fillStyle = '#fff6da'; ctx.fillRect(0, 0, toile.width, toile.height); ctx.globalAlpha = 1; }
+  // Les bords de l'image se ferment et battent, de plus en plus vite. Un éclair les efface.
+  if (u > A.ouvre && u < A.noir || u > A.implose) { const k = u < A.noir ? Math.min(1, .3 + (u - A.ouvre) / 6) : u < A.chute ? .5 : Math.max(0, 1 - (u - A.chute) / (A.fin - A.chute)), f = 1 + Math.min(1.4, u * .12), b = Math.max(0, Math.sin(u * f * 3)) ** 6, W1 = toile.width, H1 = toile.height, R1 = Math.hypot(W1, H1) / 2, g = ctx.createRadialGradient(W1 / 2, H1 / 2, R1 * (.52 - .1 * b), W1 / 2, H1 / 2, R1); g.addColorStop(0, 'rgba(12,2,20,0)'); g.addColorStop(.6, `rgba(26,3,24,${.5 * k})`); g.addColorStop(1, `rgba(${40 + 60 * b | 0},2,16,${.92 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W1, H1); }
+}
+const ENCORE = ['Il a encore faim', 'Il revient te chercher', 'Tu croyais que c’était fini ?', 'Il recompte les joueurs', 'Il ne dort jamais'];
 function sortirDeLaNuit() { nuit = null; finFilm(); finNuit(); son.musique('partie'); }
 // --- Les personnages parlent : une bulle au-dessus de la tête, et une petite voix qui baragouine.
 let bulles = [];
@@ -1171,7 +1202,7 @@ function debutBulles() { viderBulles(); }
 function viderBulles() { for (const b of bulles) b.el?.remove(); bulles = []; }
 let parleManche = '';
 function placerBulles(t) {
-  const cle = vue.graine + '/' + vue.manche; if (vue.phase === 'cache' && vue.attend && vue.attend <= PRET && parleManche !== cle) {
+  const cle = vue.graine + '/' + vue.manche; if (vue.phase === 'cache' && vue.attend && vue.attend <= PRET && !vue.apres && parleManche !== cle) {
     parleManche = cle; const n = vue.graine % 9973 + vue.manche, l = vue.joueurs.filter(j => replique(j.perso, 'cache', 0)), c = l.find(j => j.eq === vue.eqChasse), p = l.filter(j => j !== c), q = [c, p[n % (p.length || 1)]].filter(Boolean); const j = q[n % (q.length || 1)]; if (j) parler(j.id, replique(j.perso, j.eq === vue.eqChasse ? 'chasse' : 'cache', n), 3.4, 2.5);
   }
   bulles = bulles.filter(b => {
@@ -1268,7 +1299,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798514276';
+const VERSION = '1798554094';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

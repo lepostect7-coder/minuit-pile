@@ -8,9 +8,15 @@ export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE
 // Le ralenti après une capture, le treizième coup (les rôles s'inversent), et minuit pour de vrai (la map est avalée).
 // La remise des trophées : le premier sort au bout de tant de secondes.
 export const CEREMONIE = 14.6;
-export const RALENTI = 5, TREIZE = 13, SILENCE = 3.6, MINUIT = 22.6;
+export const RALENTI = 5, TREIZE = 13, SILENCE = 3.6;
 // Le trou noir s'ouvre à chaque manche, à 30 secondes de la fin. Dans la map secrète : la cachette, puis 30 secondes de chasse. Dès la deuxième fois, le film va plus vite.
-export const TROU = 30, ALERTE = 6, VITE = 1.45;
+export const TROU = 30, ALERTE = 6;
+// Le film du trou noir, en secondes : le noir et ses yeux, la map avalée pendant qu'il compte, il cherche un par un, il te trouve, plus rien, l'explosion, trois coups, la chute.
+export const ACTES = { ouvre: 3, compte: 3.8, aspire: 4.8, yeux: 9.4, vide: 10.2, cherche: [10.7, 11.6, 12.5], trouve: 13.4, face: 14.4, noir: 17.6, implose: 18.5, coups: [19.8, 21.2, 22.6], chute: 23.4, pose: 27.9, fin: 28.5, bout: 29.6 };
+// Les fois suivantes, chaque acte a sa vitesse : on garde le frisson, on raccourcit le reste.
+const RYTHME = [[ACTES.ouvre, 1.7], [ACTES.vide, 1.9], [ACTES.face, 1.7], [ACTES.implose, 1.35], [ACTES.chute, 2], [ACTES.bout, 1.5]];
+export const dureeFilm = n => { if (n < 2) return ACTES.bout; let a = 0, s = 0; for (const [b, v] of RYTHME) { s += (b - a) / v; a = b; } return s; };
+export const instant = (e, n) => { if (n < 2) return e; let a = 0; for (const [b, v] of RYTHME) { const d = (b - a) / v; if (e <= d) return a + Math.max(0, e) * v; e -= d; a = b; } return ACTES.bout; };
 export const estMinuit = (d = new Date()) => d.getHours() % 12 === 0 && d.getMinutes() < 15; // À midi et à minuit, pendant un quart d'heure.
 export const MANCHES = 6; // Une partie : six joueurs, six manches, chacun chasse une fois.
 // Deux maps pour la semaine : la première du lundi au jeudi, la seconde du vendredi au dimanche.
@@ -291,7 +297,7 @@ export class Partie {
     this.voter(entrees); if (this.phase === 'match') return;
     // Tout s'arrête : le ralenti d'une capture, ou le silence avant le treizième coup. Le temps des pouvoirs s'arrête aussi.
     if (this.arret > 0) { this.arret -= dt; this.temps -= dt; if (this.arretPour.length) this.reagir(entrees); if (this.arret <= 0) { this.arret = 0; if (!this.joueurs.some(j => !this.chasse(j) && j.vivant)) this.finir(this.eqChasse); } return; }
-    if (this.phase === 'minuit') { if ((this.reste -= dt * (this.chutes > 1 ? VITE : 1)) <= 0) this.nouvelleManche(); return; }
+    if (this.phase === 'minuit') { if ((this.reste -= dt) <= 0) this.nouvelleManche(); return; }
     // Trois, deux, un : personne ne bouge, puis le chasseur commence à compter.
     if (this.phase === 'cache' && this.attend > 0) { const a = this.attend; this.attend = Math.max(0, a - dt); if (a > PRET && this.attend <= PRET) this.dire('debut', 0, 0); if (!this.attend) this.dire('partez', 0, 0); return; }
     this.reste -= dt;
@@ -345,7 +351,7 @@ export class Partie {
   }
   // Minuit pour de vrai : un trou noir avale la map, puis on tombe dans une map qui n'existe qu'à cette heure-là.
   sonnerMinuit() {
-    this.minuitFait = true; this.phase = 'minuit'; this.reste = MINUIT; this.leurres = []; this.gardien = null; this.mannequins = []; this.nuits = 1; this.chutes++; this.secrete = secreteDuJour();
+    this.minuitFait = true; this.phase = 'minuit'; this.reste = dureeFilm(this.chutes + 1); this.leurres = []; this.gardien = null; this.mannequins = []; this.nuits = 1; this.chutes++; this.secrete = secreteDuJour();
     for (const j of this.joueurs) { j.eff = ''; j.effR = 0; j.mv = 0; }
     this.prochain = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.secrete); cadrer(this.monde.zone); this.dire('minuit', 0, 0);
   }
