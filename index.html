@@ -85,6 +85,7 @@
   <div id="eclatsPage"><canvas id="eclatsGrand" width="640" height="640" aria-hidden="true"></canvas><ol id="eclatsListe"></ol><div id="eclatsLot"><canvas id="eclatsTenue" width="288" height="324" aria-hidden="true"></canvas><b>Éclats du temps</b><p id="eclatsTexte"></p></div></div>
   <ol id="eclatsAide"><li><b>1</b>Joue une partie, en Cache-cache ou en Horloge.</li><li><b>2</b>Cherche le cristal violet, caché dans une des six manches.</li><li><b>3</b>Passe dessus : il est à toi. Un nouveau arrive chaque semaine.</li></ol>
 </section>
+<section id="bienvenue" class="ecran" hidden><div><h1>12 heures pile</h1><p>Un cache-cache la nuit, avec des pouvoirs.</p><p id="bienvenueInvite" hidden>On t’attend dans une partie ! D’abord, deux minutes pour apprendre.</p><button class="gros" id="bienvenueOui">Commencer</button><button class="petit" id="bienvenueCompte">J’ai déjà un compte</button><p id="bienvenueAvis" role="status"></p></div></section>
 <section id="guide" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Le guide du jeu</h2><b id="guideNum"></b></header>
   <div id="guideCorps"><nav id="guideListe" role="tablist" aria-label="Chapitres"></nav><div><article id="guidePage" tabindex="0"></article><div id="guidePied"><button class="petit" id="guideAvant">Avant</button><button class="petit" id="guideApres">Suite</button></div></div></div>
@@ -243,6 +244,9 @@
   <div id="annonce" role="status"></div>
   <div id="coup12" aria-hidden="true"></div>
   <div id="paroles" aria-live="polite"></div>
+  <div id="tuto" role="status" hidden><small id="tutoNum"></small><b id="tutoTitre"></b><p id="tutoTexte"></p><button class="petit" id="tutoPasser" hidden>Je suis bloqué, passer cette étape</button><button class="gros" id="tutoFin" hidden>Jouer pour de vrai</button></div>
+  <div id="tutoFleche" aria-hidden="true" hidden><svg viewBox="0 0 60 60"><path d="M20 4h20v26h14L30 57 6 30h14z" fill="#ffd45e" stroke="#1d1a1c" stroke-width="5" stroke-linejoin="round"/></svg></div>
+  <div id="tutoDoigt" aria-hidden="true" hidden><svg viewBox="0 0 120 40"><path d="M6 20l16-14v9h76V6l16 14-16 14v-9H22v9z" fill="#ffd45e" stroke="#1d1a1c" stroke-width="4" stroke-linejoin="round"/></svg></div>
   <div id="film" hidden><i></i><i></i><p><small></small><b></b><span></span></p><em id="filmPasser">Touche l’écran pour passer</em><div id="reactions" aria-hidden="true"></div><button id="reagir" aria-label="Réagir" hidden><svg viewBox="0 0 84 66" aria-hidden="true"><g fill="#fffaf0" stroke="#1d1a1c" stroke-width="4"><path d="M22 47C8 49 3 38 9 30 4 19 15 11 24 14 29 3 45 2 51 10c10-6 22 0 22 11 9 5 8 19-3 22-5 7-15 7-21 3-7 6-20 6-27 1z"/><circle cx="17" cy="55" r="5"/><circle cx="8" cy="62" r="2.500"/></g><g fill="#1d1a1c"><circle cx="27" cy="29" r="4.500"/><circle cx="41" cy="29" r="4.500"/><circle cx="55" cy="29" r="4.500"/></g></svg></button><div id="smileys" hidden></div></div>
 </section>
 
@@ -269,7 +273,7 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="tiroir" aria-label="Menu"><nav role="tablist"><button role="tab" data-t="Infos" aria-selected="true">Infor&shy;mations</button><button role="tab" data-t="Reglages" aria-selected="false">Para&shy;mètres</button></nav><button class="croix" id="tiroirCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="page" id="tirInfos"><h2>Informations</h2>
-    <button class="gros" id="versGuide">Le guide complet du jeu<small>Comment on joue, le trou noir, les modes, tout</small></button>
+    <button class="gros" id="versGuide">Le guide complet du jeu<small>Comment on joue, le trou noir, les modes, tout</small></button><button class="petit" id="refaireTuto">Refaire la partie guidée</button>
     <h3>L’histoire</h3><p>Un soir, Gaston a sonné un treizième coup de minuit. Ça a réveillé quelque chose, là-haut. Ça a faim, ça compte jusqu’à douze, et ça ne voit pas ceux qui se cachent. Alors on s’entraîne.</p><button class="petit" id="revoirHistoire">Revoir l’histoire</button>
     <h3>Le but</h3><p>Tu te caches 12 secondes, puis tu tiens une minute. Chacun pour soi. Celui qui a le plus de points gagne la nuit.</p>
     <button class="petit" data-va="aide">Les règles en trois images</button>

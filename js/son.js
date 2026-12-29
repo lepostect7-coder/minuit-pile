@@ -202,7 +202,7 @@ export const sonsEnCours = () => [...enCours.keys()];
 export function jouer(nom, vol = 1, pan = 0) {
   if (ambiance === 'muet' && piste === 'partie' && !PERMIS.includes(nom)) return;
   if (!ac || ac.state !== 'running' || vol < .02) return;
-  if (/^cri\d/.test(nom)) return void cri(nom, vol, pan);
+  if (/^(cri|voix)\d/.test(nom)) return void cri(nom, vol, pan);
   const t = ac.currentTime + .005, N = (f, dt, d, v, ty, gl) => note(f, t + dt, d, v * vol, ty, bruit, gl, pan), S = (dt, d, v, f, q, vers) => souffle(t + dt, d, v * vol, f, bruit, pan, q, vers);
   ({
     pas: () => { S(0, .05, .3, 260 + Math.random() * 120, 1.5); N(95, 0, .05, .18, 'sine', .6); },

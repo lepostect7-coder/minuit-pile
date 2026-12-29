@@ -1,6 +1,6 @@
 // Les robots d'entraînement. Ils ne trichent pas : même vitesse que toi, et ils voient et entendent comme un joueur.
 // Ce qui change d'un niveau à l'autre : les réflexes, l'oreille, et surtout la façon de réfléchir.
-import { enfume, RONDE } from './regles.js';
+import { enfume, RONDE, traitDe } from './regles.js';
 import { BOUT, PORTES, T, W, H, champ, dansLaVue, voit } from './monde.js';
 
 // pense : temps entre deux décisions. remarque : chance de voir quelqu'un à chaque décision. tape : vitesse à frapper.
@@ -11,8 +11,12 @@ export const NIVEAUX = [
   { nom: 'Expert', texte: 'Ils écoutent tes pas et utilisent leurs pouvoirs.', pense: .2, remarque: .95, tape: 7, oreille: [320, .4], louche: [110, .06], plan: 18, pouvoir: .45, gadget: .35, cherche: .9, poursuit: 1, fuit: 1, memoire: 1.6, malin: false },
   { nom: 'Impossible', texte: 'Ils devinent où tu vas et ne ratent presque rien. Bonne chance.', pense: .08, remarque: 1, tape: 40, oreille: [560, .95], louche: [170, .09], plan: 70, pouvoir: .8, gadget: .6, cherche: 1, poursuit: 1, fuit: 1, memoire: 3.2, malin: true }];
 
+// Le caractère change la façon de jouer, pas le niveau. Chaque nombre multiplie un réglage du niveau.
+const CARACTERES = { peureux: { tape: .85, memoire: .9 }, farceur: { pouvoir: 1.4, gadget: 1.5 }, tetu: { memoire: 1.6 }, flemmard: { cherche: .94, fuit: .95 }, curieux: { ecoute: 1.45, portee: 1.25 }, cassecou: { tape: 1.3, gadget: 1.6 } };
+const regler = (N, c) => ({ ...N, tape: N.tape * (c.tape || 1), memoire: N.memoire * (c.memoire || 1), pouvoir: Math.min(1, N.pouvoir * (c.pouvoir || 1)), gadget: Math.min(1, N.gadget * (c.gadget || 1)), cherche: N.cherche * (c.cherche || 1), fuit: N.fuit * (c.fuit || 1), oreille: [N.oreille[0] * (c.portee || 1), Math.min(1, N.oreille[1] * (c.ecoute || 1))] });
+
 export class Robot {
-  constructor(id, niveau = 2) { this.n = NIVEAUX[niveau] || NIVEAUX[2]; this.vues = new Map(); this.id = id; this.f = 0; this.p = 0; this.g = 0; this.but = null; this.pense = 0; this.vu = null; this.vuT = 9; this.ev = 0; this.graine = -1; this.mx = this.my = 0; this.role = null; this.bloque = 0; }
+  constructor(id, niveau = 2) { this.trait = traitDe(id); this.n = regler(NIVEAUX[niveau] || NIVEAUX[2], CARACTERES[this.trait]); this.bougera = 0; this.criVu = 0; this.vues = new Map(); this.id = id; this.f = 0; this.p = 0; this.g = 0; this.but = null; this.pense = 0; this.vu = null; this.vuT = 9; this.ev = 0; this.graine = -1; this.mx = this.my = 0; this.role = null; this.bloque = 0; }
   caseLibre(m) { for (;;) { const i = Math.floor(Math.random() * W * H); if (!m.occ[i]) return i; } }
   aller(m, i) { this.but = i; this.carte = champ(m, i % W, Math.floor(i / W)); }
   jouer(P, dt) {
@@ -28,6 +32,7 @@ export class Robot {
       const visibles = [...ennemis.filter(q => q.eff !== 'invisible' && (q.eff !== 'deguise' || (chasse && Math.hypot(q.x - j.x, q.y - j.y) < N.louche[0] && Math.random() < N.louche[1]))), ...(chasse ? P.leurres : [])].filter(q => dansLaVue(m, j, chasse, q.x, q.y) && !enfume(P.choses, j, q) && (q.eff !== 'rikiki' || Math.hypot(q.x - j.x, q.y - j.y) < 130) && Math.random() < N.remarque);
       if (j.gad.length && Math.random() < (this.vuT < 1 ? N.gadget : .02)) this.g++;
       if (visibles.length) { const av = this.suite; this.vu = visibles.sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; this.vuT = 0; const c = this.vu; this.elan = av && av.id === c.id && P.temps - av.t < .5 && P.temps > av.t ? [(c.x - av.x) / (P.temps - av.t), (c.y - av.y) / (P.temps - av.t)] : [0, 0]; this.suite = { id: c.id, x: c.x, y: c.y, t: P.temps }; }
+      if (!chasse && !m.zone.bout && P.phase === 'chasse') this.caractere(P, j, m, ennemis[0]);
       if (chasse) {
         // On retient les coins déjà fouillés, pour aller voir ailleurs.
         this.vues.set(this.coin(j.x, j.y), P.temps);
@@ -72,6 +77,16 @@ export class Robot {
     // On regarde quelques cases plus loin et on coupe tout droit quand c'est dégagé : fini les zigzags d'une case à l'autre.
     let c = mi; for (let n = 0; n < 7 && md > 0; n++) { let s = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.carte[(c[1] + dy) * W + c[0] + dx] === md - 1) { s = [c[0] + dx, c[1] + dy]; break; } if (!s) break; md--; c = s; if (this.degage(m, j.x, j.y, (c[0] + .5) * T, (c[1] + .5) * T)) mi = c; }
     return this.vers((mi[0] + .5) * T - j.x, (mi[1] + .5) * T - j.y, chasse ? (this.vuT < Math.max(1.5, this.n.memoire) ? this.n.poursuit : this.n.cherche) : (this.vuT < 2.5 || P.phase === 'cache' ? this.n.fuit : .55));
+  }
+  // Caché, chacun a ses manies. Personne ne sait où est le chasseur sans l'entendre ou le voir.
+  caractere(P, j, m, c) {
+    const d = c ? Math.hypot(c.x - j.x, c.y - j.y) : 1e9, pres = (x, y, r) => { for (let k = 0; k < 40; k++) { const i = this.caseLibre(m), q = Math.hypot((i % W + .5) * T - x, (Math.floor(i / W) + .5) * T - y); if (q < r && q > 50) return i; } return null; };
+    if (this.trait === 'tetu') { if (this.vuT < .1 && d > 230) this.vuT = 9; return; } // Il est sûr de sa cachette.
+    if (this.trait === 'peureux') { if (d < this.n.oreille[0] && c.mv > .5 && this.vuT > 1 && Math.random() < .12) this.but = null; return; }
+    if (this.trait === 'farceur') { for (const e of P.ev) if (e[1] === 'cri' && e[4] === this.id && e[0] > this.criVu) { this.criVu = e[0]; this.but = null; } return; } // Il crie, puis il file.
+    if ((this.trait === 'curieux' || this.trait === 'cassecou') && this.vuT > 3 && P.temps > this.bougera) {
+      this.bougera = P.temps + 8 + Math.random() * 7; const b = this.trait === 'cassecou' && j.gad.length < 2 && P.choses.filter(q => q.t === 'boite' && Math.hypot(q.x - j.x, q.y - j.y) < 420).sort((a, z) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(z.x - j.x, z.y - j.y))[0], i = b ? this.sous(m, b.x, b.y) : pres(j.x, j.y, 230); if (i !== null) this.aller(m, i);
+    }
   }
   // Un couloir large comme un personnage, sans mur ni meuble, entre deux points.
   degage(m, x, y, a, b) { const d = Math.hypot(a - x, b - y) || 1, px = -(b - y) / d * 16, py = (a - x) / d * 16, n = Math.ceil(d / 10); for (let i = 1; i <= n; i++) for (const s of [-1, 1]) if (m.occ[Math.floor((y + (b - y) * i / n + py * s) / T) * W + Math.floor((x + (a - x) * i / n + px * s) / T)]) return false; return true; }

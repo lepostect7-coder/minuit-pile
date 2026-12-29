@@ -518,3 +518,15 @@ html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile'
 #rangee{margin-bottom:clamp(2px,.8vh,8px)}
 #rayon.vitrine .av .img canvas{inset:0;width:100%!important;height:100%!important;max-height:none;object-fit:cover}
 @media(max-width:740px){#passePoint{right:auto!important;left:7px;top:4px!important}}
+/* Bienvenue : le tout premier écran. */
+#bienvenue{z-index:6;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(18,63,65,.72),rgba(6,16,18,.94) 72%)}#bienvenue[hidden]{display:none}#bienvenue>div{display:grid;justify-items:center;gap:clamp(8px,2.2vh,16px);padding:16px;text-align:center}
+#bienvenue h1{margin:0;font-size:clamp(52px,17vh,120px)}#bienvenue p{margin:0;font:600 clamp(16px,3.6vh,24px)/1.3 Cabin,sans-serif;color:#f7ecce}#bienvenue #bienvenueInvite{color:#ffd45e}#bienvenueOui{min-width:min(340px,70vw);font-size:clamp(28px,8vh,46px)!important}#bienvenueCompte{min-width:min(260px,60vw);min-height:46px}#bienvenue #bienvenueAvis{min-height:1.4em;color:#ffb3a8}
+/* La partie guidée. */
+#jeu.tuto :is(#haut,#pause,#zoom,#carton,#approche,#classement,#manche){visibility:hidden}
+#tuto{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:7;box-sizing:border-box;width:min(520px,calc(100vw - 340px));padding:9px 18px 12px;display:grid;justify-items:center;gap:2px;text-align:center;border:4px solid var(--encre);border-radius:18px;background:#f7ecce;color:#1d1a1c;box-shadow:0 6px 0 var(--encre);pointer-events:none}#tuto[hidden]{display:none}
+#tuto small{font:700 13px/1 Cabin,sans-serif;color:#1c5a55}#tuto b{font:400 clamp(24px,6.4vh,38px)/1 Ranchers,Impact,sans-serif;color:#b3392e}#tuto p{margin:2px 0 0;font:600 clamp(15px,3.5vh,21px)/1.25 Cabin,sans-serif;color:#1d1a1c}#tuto button{pointer-events:auto;margin-top:8px}#tuto.bien{background:#bff0dc}#tuto.bien b{color:#1c5a55}
+#tuto[data-fini=oui]{top:50%;transform:translate(-50%,-50%);padding:22px 26px}#tuto[data-fini=oui] small{display:none}#tuto[data-fini=oui] b{font-size:clamp(34px,10vh,60px)}
+#tutoFleche{position:absolute;left:-30px;top:-62px;width:60px;height:60px;z-index:4;pointer-events:none}#tutoFleche[hidden],#tutoDoigt[hidden]{display:none}#tutoFleche svg{width:100%;height:100%;animation:tutoSaute .7s infinite alternate ease-in-out}@keyframes tutoSaute{to{transform:translateY(-12px)}}
+#tutoDoigt{position:absolute;right:16%;top:48%;width:clamp(110px,18vw,190px);z-index:4;pointer-events:none;animation:tutoGlisse 1.5s infinite alternate ease-in-out}@keyframes tutoGlisse{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
+#jeu .montre{outline:6px solid #ffd45e!important;outline-offset:5px;animation:tutoMontre .8s infinite alternate}@keyframes tutoMontre{to{outline-offset:12px}}
+@media(prefers-reduced-motion:reduce){#tutoFleche svg,#tutoDoigt,#jeu .montre{animation:none}}

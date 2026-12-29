@@ -137,6 +137,9 @@ const nombre = v => (typeof v === 'number' && isFinite(v) ? v : 0);
 
 // Les points : un joueur attrapé, une minute sans être trouvé, un bruit, un bruit risqué.
 export const POINTS = { prise: 10, tenu: 10, bruit: 2, risque: 4, treize: 20 };
+// Le caractère d'un robot, tiré de son nom de code : tous les appareils trouvent le même, et cinq robots de suite sont tous différents.
+export const TRAITS = ['peureux', 'farceur', 'tetu', 'flemmard', 'curieux', 'cassecou'], traitDe = id => TRAITS[[...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % TRAITS.length];
+const BAVARD = { peureux: .8, farceur: 1.55, tetu: 1.15, flemmard: .9, curieux: 1, cassecou: 1 };
 export class Partie {
   constructor(graine = Date.now()) {
     this.r = hasard(graine); this.joueurs = []; this.manche = 0; this.tour = 0;
@@ -498,7 +501,7 @@ export class Partie {
   // Crier son son : tout le monde l'entend, donc tout le monde sait où tu es.
 // Le bouton des bruits. Un caché y gagne des points, mais le chasseur voit d'où ça vient. Le double près de lui, ou dans les dix dernières secondes.
   crier(j, e, dt) {
-    let v = nombre(e?.c); if (j.bot) { if (this.phase !== 'chasse' || this.chasse(j) || !j.vivant || j.criR > this.temps || this.r() > dt * .07) return; v = Math.floor(this.r() * CRIS.length); }
+    let v = nombre(e?.c); if (j.bot) { if (this.phase !== 'chasse' || this.chasse(j) || !j.vivant || j.criR > this.temps || this.r() > dt * .07 * BAVARD[traitDe(j.id)]) return; v = Math.floor(this.r() * CRIS.length); }
     else { if (j.vuC === undefined || j.vuC === null) { j.vuC = v; return; } if (v <= j.vuC) return; j.vuC = v; }
     if (!CRIS.length || this.phase !== 'chasse' || !j.vivant || j.criR > this.temps) return; j.criR = this.temps + REPOS_CRI; j.st[3]++; let p = 0;
     if (!this.chasse(j)) { const c = this.joueurs.find(q => this.chasse(q)); p = this.reste <= 10 || (c && Math.hypot(c.x - j.x, c.y - j.y) < 340) ? POINTS.risque : POINTS.bruit; if (this.mode === 'fun') p = 0; this.marquer(j, p); this.dire('echo', j.x, j.y, this.eqChasse); }
