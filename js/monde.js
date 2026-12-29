@@ -333,7 +333,14 @@ export function faireMonde(graine) {
 }
 
 // Change un petit meuble de case. Une case d'arrivée doit être dégagée tout autour : aucun passage ne se bouche.
-export function bougerMeuble(m, i, cx, cy) { const o = m.objets[i]; if (!o || o.haut || cx < 1 || cy < 1 || cx > W - 2 || cy > H - 2) return; const a = idx(Math.floor(o.x / T), Math.floor(o.y / T)), b = idx(cx, cy); m.petit[b] = m.petit[a]; m.petit[a] = -1; m.occ[a] = 0; m.occ[b] = 1; o.x = (cx + .5) * T; o.y = (cy + .5) * T; }
+export function bougerMeuble(m, i, cx, cy) { const o = m.objets[i]; if (!o || o.haut || cx < 1 || cy < 1 || cx > W - 2 || cy > H - 2) return; const b = idx(cx, cy); if (!o.pris) prendreMeuble(m, i); o.pris = false; o.secoue = .3; m.petit[b] = OBJETS.indexOf(o.t); m.occ[b] = 1; o.x = (cx + .5) * T; o.y = (cy + .5) * T; }
+// Un fantôme l'emporte : le meuble quitte la map jusqu'à ce qu'il soit reposé.
+export function prendreMeuble(m, i) { const o = m.objets[i]; if (!o || o.haut || o.pris) return; const a = idx(Math.floor(o.x / T), Math.floor(o.y / T)); m.petit[a] = -1; m.occ[a] = 0; o.pris = true; o.secoue = .01; o.x = o.y = -9000; }
+// Peut-on poser un meuble ici ? Jamais dans un passage, et il ne doit enfermer personne.
+export function peutPoser(m, cx, cy) {
+  if (cx < 1 || cy < 1 || cx > W - 2 || cy > H - 2) return false; const i = idx(cx, cy); if (m.occ[i]) return false; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (m.porte[idx(cx + a, cy + b)]) return false;
+  const n = [i - 1, i + 1, i - W, i + W].filter(k => !m.occ[k]); if (!n.length) return false; m.occ[i] = 1; const d = champ(m, n[0] % W, Math.floor(n[0] / W)); m.occ[i] = 0; let ok = true; for (let k = 0; k < W * H && ok; k++) if (k !== i && !m.occ[k] && d[k] < 0) ok = false; return ok;
+}
 export function caseDegagee(m, r) { for (let e = 0; e < 200; e++) { const x = 1 + Math.floor(r() * (W - 2)), y = 1 + Math.floor(r() * (H - 2)); let ok = !m.porte[idx(x, y)]; for (let b = -1; b <= 1 && ok; b++) for (let a = -1; a <= 1; a++) if (m.occ[idx(x + a, y + b)]) ok = false; if (ok) return [x, y]; } return null; }
 
 // Distances en cases depuis (cx, cy). -1 : inaccessible.

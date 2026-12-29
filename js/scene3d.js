@@ -23,11 +23,11 @@ let courbure = 0;
 let rendu, sc, cam, ambiance, soleil, lampe, moiLum, carte = null, graine = -1, zoneA = null, ombres = true, LL = 0, HH = 0;
 const acteurs = new Map(), v3 = new THREE.Vector3();
 // Matières partagées. Le contour noir est la même forme, un peu gonflée et vue de l'intérieur.
-let toon, fantome, contour, STYLES, styleActuel = 'dessin', filtre, tampon, petit, brouille = 0;
+let toon, fantome, revenant, contour, STYLES, styleActuel = 'dessin', filtre, tampon, petit, brouille = 0;
 function appliquer(s) { const k = STYLES[s] || STYLES.dessin; styleActuel = STYLES[s] ? s : 'dessin'; toon = k.plein; contour = k.trait; }
 function matieres() {
   const g = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat); g.minFilter = g.magFilter = THREE.NearestFilter; g.needsUpdate = true;
-  toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: g }); fantome = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: g, transparent: true, opacity: .32, depthWrite: false });
+  toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: g }); revenant = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: g, color: '#d9ccff', emissive: '#4a36a8', transparent: true, opacity: .78 }); fantome = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: g, transparent: true, opacity: .32, depthWrite: false });
   contour = new THREE.MeshBasicMaterial({ color: '#120f12', side: THREE.BackSide });
   contour.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 lisse;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + lisse * .95;'); };
   // Horreur : matières mates et réalistes, sans contour. Néon : tout est noir, seuls les contours brillent.
@@ -495,16 +495,16 @@ export const angleVigie = () => vigie.a;
 let image = 0; const camera = { d: 125, h: 0, x: 0, y: 0, z: 0 };
 export function dessiner3D(c, dpr, s, dt) {
   const { m, t, gens, oeil, vise, effets, traces } = s; quitterStudio(); const loinVu = s.menu ? 9000 : 2600; if (cam.far !== loinVu) { cam.far = loinVu; cam.near = s.menu ? 30 : 4; cam.updateProjectionMatrix(); } if (s.menu) decaler(...s.menu); else if (s.film) decaler(0, .05); else if (decale) { cam.clearViewOffset(); decale = false; } if (graine !== m.graine || carte?.m !== m) construire(m); image++;
-  for (const a of carte.anim) a(t, s.tunnel, s.recre, s.menu, s); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
+  for (const a of carte.anim) a(t, s.tunnel, s.recre, s.menu || s.spectre, s); for (const [a, k] of carte.aig) a.rotation.z = k * (s.total ? s.reste / s.total : 0) * PI * 2; for (const b of carte.bal) b.rotation.z = Math.sin(t * PI) * .3;
   const mt = new THREE.Matrix4(); for (const o of m.objets) if (o.secoue !== undefined && !o.efface && carte.lieux.has(o)) { const [a, b, i] = carte.lieux.get(o); mt.makeRotationFromEuler(new THREE.Euler(0, o.tourne, Math.sin(t * 50) * .16 * o.secoue)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; if (!o.secoue) delete o.secoue; }
 
   // Caméra : derrière la cible, et jamais dans un mur.
   const X = s.cible.x, Z = s.cible.y, cp = Math.cos(vise.haut), sp = Math.sin(vise.haut), zoom = s.zoom || 1.35, veut = 128 * cp * zoom; let d = veut, mur = veut; for (const e of [-.16, 0, .16]) { const q = Math.max(14, rayon(m, X, Z, vise.a + PI + e, veut + 14) - 12); d = Math.min(d, e ? Math.max(q, veut * .6) : q); if (!e) mur = Math.min(mur, q); }
-  if (s.saute) camera.d = d; camera.d = Math.min(mur, camera.d + (d - camera.d) * (1 - Math.exp(-dt * (d < camera.d ? 15 : 6)))); // Elle s'approche en glissant, mais ne traverse jamais le mur.
+  if (s.spectre) d = mur = veut; if (s.saute) camera.d = d; camera.d = Math.min(mur, camera.d + (d - camera.d) * (1 - Math.exp(-dt * (d < camera.d ? 15 : 6)))); // Elle s'approche en glissant, mais ne traverse jamais le mur.
   const serre = Math.max(0, 1 - camera.d / (128 * cp * Math.min(1, zoom)));
   const hc = Math.min(DEHORS[m.zone.nom] ? 170 : MUR - 9, 44 + 128 * sp * zoom * (1 - serre) + serre * 20 + Math.max(0, zoom - 1) * 22 * (1 - serre)); cam.position.set(X - Math.cos(vise.a) * camera.d, Math.max(16, hc), Z - Math.sin(vise.a) * camera.d); // Coincée contre un mur, la caméra passe au-dessus de l'épaule et continue de regarder devant.
-  const premier = styleActuel === 'horreur' || !!m.zone.premiere;
-  const loin = 46 + serre * 150; cam.lookAt(X + Math.cos(vise.a) * loin, 40 - sp * 8 * (1 + serre * 3), Z + Math.sin(vise.a) * loin); cam.updateMatrixWorld();
+  const premier = styleActuel === 'horreur' || !!m.zone.premiere; if (s.spectre) cam.position.set(X - Math.cos(vise.a) * 175 * zoom / 1.35, 225 * zoom / 1.35, Z - Math.sin(vise.a) * 175 * zoom / 1.35);
+  const loin = 46 + serre * 150; if (s.spectre) cam.lookAt(X + Math.cos(vise.a) * 20, 20, Z + Math.sin(vise.a) * 20); else cam.lookAt(X + Math.cos(vise.a) * loin, 40 - sp * 8 * (1 + serre * 3), Z + Math.sin(vise.a) * loin); cam.updateMatrixWorld();
 
   // Un petit objet entre la caméra et le personnage s'efface.
   const ca = Math.cos(vise.a), sa = Math.sin(vise.a); for (const [o, [a, b, i]] of carte.lieux) { if (o.haut) continue; const dx = X - o.x, dz = Z - o.y, long = dx * ca + dz * sa, cote = Math.abs(dz * ca - dx * sa), gene = long > 16 && long < camera.d + 34 && cote < 24 && !s.menu && !['arcade', 'surveillance', 'muet', 'argile'].includes(styleActuel); if (gene !== !!o.efface) { o.efface = gene; mt.makeRotationY(o.tourne); if (gene) mt.scale(new THREE.Vector3(.001, .001, .001)); mt.setPosition(o.x, 0, o.y); a.setMatrixAt(i, mt); b.setMatrixAt(i, mt); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true; } }
@@ -545,12 +545,12 @@ export function dessiner3D(c, dpr, s, dt) {
   let chef = null; for (const p of gens) {
     let a = acteurs.get(p.id); if (!a || a.n !== p.perso || a.tenue !== (p.tenue || 0)) { if (a) sc.remove(a.g); a = acteur(p.perso, p.tenue || 0); acteurs.set(p.id, a); } a.vu = image; const g = a.g, mini = (p.eff === 'rikiki' ? .4 : 1) * (p.echelle || 1); a.taille += (mini - a.taille) * (1 - Math.exp(-dt * 12)); g.scale.setScalar(a.taille); g.visible = !(yeux && p.moi); g.position.set(p.x, 0, p.y);
     const but = PI / 2 - p.dir; a.dir = a.dir === null ? but : a.dir + Math.atan2(Math.sin(but - a.dir), Math.cos(but - a.dir)) * (1 - Math.exp(-dt * 20)); g.rotation.y = a.dir;
-    if (p.envol !== undefined) { const k = p.envol; g.position.y = 20 + Math.sin(k * 1.7) * 150; g.rotation.y = t * 17; g.rotation.z = k * 2; g.scale.setScalar(Math.max(.01, 1.15 - k * 1.1)); } else { g.rotation.z = 0; if (styleActuel === 'lune' && p.mv && !yeux) g.position.y = Math.abs(Math.sin(p.pas * .5)) * 11 * p.mv; }
+    if (p.envol !== undefined) { const k = p.envol; g.position.y = 20 + Math.sin(k * 1.7) * 150; g.rotation.y = t * 17; g.rotation.z = k * 2; g.scale.setScalar(Math.max(.01, 1.15 - k * 1.1)); } else { g.rotation.z = 0; if (p.spectre) { const mu = m.vue[Math.floor(p.y / T) * W + Math.floor(p.x / T)] ? MUR + 4 : 0; a.haut = (a.haut || 0) + (mu - (a.haut || 0)) * (1 - Math.exp(-dt * 9)); g.position.y = p.spectre + a.haut; } /* Au-dessus des murs, pour ne jamais se perdre de vue. */ if (styleActuel === 'lune' && p.mv && !yeux) g.position.y = Math.abs(Math.sin(p.pas * .5)) * 11 * p.mv; }
     if (p.bulle) { a.bulle ??= (() => { const q = new THREE.Mesh(ballon, bulleM ??= new THREE.MeshLambertMaterial({ color: '#8fe3f5', transparent: true, opacity: .34, depthWrite: false })); q.scale.setScalar(36); q.position.y = 28; g.add(q); return q; })(); a.bulle.visible = true; a.bulle.scale.set(35 + Math.sin(t * 4) * 1.6, 35 - Math.sin(t * 4) * 1.6, 35); } else if (a.bulle) a.bulle.visible = false;
     // En vision thermique, un corps brille selon ce qu'il a couru.
     if (styleActuel === 'thermique') { a.feu ??= new THREE.MeshBasicMaterial({ fog: false }); const k = .055 + Math.pow(p.chaud, 1.6) * .95; a.feu.color.setRGB(k, k, k); }
     const deg = p.objet >= 0; a.buste.visible = !deg; a.jambes.forEach(j => { j.visible = !deg; }); a.ob.visible = deg; if (deg) { const geo = meuble3D(OBJETS[p.objet]); if (a.ob.geometry !== geo) { a.ob.geometry = geo; a.ob.contour.geometry = geo; } a.ob.rotation.z = p.mv ? Math.sin(t * 20) * .05 : 0; continue; }
-    const w = Math.sin(p.pas), k = p.mv, trans = p.alpha < 1 || (p.moi && !fixe && camera.d < 40); for (const q of a.pieces) { q.material = styleActuel === 'thermique' ? a.feu : trans ? fantome : toon; q.contour.visible = !trans; q.castShadow = !trans && !p.lampe; }
+    const w = Math.sin(p.pas), k = p.mv, trans = p.alpha < 1 || (p.moi && !fixe && camera.d < 40); for (const q of a.pieces) { q.material = styleActuel === 'thermique' ? a.feu : p.spectre ? revenant : trans ? fantome : toon; q.contour.visible = !trans; q.castShadow = !trans && !p.lampe; }
     a.jambes[0].rotation.x = w * .9 * k; a.jambes[1].rotation.x = -w * .9 * k; a.buste.position.y = Math.abs(w) * 3 * k + Math.sin(t * 2.4 + p.perso) * .5; a.buste.rotation.x = p.eff === 'glissade' ? 1.4 : p.eff === 'glisse' ? -1.1 : .1 * k; const rentre = p.eff === 'carapace'; a.buste.scale.y += ((rentre ? .55 : 1) - a.buste.scale.y) * .3; if (rentre) a.buste.rotation.y = t * 5; else a.buste.rotation.y = 0; a.jambes.forEach(j => { j.visible = !rentre; }); a.bras.forEach(b => { b.visible = !rentre; }); a.buste.rotation.z = p.fige ? Math.sin(t * 14) * .13 : w * .05 * k;
     const coup = effets.find(e => e.type === 'coup' && Math.hypot(e.x - p.x, e.y - p.y) < 26); a.bras[0].rotation.set(coup ? -1.9 + coup.age * 6 : -w * .8 * k, 0, p.peur ? -2.6 : -.22); a.bras[1].rotation.set(p.lampe ? -1.15 + w * .06 : w * .8 * k, 0, p.peur ? 2.6 : p.lampe ? .1 : .22); a.lan.visible = !!p.lampe; a.lan.rotation.x = p.lampe ? 1.15 : 0; if (a.queue) a.queue.rotation.y = Math.sin(t * 3 + p.perso) * .25 + w * .2 * k;
     if ((styleActuel === 'horreur' || styleActuel === 'noir') && p.moi) chef = p; if (p.lampe && !(chef && chef.moi) && (p.moi || !chef || (!chef.moi && oeil && Math.hypot(p.x - oeil.x, p.y - oeil.y) < Math.hypot(chef.x - oeil.x, chef.y - oeil.y)))) chef = p;
@@ -565,7 +565,7 @@ export function dessiner3D(c, dpr, s, dt) {
   if (styleActuel === 'noir' && lampe.intensity && chef?.moi) { lampe.color.set('#ffffff'); lampe.intensity = s.chasse ? 6.5 : 4.6; lampe.position.set(X - sa * 10 + ca * 8, 40, Z + ca * 10 + sa * 8); lampe.target.position.set(X + ca * 160, 24, Z + sa * 160); }
   moiLum.position.set(X - Math.cos(vise.a) * 22, 74, Z - Math.sin(vise.a) * 22); moiLum.intensity = s.tout ? 1.1 : styleActuel === 'horreur' ? .5 : s.chasse ? 1.5 : 1.9; ambiance.intensity = Math.max(CLARTE[styleActuel] ?? 1.7, LUMIERES[m.zone.nom][3] * (s.tout ? 1.7 : 1.3)) * (s.tunnel ? .42 : 1); soleil.visible = !s.tunnel; if (s.tunnel) { moiLum.intensity = .8; if (!s.chasse) lampe.intensity *= .5; } carte.g.children.forEach(o => { if (o.isPoints && o.material.map) o.visible = !s.tunnel; });
   if (s.menu) ambiance.intensity = Math.max(ambiance.intensity, { horreur: 7, thermique: 1.5, train: 3 }[styleActuel] || 1.1);
-  if (LL) rendre(t, s.peur);
+  guetter(s, t); if (LL) rendre(t, s.peur);
   calque(c, dpr, s);
   if (styleActuel === 'surveillance' && !s.menu) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '700 15px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'left'; c.fillStyle = '#e9fff0'; c.shadowColor = '#000'; c.shadowBlur = 4; const n = String(vigie.x + vigie.z * 3 + 1).padStart(2, '0'), q = Math.floor(t * 1); c.fillText('CAM ' + n + '  00:' + String(Math.floor(q / 60) % 60).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'), 14, 132); if (q % 2) { c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(20, 149, 5, 0, 7); c.fill(); } c.fillStyle = '#e9fff0'; c.fillText('REC', 32, 154); c.shadowBlur = 0; }
 }
@@ -646,6 +646,14 @@ function poserChute(N, t, u, k, yh, cx, cz, a, b) {
   [a, b].forEach((q, i) => { const o = N.rondes[i], v = q / .8; o.visible = q > 0 && v < 1; if (o.visible) { o.position.set(cx, 3 + i, cz); o.scale.setScalar(40 + (1 - (1 - v) ** 3) * (i ? 330 : 460)); o.material.opacity = (1 - v) * .85; } });
   for (const s of N.poudre) { const v = a / 1; s.visible = a > 0 && v < 1; if (s.visible) { const r = 84 + (1 - (1 - v) ** 3) * 130; s.position.set(cx + Math.cos(s.a) * r, 10 + v * 22, cz + Math.sin(s.a) * r); s.scale.setScalar(36 + v * 60); s.material.opacity = (1 - v) * .55; } }
 }
+// Dans la map secrète, ses yeux s'ouvrent au-dessus de toi, de chaque côté du compte à rebours.
+function guetter(s, t) {
+  const q = s.guet; if (!q || !m3Yeux()) { if (nuit3D?.gy.guette) { sc.remove(nuit3D.gy); nuit3D.gy.guette = false; nuit3D.yeux.forEach(o => { o.visible = false; o.material.depthTest = o.pupille.material.depthTest = true; }); } return; }
+  const N = nuit3D; if (!N.gy.guette) { sc.add(N.gy); N.gy.guette = true; N.yeux.forEach(o => { o.material.depthTest = o.pupille.material.depthTest = false; }); }
+  const h = Math.tan(cam.fov * PI / 360) * 100, l = h * cam.aspect, c = (N.p0 ??= new THREE.Vector3()).set(0, h * .56, -100).applyQuaternion(cam.quaternion).add(cam.position), ouvre = (q.ouvert ? 1 : .34 * q.avant) * (1 - q.fin);
+  regarder3D(N, c, l * .42, Math.min(l * .5, h * .72), ouvre, Math.sin(t * 5) * (q.ouvert ? .9 : .4), -.6, q.ouvert ? .5 : .9, Math.min(1, q.avant * 1.5) * .92 * (1 - q.fin));
+}
+const m3Yeux = () => { if (!nuit3D && LL) preparerNuit(); return nuit3D; };
 export function finNuit() { if (nuit3D?.g.parent) { sc.remove(nuit3D.g); sc.remove(nuit3D.gy); nuit3D.g.visible = true; } if (nuit3D?.lum) { moiLum.color.copy(nuit3D.lum); nuit3D.lum = null; } if (nuit3D) nuit3D.depart = null; if (!carte?.memo) { graine = -1; return; } marquer(false); [sc.background, sc.fog.near, sc.fog.far, courbure] = carte.memo; carte.g.visible = carte.ho.visible = true; carte.g.children.forEach(o => { if (o.isPoints) o.visible = true; }); } // La map est déjà là : on ne la reconstruit pas, rien ne clignote.
 // Les yeux, le cadran à l'envers et la foudre. Renvoie la force de l'éclair, pour blanchir l'image.
 // Les deux yeux face à la caméra. px, py : où va la pupille, de -1 à 1. fente : sa largeur.

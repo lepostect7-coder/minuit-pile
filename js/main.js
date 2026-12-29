@@ -1,6 +1,6 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
-import { T, W, ZONES, cadrer, bougerMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
-import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, TROU, dureeFilm, instant, MANCHES, CEREMONIE, pointChute } from './regles.js';
+import { T, W, ZONES, cadrer, bougerMeuble, prendreMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
+import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, TROU, dureeFilm, instant, MANCHES, CEREMONIE, VOL, flotter, guet, pointChute } from './regles.js';
 import { SMILEYS, dessinSmiley } from './smileys.js';
 import { noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique } from './repliques.js';
@@ -968,6 +968,9 @@ function evenements(je) {
     else if (type === 'plop') { son.jouer('plop', loin, pan); eff('mot', 1, 'Plop !'); }
     else if (type === 'troc') { if (moiMeme || (je && b === je.id)) annoncer(moiMeme ? `Tu prends la place de ${parId(b)?.nom || 'quelqu’un'} !` : `${parId(a)?.nom || 'Quelqu’un'} prend ta place !`); }
     else if (type === 'aveugle') { if (moiMeme) { const f = $('blanc'); f.classList.remove('la'); void f.offsetWidth; f.classList.add('la'); } else eff('mot', 1, 'Ébloui !'); }
+    else if (type === 'guet') { son.jouer('trahi'); choc = Math.max(choc, .4); if (je?.vivant) annoncer(je.eq === vue.eqChasse ? 'Ils sont là !' : 'Il t’a montré. Change de place !'); }
+    else if (type === 'hante') { const pris = !b; son.jouer(pris ? 'emporte' : 'depose', moiMeme ? .8 : loin * .8, pan); if (moiMeme || d < 420) eff('pouf', .5); }
+    else if (type === 'pasici') { if (moiMeme) { son.jouer('vide'); eff('mot', .9, je?.tient >= 0 ? 'Pas ici' : 'Rien à prendre'); } }
     else if (type === 'satellite') { son.jouer('satellite'); if (je?.vivant) annoncer('Satellite : tout le monde est repéré'); }
     else if (type === 'main' && monde) { const i = a | 0, o = i >= 0 ? monde.objets[i] : null; rang = { o, k: 0, x0: x, y0: y, x1: (b % W + .5) * T, y1: (Math.floor(b / W) + .5) * T }; son.jouer('main', loin, pan); }
     else if (type === 'paf') { son.jouer('paf', loin, pan); choc = Math.max(choc, d < 200 ? .4 : 0); eff('mot', 1, 'Paf !'); }
@@ -992,6 +995,7 @@ function evenements(je) {
 let coeur = 0;
 // L'annonce de la zone : son style et sa règle.
 function carton() { const i = $('iris'); i.classList.remove('la'); void i.offsetWidth; i.classList.add('la'); const z = monde.zone, c = $('carton'); $('cGenre').textContent = z.genre; $('cNom').textContent = z.nom; $('cRegle').textContent = z.consigne; $('cSurprise').textContent = vue.surprise ? 'Surprise : ' + SURPRISES[vue.surprise] : ''; $('cSurprise').hidden = !vue.surprise; c.classList.remove('la'); void c.offsetWidth; c.classList.add('la'); }
+let guetVu = 0;
 let rang = null, nBouges = 0, dansTunnel = false, enRecre = false, criT = 0;
 function rangement(dt) { if (!rang) return null; rang.k += dt / 1.7; if (rang.k >= 1) { const v = vis.get(monId); if (v) son.jouer('pose', Math.max(0, 1 - Math.hypot(rang.x1 - v.x, rang.y1 - v.y) / 620)); rang.k = .9999; const r = rang; rang = null; return r; } return rang; }
 let choc = 0, cleGad = '', plein = 0, cogneT = 0;
@@ -1005,7 +1009,7 @@ function classement(titre) {
 function sursaut() { choc = 1; if (son.reglages.sursauts === false) { annoncer('Attrapé ! Tu te réveilles ailleurs'); son.jouer('toc'); return; } son.jouer('bouh', 1); const b = $('bouh'), bx = b.getContext('2d'); bx.clearRect(0, 0, 288, 324); bx.drawImage(portrait(regle('oreille') ? 'dame' : 'gardien'), 0, 0, 288, 324); b.classList.remove('la'); void b.offsetWidth; b.classList.add('la'); }
 function tableau(je, chasse) {
   // Entre deux messages de l'hôte, chaque appareil continue le décompte tout seul.
-  const passe = mode === 'invite' ? Math.min(3, (performance.now() - recu) / 1000) : 0, s = Math.max(0, Math.ceil(vue.reste - passe)), role = !je ? 'Spectateur' : !je.vivant ? 'Attrapé' : vue.treize ? (chasse ? 'Attrape le chasseur !' : 'Cours !') : chasse ? 'Tu chasses' : 'Cache-toi', pv = je && PERSOS[je.perso][chasse ? 'chasse' : 'proie'][1];
+  const passe = mode === 'invite' ? Math.min(3, (performance.now() - recu) / 1000) : 0, s = Math.max(0, Math.ceil(vue.reste - passe)), role = !je ? 'Spectateur' : !je.vivant ? (fantomeOui(je) ? 'Fantôme' : 'Attrapé') : vue.treize ? (chasse ? 'Attrape le chasseur !' : 'Cours !') : chasse ? 'Tu chasses' : 'Cache-toi', pv = je && PERSOS[je.perso][chasse ? 'chasse' : 'proie'][1];
   coupsDeMinuit(passe); const cle = [vue.phase, vue.treize, s, role, pv, vue.votes, vue.manche, vue.apres].join();
   if (cle !== cleHaut) {
     cleHaut = cle; $('role').textContent = role; $('role').className = chasse && je?.vivant ? 'chasse' : ''; $('chrono').textContent = vue.phase === 'match' ? '' : s; $('quoi').textContent = { cache: vue.apres ? (chasse ? 'avant de chercher' : 'pour te cacher') : 'avant la chasse', chasse: vue.treize ? (chasse ? 'pour l’attraper' : 'à tenir') : vue.apres ? (chasse ? 'pour les trouver' : 'à tenir') : 'avant minuit', minuit: '', fin: 'avant la manche suivante' }[vue.phase] || ''; $('chrono').className = vue.phase === 'chasse' && s <= 8 ? 'vite' : '';
@@ -1014,7 +1018,7 @@ function tableau(je, chasse) {
   { const n = vue.phase === 'cache' ? Math.ceil(vue.attend - (vue.attend ? passe : 0)) : 0, d = $('depart'); if (d.textContent !== String(n)) { d.textContent = n; d.hidden = n <= 0; if (n > 0 && n <= 3) { son.jouer('tic', 1); d.classList.remove('la'); void d.offsetWidth; d.classList.add('la'); } } } $('yeux').hidden = !(vue.phase === 'cache' && chasse && !vue.attend); $('pouvoir').firstElementChild.style.height = (je ? je.cd / (regle('turbo') ? 4 : recharge(je.perso, je.eq === vue.eqChasse)) * 100 : 100) + '%';
   const fig = !!je?.vivant && vue.phase === 'chasse' && je.fige > .05; if (fig === $('fige').hidden) $('fige').hidden = !fig; if (fig) $('fige').textContent = je.fige > .9 ? 'La cloche te sonne…' : 'Étourdi…';
   { const c = $('crier'), a = Math.ceil((criFin - performance.now()) / 1000), n = a > 0 ? a : ''; c.hidden = moi.cri < 0 || !je?.vivant || vue.phase !== 'chasse'; if (c.lastElementChild.textContent !== String(n)) { c.lastElementChild.textContent = n; c.classList.toggle('attend', !!n); } }
-  $('attraper').hidden = $('pouvoir').hidden = !je?.vivant || vue.phase === 'fin'; const gad = je?.vivant && vue.phase !== 'fin' ? je.gad : [], cg = gad.join();
+  { const f = fantomeOui(je); $('pouvoir').hidden = !je?.vivant || vue.phase === 'fin'; $('attraper').hidden = !f && $('pouvoir').hidden; const m = f ? (je.tient >= 0 ? 'Poser' : 'Prendre') : 'Attraper'; if ($('attraper').textContent !== m) $('attraper').textContent = m; if ($('jeu').classList.contains('fantome') !== f) { $('jeu').classList.toggle('fantome', f); if (f && !moi.vuFantome) { moi.vuFantome = 1; garder(); } if (f) setTimeout(() => { if (vue && fantomeOui(parId(monId))) annoncer('Tu es un fantôme. Traverse les murs, déplace les meubles !'); }, 600); } } const gad = je?.vivant && vue.phase !== 'fin' ? je.gad : [], cg = gad.join();
   if (cg !== cleGad) { cleGad = cg; for (const i of [0, 1]) { const b = $('gadget' + i), g = gad[i]; b.hidden = !g; if (g) { const x = b.firstElementChild.getContext('2d'); x.clearRect(0, 0, 144, 144); x.drawImage(portrait(g), 0, 18, 288, 288, 0, 0, 144, 144); b.lastElementChild.textContent = GADGETS[g][0]; } } }
   // Deux gadgets en poche et une boîte sous le nez : on dit pourquoi ça ne marche pas.
   if (gad.length > 1 && performance.now() > plein && vue.choses.some(c => c.t === 'boite' && Math.hypot(c.x - je.x, c.y - je.y) < 46)) { plein = performance.now() + 2500; effets.push({ type: 'mot', x: je.x, y: je.y, a: 'Poches pleines', age: 0, duree: 1.2 }); son.jouer('vide'); }
@@ -1034,9 +1038,11 @@ function presenter(t) {
 }
 $('presentation').addEventListener('pointerdown', e => { e.stopPropagation(); if (mode === 'solo' && partie?.attend > PRET && cartes && performance.now() / 1000 - cartes.t > .6) partie.attend = PRET + .001; });
 // Attrapé, ou simple spectateur : les flèches changent le joueur qu'on suit. S'il se fait attraper, on passe au suivant.
+// Attrapé, on devient un fantôme : on vole où on veut jusqu'à la fin de la manche.
+const fantomeOui = je => !!je && !je.vivant && !vue.treize && (vue.phase === 'cache' || vue.phase === 'chasse');
 let regardeId = null, regardeRang = 0, cleRegard = '';
 function regarder(je) {
-  const l = vue.joueurs.filter(j => j.vivant), oui = !je?.vivant && vue.phase !== 'fin' && l.length > 0; if ($('regarde').hidden === oui) $('regarde').hidden = !oui; if (!oui) { if (vue.phase === 'fin' || je?.vivant) regardeId = null; cleRegard = ''; return l[0]; }
+  const l = vue.joueurs.filter(j => j.vivant), oui = !je?.vivant && !fantomeOui(je) && vue.phase !== 'fin' && l.length > 0; if ($('regarde').hidden === oui) $('regarde').hidden = !oui; if (!oui) { if (vue.phase === 'fin' || je?.vivant) regardeId = null; cleRegard = ''; return l[0]; }
   let j = l.find(q => q.id === regardeId); if (!j) { j = regardeId === null ? l.find(q => q.eq !== vue.eqChasse) || l[0] : l[regardeRang % l.length]; regardeId = j.id; } regardeRang = l.indexOf(j);
   const c = [j.id, j.nom, j.eq === vue.eqChasse, l.length].join(); if (c !== cleRegard) { cleRegard = c; $('regardeNom').textContent = j.nom; $('regardeRole').textContent = j.eq === vue.eqChasse ? 'Le chasseur' : 'Caché'; $('regarde').classList.toggle('rouge', j.eq === vue.eqChasse); $('regardeG').hidden = $('regardeD').hidden = l.length < 2; }
   return j;
@@ -1049,7 +1055,7 @@ function dessinerPartie(t, dt) {
   if (!monde || monde.graine !== vue.graine) { monde = partie ? partie.monde : nuit?.neuf.graine === vue.graine ? nuit.neuf : faireMonde(vue.graine); vis = new Map(); traces = []; effets = []; rang = null; nBouges = 0; oublier(); debutBulles(); }
   cadrer(monde.zone);
   // Les meubles déjà rangés par la main : l'hôte les a déplacés, les invités rattrapent.
-  if (mode === 'invite') for (; nBouges < vue.bouges.length; nBouges++) { const [i, c] = vue.bouges[nBouges]; bougerMeuble(monde, i, c % W, Math.floor(c / W)); }
+  if (mode === 'invite') for (; nBouges < vue.bouges.length; nBouges++) { const [i, c] = vue.bouges[nBouges]; if (c < 0) prendreMeuble(monde, i); else bougerMeuble(monde, i, c % W, Math.floor(c / W)); }
   const je = parId(monId), chasse = !!je && je.eq === vue.eqChasse, peut = vue.phase === 'chasse' || (vue.phase === 'cache' && !vue.attend && !chasse);
   for (const j of vue.joueurs) {
     let v = vis.get(j.id); if (!v || Math.hypot(v.x - j.x, v.y - j.y) > 130) { v = { x: j.x, y: j.y, dir: j.dir, pas: v?.pas || 0, tr: 0, mv: 0 }; vis.set(j.id, v); }
@@ -1059,6 +1065,8 @@ function dessinerPartie(t, dt) {
       // Mon personnage répond tout de suite, puis se recale doucement sur l'hôte.
       const f = Math.min(1, Math.hypot(cmd.mx, cmd.my)), vit = vitesse(chasse, j.eff, f, j.allure) * 1, glace = regle('glace'), x0 = v.x, y0 = v.y; [v.vx, v.vy] = elan(v, vit ? cmd.mx / f * vit : 0, vit ? cmd.my / f * vit : 0, dt, glace); if (Math.hypot(v.vx, v.vy) > 3) { [v.x, v.y] = marcher(monde, v.x, v.y, v.vx * dt, v.vy * dt); if (glace && dt) { v.vx = (v.x - x0) / dt; v.vy = (v.y - y0) / dt; } } if (vit && (!chasse || cmd.a === null)) v.dir = Math.atan2(cmd.my, cmd.mx); if (chasse && cmd.a !== null) v.dir = vise.a; v.mv = vit ? f : 0;
       const e = Math.hypot(j.x - v.x, j.y - v.y), k = 1 - Math.exp(-dt * (e > 50 ? 9 : f ? .8 : 5)); v.x += (j.x - v.x) * k; v.y += (j.y - v.y) * k;
+    } else if (j.id === monId && fantomeOui(j)) {
+      const f = Math.min(1, Math.hypot(cmd.mx, cmd.my)); if (f > .08) { [v.x, v.y] = flotter(v.x, v.y, cmd.mx * VOL * dt, cmd.my * VOL * dt); v.dir = Math.atan2(cmd.my, cmd.mx); } v.mv = f > .08 ? f : 0; const k = 1 - Math.exp(-dt * (f ? .8 : 5)); v.x += (j.x - v.x) * k; v.y += (j.y - v.y) * k;
     } else { const k = 1 - Math.exp(-dt * 15); v.x += (j.x - v.x) * k; v.y += (j.y - v.y) * k; v.dir += Math.atan2(Math.sin(j.dir - v.dir), Math.cos(j.dir - v.dir)) * (1 - Math.exp(-dt * 11)); v.mv = j.mv; }
     if (v.mv && regle('courant') && mode === 'invite' && j.id === monId && peut && !['deguise', 'carapace'].includes(j.eff)) [v.x, v.y] = deplacer(monde, v.x, v.y, Math.cos(vue.courant) * COURANT * dt, Math.sin(vue.courant) * COURANT * dt);
     v.chaud = Math.max(0, Math.min(1, (v.chaud ?? .4) + (v.mv > .3 ? v.mv * .75 : -.42) * dt));
@@ -1071,7 +1079,7 @@ function dessinerPartie(t, dt) {
   // Le temps et les boutons d'abord : même si un effet échoue, ils restent justes.
   son.changerAmbiance(monde.zone.style); if (vue.phase === 'chasse' && !vue.arret) noter(t, vue.joueurs, vis); tableau(je, chasse); evenements(je); placerBulles(t); if (vue.phase === 'minuit') return dessinerMinuit(t, dt); if (nuit) sortirDeLaNuit(); if (vue.arret?.qui[1]) return dessinerRalenti(t, je, dt); if (film && film.genre === 'ralenti') finFilm(); if (vue.arret && !vue.arret.qui.length) silence(t, je); else if (film?.genre === 'treize') finFilm(); if (je?.vivant || vue.phase === 'fin') regarder(je); if (presenter(t)) return;
   const jv = je && vis.get(je.id), tout = !je || !je.vivant || vue.phase === 'fin', oeil = jv ? { x: jv.x, y: jv.y, dir: jv.dir } : null;
-  const suivi = je?.vivant ? jv : vis.get(regarder(je)?.id) || cible, saute = estChasseur !== vue.graine;
+  const spectre = fantomeOui(je); if (spectre) regarder(je); const suivi = je?.vivant || spectre ? jv : vis.get(regarder(je)?.id) || cible, saute = estChasseur !== vue.graine;
   if (saute) { elanCam.v = elanCam.tour = 0; estChasseur = vue.graine; { const q = je?.vivant ? je : regarder(je) || je; vise.a = q ? q.dir + 1.5 : 0; } vise.haut = .3; /* De côté : l'horloge du départ ne bouche pas la caméra. */ }
   if (saute || Math.hypot(suivi.x - cible.x, suivi.y - cible.y) > 260) { cible.x = suivi.x; cible.y = suivi.y; } else { const k = 1 - Math.exp(-dt * 24); cible.x += (suivi.x - cible.x) * k; cible.y += (suivi.y - cible.y) * k; }
   const gens = [], silhouettes = [];
@@ -1085,6 +1093,12 @@ function dessinerPartie(t, dt) {
     gens.push({ id: leurre ? 'leurre' + j.id : j.id, x: v.x, y: v.y, dir: v.dir, pas: v.pas, mv: v.mv, perso: j.perso, net, garde, echelle: regle('nains') ? .45 : regle('geants') ? 1.4 : 1, chaud: v.chaud || 0, lampe: c, eff: j.eff, lent: j.allure < .8, tenue: j.tenue, bulle: j.bulle, fige: j.fige > 0 && vue.phase === 'chasse', alpha: j.eff === 'invisible' ? .38 : 1, objet: deg ? j.dg : -1, moi: j.id === monId && !leurre, peur: !c && vue.phase === 'chasse' && vue.reste < 60 && Math.hypot(v.x - (oeil?.x ?? 0), v.y - (oeil?.y ?? 0)) < 170 && chasse, nom: !net || (deg && !ami && !tout) ? '' : j.id === monId && !leurre ? '' : j.nom, sur: surnomDe(j.sur), surK: couleurSurnom(j.sur), couleur: c ? '#ff9484' : '#8fe6d2' });
   };
   for (const j of vue.joueurs) if (j.vivant) { montre(j, vis.get(j.id)); if (je?.vivant && je.eff === 'rayons' && j.eq !== je.eq) silhouettes.push(vis.get(j.id)); }
+  // Seuls les fantômes voient les fantômes, avec le meuble qu'ils portent.
+  if (spectre) for (const j of vue.joueurs) if (!j.vivant) { const v = vis.get(j.id), o = monde.objets[j.tient], c = { x: v.x, y: v.y, dir: v.dir, pas: 0, mv: 0, perso: j.perso, tenue: j.tenue, net: true, echelle: 1, chaud: .3, lampe: false, eff: '', alpha: .4, moi: false, nom: '' }; gens.push({ ...c, id: j.id, mv: 0, objet: -1, spectre: Math.sin(t * 2.6 + v.x * .01) * 5 + 14, nom: j.id === monId ? '' : j.nom, sur: '', couleur: '#d9ccff' }); if (o) gens.push({ ...c, id: 'tient' + j.id, x: v.x + Math.cos(v.dir) * 24, y: v.y + Math.sin(v.dir) * 24, objet: Math.max(0, OBJETS.indexOf(o.t)), spectre: 24 + Math.sin(t * 3) * 3 }); }
+  // Son regard : pendant une seconde, le chasseur voit tout le monde.
+  const oeilLa = vue.apres && vue.phase === 'chasse' && !vue.treize ? guet(vue.reste) : null; if (oeilLa?.ouvert && chasse && je.vivant) for (const j of vue.joueurs) if (j.vivant && j.eq !== je.eq) silhouettes.push(vis.get(j.id));
+  if ((oeilLa ? 1 : 0) !== guetVu) { guetVu = oeilLa ? 1 : 0; if (oeilLa) { son.jouer('yeux', .8); annoncer(chasse ? 'Il ouvre les yeux pour toi…' : 'Il ouvre les yeux…'); } }
+  $('jeu').classList.toggle('guette', !!oeilLa?.ouvert);
   for (const e of effets) if (e.type === 'attrape' && e.q >= 0) gens.push({ id: 'envol' + e.x + e.y, x: e.x, y: e.y, dir: 0, pas: t * 20, mv: 1, perso: e.q, tenue: e.te, envol: e.age / e.duree, net: true, peur: true, alpha: 1, objet: -1, nom: '' });
   for (const l of vue.leurres) { const j = parId(l.id); if (j) montre({ ...j, eff: '', fige: 0, vivant: true }, { x: l.x, y: l.y, dir: l.dir, pas: t * 13, mv: 1 }, true); }
   const flair = je?.eff === 'flair' ? traces.filter(p => p.eq !== je.eq && p.age < 8).map(p => ({ ...p, a: 1 - p.age / 8 })) : [];
@@ -1099,7 +1113,7 @@ function dessinerPartie(t, dt) {
   if (surScene) montrerVictoire(null);
   // Seuls les cachés entendent le chasseur approcher.
   { const c = vue.joueurs.find(j => j.eq === vue.eqChasse && j.vivant), v = c && vis.get(c.id), proche = je?.vivant && !chasse && vue.phase === 'chasse' && v && oeil; son.danger(proche ? Math.max(0, Math.min(1, (420 - Math.hypot(v.x - oeil.x, v.y - oeil.y)) / 320)) : 0); }
-  const plat = monde.zone.style === 'cahier', tunnel = regle('tunnel') && vue.phase === 'chasse' && vue.reste % 11 > 7, recre = regle('couloir') && vue.phase === 'chasse' && vue.reste % 30 < 7, image = { zoom: zoomDoux = zoomDoux ? zoomDoux + (moi.zoom - zoomDoux) * (1 - Math.exp(-dt * 10)) : moi.zoom, choc, tunnel, recre, fleche: ['surveillance', 'argile', 'muet'].includes(monde.zone.style), main: rangement(dt), regle: vue.regle, courant: vue.courant, m: monde, t, cible, vise, saute, oeil, chasse, gens, traces: flair, effets, silhouettes, choses: vue.choses, mannequins: vue.mannequins, tout, reste: vue.phase === 'fin' ? 0 : vue.reste, total, gardien: g, peur, eff: je?.eff, fige: je?.fige > 0, encre: traces }; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
+  const plat = monde.zone.style === 'cahier', tunnel = regle('tunnel') && vue.phase === 'chasse' && vue.reste % 11 > 7, recre = regle('couloir') && vue.phase === 'chasse' && vue.reste % 30 < 7, image = { spectre, guet: oeilLa, zoom: zoomDoux = zoomDoux ? zoomDoux + (moi.zoom - zoomDoux) * (1 - Math.exp(-dt * 10)) : moi.zoom, choc, tunnel, recre, fleche: ['surveillance', 'argile', 'muet'].includes(monde.zone.style), main: rangement(dt), regle: vue.regle, courant: vue.courant, m: monde, t, cible, vise, saute, oeil, chasse, gens, traces: flair, effets, silhouettes, choses: vue.choses, mannequins: vue.mannequins, tout, reste: vue.phase === 'fin' ? 0 : vue.reste, total, gardien: g, peur, eff: je?.eff, fige: je?.fige > 0, encre: traces }; $('scene3d').style.visibility = plat ? 'hidden' : ''; if (plat) dessinerCahier(ctx, L, Ht, dpr, image, dessus); else dessiner3D(ctx, dpr, image, dt);
   if (recre !== enRecre) { enRecre = recre; if (recre) { son.jouer('recre', .8); annoncer('Ça sonne ! Courez, c’est permis'); } else if (vue.phase === 'chasse') annoncer('Fin de la sonnerie. On marche !'); }
   if (tunnel !== dansTunnel) { dansTunnel = tunnel; if (tunnel) son.jouer('tunnel', .8); }
   if (regle('courant') && vue.phase !== 'fin') flecheCourant(ctx, dpr, vue.courant - (monde.zone.style in FIXES && monde.zone.style !== 'surveillance' && monde.zone.style !== 'arcade' ? 0 : vise.a + Math.PI / 2), t, L, Ht);
@@ -1299,7 +1313,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798554094';
+const VERSION = '1798555613';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

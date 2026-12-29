@@ -379,3 +379,8 @@ html.reveil body>*{visibility:hidden}html.reveil::after{content:'12 heures pile'
 #saisonInfo{position:relative;pointer-events:auto;flex:none;width:24px;height:24px;min-height:0;padding:0;border:2.500px solid var(--encre);border-radius:50%;background:var(--ocre);color:var(--encre);font:700 15px/1 Cabin,sans-serif;box-shadow:none}#saisonInfo::after{content:'';position:absolute;inset:-12px}@media(min-width:1000px) and (min-height:600px){#saisonInfo{width:30px;height:30px;font-size:19px}}
 #saisonFiche{width:min(700px,calc(100vw - 28px))}#saisonFiche h2{padding:0 46px}#saisonTexte{max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}#saisonTexte h3{margin:10px 0 2px}#saisonTexte p{margin:0;line-height:1.35}
 #saisonTexte{display:block!important;text-align:left}#saisonTexte h3{color:#9a5a00}#nuits{padding-bottom:calc(30px + var(--b))}
+
+/* Fantôme : l'image pâlit, un seul bouton. */
+#jeu.proie.fantome #attraper{display:block;background:#b9a5ff;color:#1d1a1c;right:calc(24px + var(--d))}
+#jeu.fantome::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,96,220,.4) 100%)}
+#jeu.guette::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(210,60,20,.55) 100%)}
