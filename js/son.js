@@ -45,9 +45,38 @@ function souffle(t, d, v, freq, dest = bruit, pan = 0, q = 1, vers = 0) {
 function brancher(g, dest, pan) { if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(dest); } else g.connect(dest); }
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 
-// Menu : une petite valse de boîte à musique. Partie : une marche sur la pointe des pieds.
-const BASSE = [38, 45, 41, 45, 34, 41, 33, 40], ACC = [[62, 65], [61, 64], [60, 65], [61, 67], [58, 65], [60, 65], [61, 64], [61, 67]];
-const AIR = [74, 0, 77, 76, 0, 73, 72, 0, 77, 76, 74, 73, 74, 0, 70, 69, 0, 72, 73, 0, 76, 74, 0, 0];
+// Le thème de 12 heures pile : huit mesures de seize pas. On l'entend au menu, puis en chuchotant pendant les parties.
+const THEME = [
+  74, 0, 0, 69, 0, 0, 77, 0, 76, 0, 74, 0, 73, 0, 0, 0, 74, 0, 0, 69, 0, 0, 77, 0, 79, 0, 77, 0, 76, 0, 0, 0,
+  82, 0, 0, 79, 0, 0, 77, 0, 76, 0, 0, 77, 79, 0, 0, 0, 76, 0, 0, 73, 0, 0, 69, 0, 0, 0, 0, 0, 73, 0, 76, 0,
+  77, 0, 0, 74, 0, 0, 81, 0, 79, 0, 77, 0, 76, 0, 0, 0, 79, 0, 0, 74, 0, 0, 82, 0, 81, 0, 79, 0, 77, 0, 0, 0,
+  81, 0, 80, 0, 81, 0, 0, 77, 0, 0, 74, 0, 76, 0, 77, 0, 76, 0, 0, 73, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const ACCORDS = [[50, 57, 62, 65], [50, 57, 62, 65], [43, 58, 62, 67], [45, 57, 61, 64], [50, 57, 62, 65], [43, 58, 62, 67], [46, 58, 62, 65], [45, 57, 61, 64]];
+const cloche = (n, t, v, d = 1.3, pan = 0) => { note(hz(n), t, d, v, 'sine', mus, 0, pan); note(hz(n) * 2.76, t, d * .35, v * .16, 'sine', mus, 0, pan); }, caisse = (t, v = .8) => note(150, t, .2, v, 'sine', mus, .3), clap = (t, v) => { souffle(t, .13, v, 1700, mus, 0, .8); souffle(t + .012, .16, v * .5, 3400, mus, 0, .7); }, bois = (t, f, v) => note(f, t, .06, v, 'triangle', mus, .8, f > 900 ? .35 : -.35);
+// Le menu : d'abord mystérieux, puis drôle, puis ça bouge. Le même air, trois humeurs, et on recommence.
+function jouerMenu(t, k) {
+  const s = k % 16, mes = Math.floor(k / 16) % 32, m = mes % 8, A = ACCORDS[m], a = THEME[m * 16 + s], fin = m === 7 && s > 7;
+  if (mes < 8) {
+    if (!s) { A.forEach((n, i) => note(hz(n), t, 2.5, i ? .045 : .2, i ? 'triangle' : 'sine', mus, 0, (i - 1.5) * .4)); note(hz(A[0] - 12), t, 2.4, .2, 'sine'); } if (a) { cloche(a, t, .13); cloche(a, t + .3, .035, 1, .5); }
+    if (s % 8 === 0) bois(t, s ? 1150 : 1500, .07); if (mes % 4 === 3 && s === 8) souffle(t, 1.5, .05, 500, mus, -.4, 4, 1700); if (mes === 7 && s > 11) bois(t, 700 + s * 60, .16);
+  } else if (mes < 16) {
+    if (s === 0 || s === 8) { note(hz(s ? A[0] + (m === 2 || m === 5 ? 7 : -5) : A[0]), t, .24, .5); note(hz(s ? A[0] - 5 : A[0]) / 2, t, .2, .34, 'sine'); } if (s === 4 || s === 12) A.slice(1).forEach(n => note(hz(n), t, .12, .12));
+    if (a) { note(hz(a - 12), t, .16, .2, 'square', mus, 1.02); note(hz(a - 24), t, .15, .24, 'triangle'); } if (s === 6 || s === 14) bois(t, s === 6 ? 980 : 760, .34); if (s === 15 && m % 2) bois(t, 1250, .24);
+    if (m === 3 && s === 8) note(hz(50), t, .42, .36, 'triangle', mus, 2.6); if (m === 3 && s === 11) bois(t, 520, .3); if (fin && s === 8) note(hz(86), t, .5, .1, 'sine', mus, .4); if (fin && s === 13) note(70, t, .22, .5, 'sine', mus, .5); if (mes === 15 && s > 11) clap(t, .08 + (s - 11) * .05);
+  } else {
+    const b = [A[0] - 12, 0, 0, A[0], 0, 0, A[0] - 12, 0, A[0] - 5, 0, 0, A[0], 0, A[0] - 12, 0, A[0] - 2][s], haut = mes > 23; if (s % 4 === 0 && !(mes === 31 && s === 12)) caisse(t, .62); if (s === 4 || s === 12) clap(t, .3); if (s % 4 === 2) souffle(t, .05, .15, 8200, mus, .2, 2); else if (s % 2) souffle(t, .025, .05, 9500, mus, -.3, 3);
+    if (b) { note(hz(b), t, .16, .2, 'sawtooth', mus, .99); note(hz(b), t, .18, .26, 'sine'); } if ([3, 6, 11, 14].includes(s)) A.slice(1).forEach((n, i) => note(hz(n + 12), t, .1, .035, 'square', mus, 0, (i - 1) * .4));
+    if (a) { note(hz(a), t, .2, .07, 'square', mus, 1.004); note(hz(a), t, .26, .1, 'triangle'); if (haut) cloche(a + 12, t, .05, .6, .3); } if (haut && s % 2 === 0) note(hz(A[1 + (s / 2) % 3] + 12), t, .1, .035, 'triangle', mus, 0, -.4); if (mes === 31 && s > 11) clap(t, .14 + (s - 12) * .05);
+  }
+  return mes < 8 ? .165 : mes < 16 ? .15 : .134;
+}
+// En partie : la pointe des pieds, et le thème qu'on entend passer. Plus la fin approche, plus l'orchestre arrive.
+function jouerPas(t, k) {
+  const s = k % 16, mes = Math.floor(k / 16) % 16, m = mes % 8, A = ACCORDS[m], a = THEME[m * 16 + s], q = tension;
+  if (mes < 8) { const n = PAS[k % 32]; if (n) { note(hz(n), t, .24, .32); note(hz(n + 12), t, .09, .05); } } else if (s % 4 === 0) note(hz([A[0], A[0] + 7, A[0], A[0] - 1][s / 4] - 12), t, .2, .32);
+  if (mes > 7 && a) { note(hz(a), t, .11, .07); if (q > .65) note(hz(a + 12), t, .1, .035, 'square'); } if (s === 4 || s === 12) bois(t, s === 4 ? 1080 : 820, .11); if (mes % 4 === 3 && s === 9) cloche(77, t, .05, 1.2, .5); if (mes % 4 === 3 && s === 12) cloche(76, t, .05, 1.5, -.5);
+  if (q > .3 && s % 2 === 0) souffle(t, .035, .08 * q, 7600, mus, 0, 3); if (q > .5 && s % 8 === 0) caisse(t, .55 * q); if (q > .75 && s % 8 === 4) clap(t, .14 * q);
+}
 const PAS = [38, 0, 0, 41, 0, 0, 44, 0, 45, 0, 44, 0, 41, 0, 0, 0, 38, 0, 0, 41, 0, 0, 46, 0, 45, 0, 0, 0, 33, 0, 37, 0];
 function planifier() {
   if (ac.state !== 'running') { prochain = ac.currentTime + .1; return; }
@@ -81,10 +110,7 @@ function planifier() {
       prochain += .185; continue;
     }
     if (piste === 'menu') {
-      const m = Math.floor(k / 3) % 8, b = k % 3;
-      if (!b) note(hz(BASSE[m]), t, .5, .32); else ACC[m].forEach(n => note(hz(n), t, .16, .07));
-      const a = AIR[k % 24]; if (a) { note(hz(a), t, .9, .13, 'sine'); note(hz(a + 12), t, .5, .045, 'sine'); }
-      prochain += .36;
+      prochain += jouerMenu(t, k);
     } else if (ambiance === 'horreur') {
       // Presque rien : un grondement, et de temps en temps une fausse note de boîte à musique.
       if (k % 8 === 0) { note(38 + (k % 16 ? 3 : 0), t, 5, .5, 'sine'); note(41.5, t, 5, .22, 'sine'); souffle(t, 4, .05, 240, mus, 0, 3, 420); }
@@ -152,11 +178,7 @@ function planifier() {
       if (a) { note(hz(a), t, .17, .09, 'square', mus, 1.015); note(hz(a) * 1.01, t, .17, .06, 'sawtooth'); } if (b) note(hz(b), t, .12, .28, 'triangle'); if (k % 4 === 2) souffle(t, .04, .14, 3200, mus, 0, 2);
       prochain += .17 - .03 * tension;
     } else {
-      const n = PAS[k % 32]; if (n) note(hz(n), t, .26, .34);
-      if (k % 8 === 4) souffle(t, .05, .1, 5200, mus, 0, 2);
-      if (k % 64 === 40) note(hz(77), t, 1.1, .05, 'sine'); if (k % 64 === 43) note(hz(76), t, 1.4, .05, 'sine');
-      if (tension > .3 && k % 2 === 0) souffle(t, .035, .07 * tension, 7600, mus, 0, 3);
-      if (tension > .6 && k % 4 === 0) note(hz(26), t, .2, .35 * tension, 'sine');
+      jouerPas(t, k);
       prochain += .19 - .035 * tension;
     }
   }

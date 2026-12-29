@@ -1,4 +1,5 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
+import { GUIDE } from './guide.js';
 import { T, W, ZONES, cadrer, bougerMeuble, prendreMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
 import { Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MAX_JOUEURS, TENUES, GADGETS, enfume, vitesse, elan, REVES, SURPRISES, COURANT, lire, RALENTI, SILENCE, TREIZE, TROU, dureeFilm, instant, MANCHES, CEREMONIE, MODES, FUNS, DECOLLE, GARDE, VOL, flotter, guet, pointChute } from './regles.js';
 import { SMILEYS, dessinSmiley } from './smileys.js';
@@ -359,7 +360,7 @@ const infos = k => {
   if (k[0] === 'b') return { nom: BANNIERES[i].nom, prix: BANNIERES[i].p, gongs: BANNIERES[i].g, aToi: aMoiBan(i), texte: `${RARETES[BANNIERES[i].r || 0].nom}. Ta bannière porte ton nom au début de chaque partie.` }; if (k[0] === 'v') return { nom: CINEMATIQUES[i].nom, prix: CINEMATIQUES[i].p, gongs: CINEMATIQUES[i].g, aToi: aMoiCin(i), texte: CINEMATIQUES[i].texte };
   if (k[0] === 'n') return { nom: SURNOMS[i].nom, prix: SURNOMS[i].p, gongs: SURNOMS[i].g, aToi: aMoiSur(i), texte: `${RARETES[SURNOMS[i].r].nom}. Tout le monde le lit sous ton nom.` };
   // Pack : la somme du prix de tout ce qu'il contient, divisée par 2. Toujours, même si on en a déjà une partie.
-  const l = dansPack(i), prixDe = q => q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] : infos(q).prix, somme = l.reduce((n, q) => n + prixDe(q), 0); const moitie = Math.ceil(somme / 10) * 5; return { nom: PACKS[i].nom, prix: moitie, gongs: enGongs(moitie), aToi: l.every(q => infos(q).aToi), texte: `${PACKS[i].texte} ${l.map(q => `${infos(q).nom} ${prixDe(q)}${infos(q).aToi ? ' (déjà à toi)' : ''}`).join(' + ')} = ${somme}, à moitié prix.` };
+  const l = dansPack(i), prixDe = q => q[0] === 'T' ? PRIX_TENUES[+q.slice(1)] : infos(q).prix, somme = l.reduce((n, q) => n + prixDe(q), 0); const moitie = Math.ceil(somme / 10) * 5; return { nom: PACKS[i].nom, prix: moitie, gongs: enGongs(moitie), avant: somme, aToi: l.every(q => infos(q).aToi), texte: `${PACKS[i].texte} ${l.map(q => `${infos(q).nom} ${prixDe(q)}${infos(q).aToi ? ' (déjà à toi)' : ''}`).join(' + ')} = ${somme}, à moitié prix.` };
 };
 const vendus = L => L.map((q, i) => i).filter(i => L[i].p || L[i].g).sort((a, b) => (L[a].g || 0) - (L[b].g || 0));
 const contenu = l => l === 's' ? SKINS.map(i => 's' + i) : l === 'p' ? ['l0', 'r0', 'x0', 'x1', ...PACKS.map((p, i) => 'p' + i).sort((a, b) => infos(a).prix - infos(b).prix)] : l === 't' ? HABITS.map(k => 't' + k) : l === 'b' ? vendus(BANNIERES).map(i => 'b' + i) : l === 'n' ? NOMS_JOUR.map(i => 'n' + i) : l === 'v' ? vendus(CINEMATIQUES).map(i => 'v' + i) : (l === 'e' ? EMOTES : CRIS).map((p, i) => l + i).filter(k => k[0] === 'e' ? EMOTES[+k.slice(1)].prix !== null : infos(k).prix).sort((a, b) => infos(a).prix - infos(b).prix);
@@ -397,6 +398,16 @@ function essayer(k) {
 // Les images de la boutique : dessinées une seule fois, et seulement quand on arrive dessus en descendant.
 const vignettes = new Map(), regard = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { regard.unobserve(e.target); const [p, t] = e.target.quoi; e.target.getContext('2d').drawImage(portrait(p, false, t), 0, 0, 144, 162); } }, { root: $('ongletBoutique'), rootMargin: '200px' });
 const vignette = (p, t) => { const k = p * HAB + t; if (!vignettes.has(k)) { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.quoi = [p, t]; vignettes.set(k, c); regard.observe(c); } return vignettes.get(k); };
+// --- Le guide : les chapitres à gauche, la page à droite.
+let chapitre = 0;
+function montrerGuide(n = chapitre) {
+  chapitre = Math.max(0, Math.min(GUIDE.length - 1, n)); const g = GUIDE[chapitre], page = $('guidePage');
+  if (!$('guideListe').children.length) $('guideListe').append(...GUIDE.map((q, i) => { const b = mot('button', q.fort ? 'fort' : '', q.titre); b.setAttribute('role', 'tab'); b.addEventListener('click', () => { montrerGuide(i); son.jouer('clic'); }); return b; })); [...$('guideListe').children].forEach((b, i) => { b.setAttribute('aria-selected', i === chapitre); if (i === chapitre) b.scrollIntoView({ block: 'nearest' }); });
+  const liste = l => { const d = mot('ul', 'cases', ''); d.append(...l.map(([a, t]) => { const e = document.createElement('li'); e.append(mot('b', '', a)); if (t) e.append(mot('span', '', t)); return e; })); return d; };
+  page.replaceChildren(mot('h3', 'titre', g.titre), ...g.blocs.map(q => { if (typeof q === 'string') return mot('p', '', q); if (q.t) return mot('h4', '', q.t); if (q.astuce) return mot('p', 'astuce', q.astuce); if (q.l) return liste(q.l); if (q.n) { const d = document.createElement('ol'); d.append(...q.n.map(t => mot('li', '', t))); return d; } const P = PERSOS[moi.perso], d = mot('div', 'moiPouvoirs', ''); d.append(vignetteXL(moi.perso, moi.tenue), liste([[`${P.nom} caché : ${P.proie[1]}`, P.proie[2]], [`${P.nom} chasseur : ${P.chasse[1]}`, P.chasse[2]]])); return d; }));
+  page.scrollTop = 0; $('guideNum').textContent = `${chapitre + 1} sur ${GUIDE.length}`; $('guideAvant').disabled = !chapitre; $('guideApres').disabled = chapitre === GUIDE.length - 1;
+}
+$('guideAvant').addEventListener('click', () => montrerGuide(chapitre - 1)); $('guideApres').addEventListener('click', () => montrerGuide(chapitre + 1)); $('versGuide').addEventListener('click', () => { $('tiroir').close(); va('guide'); montrerGuide(0); }); $('gongsGuide').addEventListener('click', () => { va('guide'); montrerGuide(GUIDE.findIndex(g => g.titre.startsWith('Pièces'))); });
 // --- Le menu à trois traits : un panneau qui glisse depuis le bord, avec ses onglets sur le côté.
 $('versMenu').addEventListener('click', () => $('tiroir').showModal()); $('tiroirCroix').addEventListener('click', () => $('tiroir').close());
 for (const n of ['tiroir', 'invitation']) $(n).addEventListener('click', e => { if (e.target === $(n)) $(n).close(); });
@@ -491,20 +502,46 @@ const avantMinuit = () => { const d = new Date(), n = Math.ceil((new Date(d.getF
 const reveil = () => { const n = nouveauJour(); if (FEU_AUTO && premierePasse && !document.hidden && ecran === 'accueil' && !document.querySelector('dialog[open]') && !etatFeu(moi.feu, jourDe()).fait) ouvrirFeu(); return n; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && reveil()) montrerRayon(); });
 setInterval(() => { if (reveil() || (['Packs', 'Skins', 'Tenues'].includes(rayon) && !vu)) montrerRayon(); }, 30000);
+// Le prix : un nombre et sa pièce, comme sur une étiquette.
+function etiquette(q) {
+  const d = document.createElement('span'); d.className = 'tarif'; const un = (n, id, cl) => { const e = document.createElement('i'); e.className = cl; e.append(String(n), dessinSvg(id)); return e; };
+  if (q.tickets) d.append(un(q.tickets, 'ticket', 'enTickets')); else { if (q.avant > q.prix) { const v = document.createElement('s'); v.textContent = q.avant; d.append(v); } if (q.prix) d.append(un(q.prix, 'piece', 'enPieces')); if (q.gongs) d.append(un(q.gongs, 'gong', 'enGongs')); } return d;
+}
+const direPrix = q => [q.tickets && enTickets(q.tickets), q.prix && q.prix + ' pièces', q.gongs && q.gongs + ' Gongs'].filter(Boolean).join(' ou ');
+const estMis = (k, i = +k.slice(1)) => k[0] === 't' ? (i / HAB | 0) === moi.perso && (i % HAB) === moi.tenue : k === 's' + moi.perso || k === 'b' + moi.ban || k === 'v' + moi.cin || k === 'n' + moi.sur || k === 'e' + moi.emote;
+const mot = (tag, cl, t) => { const e = document.createElement(tag); e.className = cl; e.textContent = t; return e; };
+// Une case de la boutique : l'image sur la couleur de sa rareté, le nom, puis le prix.
+function article(k) {
+  const q = infos(k), i = +k.slice(1), l = k[0], b = document.createElement('button'), im = mot('span', 'img', ''), r = l === 't' ? RARETE_T[i % HAB] : l === 's' ? RARETE[i] : l === 'b' ? BANNIERES[i].r || 0 : l === 'n' ? SURNOMS[i].r : l === 'e' ? rareteEmote(i) : l === 'v' ? 1 : -1, s = dansK(k, 's'), t = dansK(k, 't');
+  b.className = 'art a' + l; if (r >= 0) { b.style.setProperty('--r', RARETES[r].k); if (l !== 'v') im.append(rarete(r)); }
+  if (l === 'l') im.append(dessinSvg('ticket')); else if (l === 'e') im.append(vueEmote(i, 'b')); else if (l === 'b') { const c = document.createElement('canvas'); c.width = 280; c.height = 80; banniere(c.getContext('2d'), 4, 4, 272, 72, i, q.nom); im.append(c); } else if (l === 'n') im.append(planche(300, 78, x => plaque(x, 300, 78, i)));
+  else if ('rx'.includes(l)) { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.className = 'defile ' + k; c.quoi = l === 'r' ? casesRoue(jour) : melange(i); im.append(c); defiler(c); } else if (s || t) im.append(s ? vignette(+s.slice(1), t ? t.slice(1) % HAB : 0) : vignette(t.slice(1) / HAB | 0, t.slice(1) % HAB)); else im.append(dessinSvg('casCins'));
+  b.append(im); b.append(mot('b', 'nom', q.nom)); if (l === 't') b.append(mot('em', 'pour', `pour ${PERSOS[i / HAB | 0].nom}${q.manque ? ' (pas à toi)' : ''}`)); if (l === 'x') b.append(mot('em', 'pour', enCadeaux(SURPRISES_PACKS[i].cadeaux))); if (l === 'r') b.append(mot('em', 'pour', 'Un cadeau'));
+  b.append(q.aToi ? mot('span', 'tarif mien', estMis(k) ? 'Sur toi' : 'À toi') : etiquette(q)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-pressed', k === vu); b.setAttribute('aria-label', `${q.nom}${r >= 0 && l !== 'v' ? `, ${RARETES[r].nom}` : ''}, ${q.aToi ? 'à toi' : direPrix(q)}`); b.addEventListener('click', () => essayer(k)); return b;
+}
+// Un pack : le skin qui pose en grand, et tout ce qu'il y a dedans, visible d'un coup.
+const GENRE_LOT = { t: 'Tenue', s: 'Skin', b: 'Bannière', v: 'Cinématique', n: 'Surnom' };
+function cartePack(i, grand) {
+  const k = 'p' + i, q = infos(k), b = document.createElement('button'), im = mot('span', 'img', ''), l = itemsPack(i), T = dansPack(i).find(z => z[0] === 'T'), t = +T.slice(1), liste = mot('span', 'dedans', ''); b.className = 'art ap' + (grand ? ' vedette' : ''); b.style.setProperty('--r', RARETES[RARETE_T[t]].k);
+  im.append(vignetteXL(PACKS[i].pose, t)); im.append(mot('u', 'moins', '−50 %'));
+  liste.append(...l.map(z => { const e = mot('span', 'lot', ''), c = document.createElement('canvas'); c.width = 144; c.height = 162; c.quoi = [z]; defiler(c); e.append(c, mot('small', '', GENRE_LOT[z[0]])); return e; }));
+  b.append(im, mot('b', 'nom', q.nom), liste, q.aToi ? mot('span', 'tarif mien', 'À toi') : etiquette(q)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-label', `${q.nom}, ${l.length} objets : ${l.map(z => GENRE_LOT[z[0]].toLowerCase()).join(', ')}. ${q.aToi ? 'À toi' : `${direPrix(q)} au lieu de ${q.avant} pièces`}`); b.addEventListener('click', () => essayer(k)); return b;
+}
+const vignetteXL = (p, t) => planche(288, 324, x => x.drawImage(portrait(p, false, t), 0, 0));
+// La vitrine : tout ce qui est nouveau aujourd'hui, en une seule ligne qu'on fait glisser.
+function vitrine() {
+  const P = PACKS.map((p, i) => i).sort((a, b) => infos('p' + b).prix - infos('p' + a).prix), n = `Change dans ${avantMinuit()}`, bloc = (cl, titre, sous, l) => { const s = mot('section', 'travee ' + cl, ''), h = mot('h3', '', titre), d = mot('div', 'etal', ''); if (sous) h.append(mot('small', '', sous)); d.append(...l); s.append(h, d); return s; };
+  const allers = ['Bannières', 'Emotes', 'Surnoms', 'Cinématiques'].map(r => { const b = document.createElement('button'); b.className = 'art aller'; b.append(dessinSvg(DESSINS_RAYONS[r]), mot('b', 'nom', r)); b.addEventListener('click', () => choisirRayon(r)); return b; });
+  return [bloc('r1', 'Le pack du jour', n, [cartePack(P[0], true)]), bloc('r2', 'À moitié prix', n, P.slice(1).map(i => cartePack(i, false))), bloc('r3', 'Tente ta chance', '', ['l0', 'r0', 'x0', 'x1'].map(article)), bloc('r4', 'Les skins du jour', n, SKINS.map(i => article('s' + i))), bloc('r4', 'Les tenues du jour', n, HABITS.map(i => article('t' + i))), bloc('r3', 'Et aussi', '', allers)];
+}
+let rayonVu = ''; const choisirRayon = n => { rayon = n; carteVue = roueVue = packVu = null; vu = ''; apercu = null; son.couper(); montrerRayon(); $('ongletBoutique').scrollTop = 0; $('rayon').scrollLeft = 0; };
 function montrerRayon() {
   nouveauJour();
-  $('rayons').replaceChildren(...Object.keys(RAYONS).map(n => { const b = touche(n, () => { rayon = n; carteVue = roueVue = packVu = null; vu = ''; apercu = null; son.couper(); montrerRayon(); $('ongletBoutique').scrollTop = 0; }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === rayon); b.prepend(dessinSvg(DESSINS_RAYONS[n])); return b; }));
+  $('rayons').replaceChildren(...Object.keys(RAYONS).map(n => { const b = touche(n === 'Packs' ? 'À la une' : n, () => { choisirRayon(n); son.jouer('clic'); }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === rayon); b.prepend(dessinSvg(DESSINS_RAYONS[n])); return b; }));
   const code = rayon === 'Code'; $('codeBoite').hidden = !code; $('rayon').hidden = $('bqTexte').hidden = $('ongletBoutique').lastElementChild.hidden = code; if (code) return;
-  const haut = $('ongletBoutique').scrollTop; $('rayon').className = 'r' + RAYONS[rayon]; $('rayon').replaceChildren(...contenu(RAYONS[rayon]).flatMap((k, n, l0) => {
-    const q = infos(k), i = +k.slice(1), mis = k[0] === 't' ? (i / HAB | 0) === moi.perso && (i % HAB) === moi.tenue : k === 's' + moi.perso || k === 'b' + moi.ban || k === 'v' + moi.cin || k === 'n' + moi.sur || k === 'e' + moi.emote, b = touche(q.nom, () => essayer(k), q.aToi ? mis ? 'Sur toi' : 'À toi' : q.tickets ? enTickets(q.tickets) : q.prix ? q.prix + ' pièces' : q.gongs + ' Gongs'), s = dansK(k, 's'), t = dansK(k, 't'), sous = b.lastElementChild;
-    if (q.tickets) sous.className = 'enTickets'; else if (!q.aToi && !q.prix) sous.className = 'enGongs'; if (k === 'l0') { b.prepend(dessinSvg('ticket')); b.classList.add('caseTicket'); } if (!q.aToi && q.prix && q.gongs) { const g = document.createElement('small'); g.className = 'enGongs'; g.textContent = `${q.gongs} Gongs`; b.append(g); }
-    if (k[0] === 't') { const p = document.createElement('em'); p.textContent = `pour ${PERSOS[i / HAB | 0].nom}${q.manque ? ' (pas à toi)' : ''}`; sous.before(p, rarete(RARETE_T[i % HAB])); b.style.setProperty('--r', RARETES[RARETE_T[i % HAB]].k); b.classList.add('rarete'); } if (k[0] === 'e') b.prepend(vueEmote(i, 'b')); if (k[0] === 'b') { b.style.setProperty('--r', RARETES[BANNIERES[i].r].k); b.classList.add('rarete'); sous.before(rarete(BANNIERES[i].r)); } if (k[0] === 's') { b.style.setProperty('--r', RARETES[RARETE[i]].k); b.classList.add('rarete'); sous.before(rarete(RARETE[i])); }
-    if (k[0] === 'n') { b.style.setProperty('--r', RARETES[SURNOMS[i].r].k); b.classList.add('rarete'); sous.before(rarete(SURNOMS[i].r)); b.firstChild.remove(); b.setAttribute('aria-label', q.nom); b.prepend(planche(300, 78, x => plaque(x, 300, 78, i))); }
-    if (k[0] === 'p') { const c = document.createElement('canvas'), n = document.createElement('em'); c.width = 144; c.height = 162; c.className = 'defile ' + k; c.quoi = itemsPack(i); n.textContent = c.quoi.length + ' objets'; b.prepend(c); sous.before(n); defiler(c); }
-    if ('rx'.includes(k[0])) { const c = document.createElement('canvas'); c.width = 144; c.height = 162; c.className = 'defile ' + k; c.quoi = k[0] === 'r' ? casesRoue(jour) : melange(i); b.classList.add('hasard'); b.prepend(c); defiler(c); } if (k[0] === 'b') { const c = document.createElement('canvas'); c.width = 280; c.height = 80; banniere(c.getContext('2d'), 4, 4, 272, 72, i, q.nom); b.firstChild.remove(); b.setAttribute('aria-label', q.nom); b.prepend(c); }
-    if ((s || t) && k[0] !== 'p') b.prepend(s ? vignette(+s.slice(1), t ? t.slice(1) % HAB : 0) : vignette(t.slice(1) / HAB | 0, t.slice(1) % HAB)); b.classList.toggle('aToi', q.aToi); b.setAttribute('aria-pressed', k === vu);
-    const h = titreDe(k); if (!h || (n && titreDe(l0[n - 1]) === h)) return [b]; const e = document.createElement('h3'); e.textContent = h; return [e, b]; }));
-  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Packs' ? `Tout change à minuit, sauf les roues. Encore ${avantMinuit()}.` : rayon === 'Skins' ? `Huit skins au hasard chaque jour, dont une Ultra nuit. Les prochains dans ${avantMinuit()}.` : rayon === 'Tenues' ? `Huit tenues au hasard, chacune pour un seul skin. Les prochaines dans ${avantMinuit()}.` : rayon === 'Surnoms' ? `Dix surnoms au hasard chaque jour. Les prochains dans ${avantMinuit()}. Les autres sont dans ton casier, en Gongs.` : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche un article pour le voir en grand.';
+  const une = rayon === 'Packs', haut = $('ongletBoutique').scrollTop, cote = $('rayon').scrollLeft; $('ongletBoutique').classList.toggle('une', une); $('rayon').className = une ? 'vitrine' : 'g' + RAYONS[rayon];
+  $('rayon').replaceChildren(...(une ? vitrine() : contenu(RAYONS[rayon]).map(k => article(k)))); $('rayon').scrollLeft = une && rayonVu === rayon ? cote : 0; rayonVu = rayon;
+  $('ongletBoutique').scrollTop = haut; $('bqTexte').textContent = vu ? infos(vu).texte : rayon === 'Packs' ? '' : rayon === 'Skins' ? `Huit skins au hasard chaque jour, dont une Ultra nuit. Les prochains dans ${avantMinuit()}.` : rayon === 'Tenues' ? `Huit tenues au hasard, chacune pour un seul skin. Les prochaines dans ${avantMinuit()}.` : rayon === 'Surnoms' ? `Dix surnoms au hasard chaque jour. Les prochains dans ${avantMinuit()}. Les autres sont dans ton casier, en Gongs.` : rayon === 'Bruits' && !CRIS.length ? 'Rien ici pour l’instant. Les bruits arrivent.' : 'Touche un article pour le voir en grand.';
 }
 // La question avant de payer. Rien n'est dépensé sans « Confirmer ».
 function demander(k) {
@@ -1411,7 +1448,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; const lire = ecran === 'aide'; va('enligne'); if (lire) va('aide'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798563227';
+const VERSION = '1798572412';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

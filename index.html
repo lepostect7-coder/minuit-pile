@@ -49,7 +49,7 @@
     <div id="tenues"></div>
     <div class="fiche"><p id="devise"></p><dl><dt>Caché</dt><dd id="pvProie"></dd><dt>Chasseur</dt><dd id="pvChasse"></dd></dl></div>
     </div></div>
-    <div class="onglet boite" id="ongletGongs" role="tabpanel" hidden><h2>Gongs</h2><p>Une monnaie rare. Tu en gagnes avec le Pass des Nuits, même gratuit.</p><button class="gros" id="gongsPass">Voir le Pass</button><button id="gongsBoutique">Voir la boutique</button><p class="note">Ils ne se vendent pas encore.</p></div>
+    <div class="onglet boite" id="ongletGongs" role="tabpanel" hidden><h2>Gongs</h2><p>La monnaie rare du jeu.</p><ul id="gongsInfos"><li><b>À quoi ça sert ?</b>Acheter un skin ou une tenue, même s’il n’est pas en boutique aujourd’hui. Et débloquer le Pass.</li><li><b>Comment en gagner ?</b>Joue : le Pass gratuit t’en donne 50 tous les 25 niveaux.</li></ul><button class="gros" id="gongsPass">Voir le Pass</button><button id="gongsBoutique">Voir la boutique</button><button class="petit" id="gongsGuide">Pièces, Gongs, tickets : tout comprendre</button><p class="note">Les Gongs ne se vendent pas encore.</p></div>
     <div class="onglet boite" id="ongletEspace" role="tabpanel" hidden>
       <h2>Mon espace</h2>
       <label class="ligne"><span>Ton nom</span><input class="nom" maxlength="10" autocomplete="off" placeholder="Ton nom"></label>
@@ -84,6 +84,10 @@
   <header><button class="petit" data-va="accueil">Retour</button><h2>Les fragments de l’horloge</h2><b id="eclatsCompte"></b></header>
   <div id="eclatsPage"><canvas id="eclatsGrand" width="640" height="640" aria-hidden="true"></canvas><ol id="eclatsListe"></ol><div id="eclatsLot"><canvas id="eclatsTenue" width="288" height="324" aria-hidden="true"></canvas><b>Éclats du temps</b><p id="eclatsTexte"></p></div></div>
   <ol id="eclatsAide"><li><b>1</b>Joue une partie, en Cache-cache ou en Horloge.</li><li><b>2</b>Cherche le cristal violet, caché dans une des six manches.</li><li><b>3</b>Passe dessus : il est à toi. Un nouveau arrive chaque semaine.</li></ol>
+</section>
+<section id="guide" class="ecran" hidden>
+  <header><button class="petit" data-va="accueil">Retour</button><h2>Le guide du jeu</h2><b id="guideNum"></b></header>
+  <div id="guideCorps"><nav id="guideListe" role="tablist" aria-label="Chapitres"></nav><div><article id="guidePage" tabindex="0"></article><div id="guidePied"><button class="petit" id="guideAvant">Avant</button><button class="petit" id="guideApres">Suite</button></div></div></div>
 </section>
 <section id="modes" class="ecran" hidden>
   <header><button class="petit" id="modesRetour">Retour</button><h2>Choisis ton mode</h2><b></b></header>
@@ -265,12 +269,13 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="tiroir" aria-label="Menu"><nav role="tablist"><button role="tab" data-t="Infos" aria-selected="true">Infor&shy;mations</button><button role="tab" data-t="Reglages" aria-selected="false">Para&shy;mètres</button></nav><button class="croix" id="tiroirCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="page" id="tirInfos"><h2>Informations</h2>
+    <button class="gros" id="versGuide">Le guide complet du jeu<small>Comment on joue, le trou noir, les modes, tout</small></button>
     <h3>L’histoire</h3><p>Un soir, Gaston a sonné un treizième coup de minuit. Ça a réveillé quelque chose, là-haut. Ça a faim, ça compte jusqu’à douze, et ça ne voit pas ceux qui se cachent. Alors on s’entraîne.</p><button class="petit" id="revoirHistoire">Revoir l’histoire</button>
     <h3>Le but</h3><p>Tu te caches 12 secondes, puis tu tiens une minute. Chacun pour soi. Celui qui a le plus de points gagne la nuit.</p>
-    <button class="petit" data-va="aide">Lire les règles du jeu</button>
+    <button class="petit" data-va="aide">Les règles en trois images</button>
     <h3>Les points</h3><dl><dt>Attraper un joueur</dt><dd>10</dd><dt>Tenir la minute</dt><dd>10</dd><dt>Gagner au treizième coup</dt><dd>20</dd><dt>Faire du bruit</dt><dd>2</dd><dt>Du bruit près du chasseur, ou à la fin</dt><dd>4</dd></dl>
     <h3>Le treizième coup</h3><p>À la fin de la minute, l’horloge sonne douze coups. Parfois, treize. Alors les rôles s’inversent : les cachés ont la lampe, et le chasseur a treize secondes pour leur échapper.</p>
-    <h3>À 12 heures pile</h3><p>On dit qu’il se passe quelque chose si tu joues entre 12 h et 12 h 15, ou entre 0 h et 0 h 15. On ne t’en dira pas plus.</p>
+    <h3>Le trou noir</h3><p>De midi à midi 15 et de minuit à minuit 15, un trou noir avale la map 30 secondes avant la fin de chaque manche. Tu tombes dans une map secrète : 12 secondes pour te cacher, puis 30 à tenir. Tout est expliqué dans le guide.</p>
     <h3>Les flammes</h3><p>Une flamme par jour où tu viens. Toutes les 10 flammes, tu gagnes un bouclier, 2 au plus. Un jour raté casse un bouclier. Sans bouclier, le feu s’éteint et tu repars de zéro.</p>
     <h3>La fin de la saison</h3><p>Une saison du Pass dure deux mois. Les dates sont en bas du Pass. Quand une saison du Pass se termine, ses skins, ses tenues, ses bannières et ses emotes arrivent en boutique pour tout le monde. Seules les tenues de l’après-pass ne reviennent jamais.</p>
     <h3>Les cadeaux du jour</h3><p>Six par jour, en bas des défis. Un par partie finie, et un ticket à la sixième. Ils te sont donnés tout seuls à la fin de la partie, comme les défis réussis. À minuit, tout repart, même ceux que tu n’as pas pris.</p>
