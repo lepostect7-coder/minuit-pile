@@ -2,7 +2,7 @@
 import { CRIS, REPOS_CRI, RARETE } from './boutique.js';
 import { EMOTES, PREMIERE, dureeDe } from './emotes.js';
 import { PERSOS2 } from './persos2.js';
-import { T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, prendreMeuble, peutPoser, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
+import { BOUT, PORTES, T, W, H, OBJETS, ZONES, cadrer, zoneDe, champ, bougerMeuble, prendreMeuble, peutPoser, caseDegagee, faireMonde, deplacer, marcher, libre, voit, ecart, hasard } from './monde.js';
 
 export const CACHE = 12, CHASSE = 60, FIN = 13, PRET = 3, PRESENTE = 5, RECHARGE = 14, MAX_JOUEURS = 6;
 // Le ralenti après une capture, le treizième coup (les rôles s'inversent), et minuit pour de vrai (la map est avalée).
@@ -28,7 +28,15 @@ export const secreteDuJour = (d = new Date()) => ZONES.findIndex(z => z.secrete 
 // Après la chute, chacun commence la manche là où il est tombé.
 export const atterrir = (i, n) => i * Math.PI * 2 / n + .4;
 export function pointChute(m, i, n) { const a = atterrir(i, n), x = W / 2 * T + Math.cos(a) * 74, y = 12.6 * T + Math.sin(a) * 74; for (let r = 0; r < 400; r += 12) for (let q = 0; q < 6.28; q += .5) { const px = x + Math.cos(q) * r, py = y + Math.sin(q) * r; if (libre(m, px, py)) return [px, py, a]; } return [x, y, a]; }
-const OUVERTES = ZONES.map((_, i) => i).filter(i => !ZONES[i].secrete);
+const OUVERTES = ZONES.map((_, i) => i).filter(i => !ZONES[i].secrete), HORLOGES = ZONES.map((_, i) => i).filter(i => ZONES[i].bout);
+// Les modes. Cache-cache et Horloge rapportent. Fun ne rapporte rien : c'est juste pour rire.
+export const MODES = { cache: { nom: 'Cache-cache', texte: 'Tu te caches, il te cherche. Tiens une minute.' }, horloge: { nom: 'L’horloge te sauve', texte: 'Traverse la map et rentre dans l’horloge. Le chasseur la garde.' }, fun: { nom: 'Fun', texte: 'Le cache-cache avec des règles bizarres. Aucun gain, juste pour rire.' } };
+export const FUNS = {
+  bruit: ['Boucan', 'Tout le monde fait du bruit sans arrêt.'], mini: ['Mini', 'Tout le monde est minuscule.'], noir: ['Panne de courant', 'Noir total. Chacun a sa lampe.'], conta: ['Contagion', 'Un attrapé devient chasseur.'],
+  glisse: ['Slime', 'Le sol est vert, et il glisse partout.'], turbo: ['Pouvoirs x3', 'Les pouvoirs reviennent trois fois plus vite.'], meme: ['Tous pareils', 'Tout le monde a le skin du chef.'] };
+// Autour de l'horloge, le chasseur a trois secondes. Après, elle le repousse.
+export const RONDE = 5 * T, GARDE = 3, DECOLLE = 8;
+const laZone = (mode, funs) => mode === 'horloge' ? HORLOGES : mode === 'fun' && (funs.includes('noir') || funs.includes('glisse')) ? OUVERTES.filter(i => !['cahier', 'thermique'].includes(ZONES[i].style)) : OUVERTES;
 
 export const PERSOS = [
   { nom: 'Filou', espece: 'raton laveur', mot: 'Vole tout, sauf la vedette.', proie: ['deguise', 'Déguisement', 'Tu deviens un objet pendant 10 secondes. Bouge doucement.', 10], chasse: ['flair', 'Flair', 'Tu vois les traces de pas pendant 5 secondes.', 5] },
@@ -133,7 +141,7 @@ export class Partie {
   constructor(graine = Date.now()) {
     this.r = hasard(graine); this.joueurs = []; this.manche = 0; this.tour = 0;
     this.phase = 'attente'; this.reste = 0; this.attend = 0; this.eqChasse = 0;
-    this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.choix = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1; this.arret = 0; this.arretPour = []; this.treize = false; this.nuits = 0; this.minuitFait = false; this.apres = false; this.chutes = 0; this.prochain = null; this.heure = estMinuit;
+    this.ev = []; this.evId = 0; this.temps = 0; this.leurres = []; this.choses = []; this.choseId = 0; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.sac = []; this.passages = {}; this.surprise = ''; this.courant = 0; this.courantT = 0; this.suivante = null; this.choix = null; this.total = 0; this.reve = ''; this.frisson = 2; this.gagnant = -1; this.arret = 0; this.arretPour = []; this.treize = false; this.nuits = 0; this.minuitFait = false; this.apres = false; this.chutes = 0; this.prochain = null; this.heure = estMinuit; this.mode = 'cache'; this.funs = [];
     this.monde = faireMonde(1);
   }
   // Deux joueurs du même nom : le second devient « Filou 2 ».
@@ -149,7 +157,7 @@ export class Partie {
     this.joueurs.splice(i, 1);
     if (this.joueurs.length < 2) { this.phase = 'attente'; return; }
     if (this.phase === 'cache' || this.phase === 'chasse') {
-      if (this.treize) { if (!this.joueurs.some(j => j.eq === 0 && j.vivant)) this.finir(1); else if (!this.joueurs.some(j => j.eq === 1 && j.vivant)) this.finir(-1); return; }
+      if (this.treize) { if (!this.joueurs.some(j => j.eq === 0 && j.vivant)) this.finir(1); else if (!this.joueurs.some(j => j.eq === 1 && j.vivant)) this.finir(-1); return; } if (this.monde.zone.bout && this.joueurs.some(j => j.sauve) && !this.joueurs.some(j => j.eq === 1 && j.vivant)) return this.terminer();
       const caches = this.joueurs.filter(j => j.eq === 1 && j.vivant), chasseur = this.joueurs.some(j => j.eq === 0);
       if (caches.length && chasseur) return;
       if (chasseur) this.finir(0); // Plus personne à trouver.
@@ -162,24 +170,30 @@ export class Partie {
   bruit(type, x, y, loin = { pas: 330, cri: 2000, coup: 420, attrape: 600, sonnerie: 900, pouf: 260 }[type]) { const g = this.gardien; if (g && loin && this.regle === 'oreille' && g.repos <= 0 && Math.hypot(x - g.x, y - g.y) < loin && !(g.colere > 0 && type === 'pas' && Math.hypot(g.but?.[0] - g.x, g.but?.[1] - g.y) < Math.hypot(x - g.x, y - g.y))) { if (g.colere <= 0) this.dire('entendu', g.x, g.y); g.colere = 3.5; g.but = [x, y]; g.pense = 0; } }
   dire(type, x, y, a = 0, b = 0) { this.bruit(type, x, y); this.ev.push([++this.evId, type, Math.round(x), Math.round(y), a, b, this.temps]); }
 
+  // Une règle du mode Fun est-elle allumée ?
+  f(k) { return this.mode === 'fun' && this.funs.includes(k); }
+  get pool() { return laZone(this.mode, this.funs); }
   // total : nombre de manches choisi par les joueurs. 0 = sans fin.
-  nouveauMatch(garder = false) { if (!garder) { this.minuitFait = false; this.nuits = 0; this.chutes = 0; this.prochain = null; } this.podium = null; this.joueurs.forEach(j => { if (!garder) { j.score = 0; j.st = [0, 0, 0, 0]; } j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); if (!this.manche) { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = OUVERTES.filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.presente = !this.sansIntro; this.nouvelleManche(); }
+  nouveauMatch(garder = false) { if (!garder) { this.minuitFait = false; this.nuits = 0; this.chutes = 0; this.prochain = null; } this.podium = null; this.joueurs.forEach(j => { if (!garder) { j.score = 0; j.st = [0, 0, 0, 0]; } j.stop = 0; }); if (garder) { if (this.total) this.total += this.manche; return this.nouvelleManche(); } this.tour = Math.floor(this.r() * this.joueurs.length); this.sac = this.sac.filter(i => this.pool.includes(i)); if (this.suivante !== null && !this.pool.includes(this.suivante)) this.suivante = null; if (!this.manche && this.mode === 'cache') { const i = ZONES.findIndex(z => z.nouvelle); if (i >= 0) { this.suivante = i; if (!this.sac.length) { this.tirer(); this.sac = OUVERTES.filter(k => k !== i).sort(() => this.r() - .5); } } } this.manche = 0; this.presente = !this.sansIntro; this.nouvelleManche(); }
   // On pioche les zones au hasard, sans remise. Quand toutes sont passées, on remélange et ça repart, sans fin.
   tirer() {
-    if (!this.sac.length) { this.sac = [...OUVERTES]; for (let i = this.sac.length - 1; i > 0; i--) { const k = Math.floor(this.r() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } if (this.sac.at(-1) === this.zone) this.sac.unshift(this.sac.pop()); }
+    if (!this.sac.length) { this.sac = [...this.pool]; for (let i = this.sac.length - 1; i > 0; i--) { const k = Math.floor(this.r() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } if (this.sac.at(-1) === this.zone) this.sac.unshift(this.sac.pop()); }
     return this.sac.pop();
   }
   // Après le trou noir (neuf), c'est la même manche qui continue ailleurs : même chasseur, et les attrapés ne reviennent pas.
   nouvelleManche() {
     const neuf = this.prochain; this.prochain = null; this.apres = !!neuf; if (!neuf) { this.manche++; this.tour++; this.minuitFait = false; } this.arret = 0; this.treize = false; this.zone = this.nuits > 0 ? this.secrete : this.force ?? this.choix ?? this.suivante ?? this.tirer(); if (this.nuits > 0) this.nuits--; this.suivante = null; this.reve = CLES_REVES[Math.floor(this.r() * CLES_REVES.length)];
-    const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = this.choix !== null ? (sur.includes(this.surpriseVoulue) ? this.surpriseVoulue : '') : passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
+    const z = ZONES[this.zone], passe = this.choix !== null ? 1 : this.passages[this.zone] = (this.passages[this.zone] || 0) + 1, sur = z.bout ? [] : Object.keys(SURPRISES).filter(k => k !== z.regle && !(z.style === 'cahier' && ['gardien', 'mannequins'].includes(k)) && !(z.regle === 'reve' && REVES[k])); this.surprise = this.choix !== null ? (sur.includes(this.surpriseVoulue) ? this.surpriseVoulue : '') : passe > 1 ? sur[Math.floor(this.r() * sur.length)] : '';
     this.monde = neuf || faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.zone); cadrer(this.monde.zone);
     this.phase = 'cache'; this.attend = PRET + (this.presente ? PRESENTE : 0); this.reste = z.cache || CACHE; this.eqChasse = 0; this.leurres = []; this.choses = []; this.gardien = null; this.mannequins = []; this.bouges = []; this.special = 5; this.gagnant = -1;
     if (this.chefVoulu !== undefined) { this.tour = this.joueurs.length + this.chefVoulu; delete this.chefVoulu; } const chef = this.tour % this.joueurs.length;
+    // Tous pareils : le skin et la tenue du chef, le temps de la partie.
+    for (const j of this.joueurs) { if (this.f('meme')) { j.vrai ??= [j.perso, j.tenue]; [j.perso, j.tenue] = this.joueurs[0].vrai || [j.perso, j.tenue]; } else if (j.vrai) { [j.perso, j.tenue] = j.vrai; j.vrai = null; } }
     this.joueurs.forEach((j, i) => {
-      Object.assign(j, { eq: neuf ? j.eq : i === chef ? 0 : 1, vivant: neuf ? j.vivant : true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: neuf ? j.gain : 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [], tient: -1, repos: 0, vers: null });
+      Object.assign(j, { sauve: false, garde: 0, tapage: 0, eq: neuf ? j.eq : i === chef ? 0 : 1, vivant: neuf ? j.vivant : true, eff: '', effR: 0, cd: 0, coup: 0, fige: 0, mv: 0, vite: 0, lent: 0, vx: 0, vy: 0, gain: neuf ? j.gain : 0, bulle: 0, radar: 0, criR: 0, marque: 0, chemin: [], tient: -1, repos: 0, vers: null });
       const a = i === chef ? Math.PI / 2 : -Math.PI / 2 + (i - this.joueurs.length / 2) * .5;
-      if (neuf) { [j.x, j.y, j.dir] = pointChute(this.monde, i, this.joueurs.length); return; } [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
+      if (neuf) { [j.x, j.y, j.dir] = pointChute(this.monde, i, this.joueurs.length); return; } if (this.monde.zone.bout) { const k = this.joueurs.filter((q, n) => n !== chef).indexOf(j); [j.x, j.y] = i === chef ? this.placeLibre(45 * T, 12 * T) : this.placeLibre((5.6 + k % 2) * T, (9.8 + k * 1.1) * T); j.dir = i === chef ? Math.PI : 0; return; }
+      [j.x, j.y] = this.placeLibre(W / 2 * T + Math.cos(a) * 74, 12.6 * T + Math.sin(a) * 74);
       j.dir = a;
     });
     for (let k = 0; k < BOITES * W / 36; k++) this.boite();
@@ -303,8 +317,9 @@ export class Partie {
     if (this.phase === 'attente') return;
     this.voter(entrees); if (this.phase === 'match') return;
     // Tout s'arrête : le ralenti d'une capture, ou le silence avant le treizième coup. Le temps des pouvoirs s'arrête aussi.
-    if (this.arret > 0) { this.arret -= dt; this.temps -= dt; if (this.arretPour.length) this.reagir(entrees); if (this.arret <= 0) { this.arret = 0; if (!this.joueurs.some(j => !this.chasse(j) && j.vivant)) this.finir(this.eqChasse); } return; }
+    if (this.arret > 0) { this.arret -= dt; this.temps -= dt; if (this.arretPour.length) this.reagir(entrees); if (this.arret <= 0) { this.arret = 0; if (this.f('conta')) this.contaminer(this.arretPour[1]); if (!this.joueurs.some(j => !this.chasse(j) && j.vivant)) this.terminer(); } return; }
     if (this.phase === 'minuit') { if ((this.reste -= dt) <= 0) this.nouvelleManche(); return; }
+    if (this.phase === 'decolle') { if ((this.reste -= dt) <= 0) this.finir(-1); return; }
     // Trois, deux, un : personne ne bouge, puis le chasseur commence à compter.
     if (this.phase === 'cache' && this.attend > 0) { const a = this.attend; this.attend = Math.max(0, a - dt); if (a > PRET && this.attend <= PRET) this.dire('debut', 0, 0); if (!this.attend) this.dire('partez', 0, 0); return; }
     this.reste -= dt; if (this.apres && this.phase === 'chasse' && GUETS.some(g => this.reste <= g && this.reste + dt > g)) this.dire('guet', 0, 0);
@@ -318,14 +333,15 @@ export class Partie {
     if (this.reste <= 0) {
       if (this.phase === 'cache') { this.phase = 'chasse'; this.reste = this.apres ? TROU : this.presse || this.monde.zone.duree || CHASSE; if (this.a('gardien') || this.a('oreille')) { const [x, y] = this.caseLoin(this.joueurs, 380); this.gardien = { x, y, dir: 0, repos: 2, colere: 0, pense: 0, but: null, pas: 0 }; } if (this.a('mannequins')) for (let i = 0; i < 4; i++) { const [x, y] = this.caseLoin([...this.joueurs, ...this.mannequins], 220); this.mannequins.push({ x, y, dir: this.r() * 6, repos: 4 + i * 3, pas: 0, bouge: 0 }); } this.dire('ouverture', 0, 0); }
       else if (!this.treize && this.tireTreize()) return this.sonnerTreize();
+      else if (this.mode === 'horloge') return this.terminer();
       else return this.finir(-1); // Minuit pile : la minute est passée.
     }
-    for (const j of this.joueurs) if (j.vivant) this.bouger(j, entrees.get(j.id), dt); else this.hanter(j, entrees.get(j.id), dt);
-    this.gererChoses(dt);
+    for (const j of this.joueurs) if (j.vivant) this.bouger(j, entrees.get(j.id), dt); else if (!j.sauve && !this.f('conta')) this.hanter(j, entrees.get(j.id), dt);
+    this.gererChoses(dt); if (this.phase === 'chasse' && this.monde.zone.bout) this.garderHorloge(dt); if (this.phase === 'chasse' && this.f('bruit')) this.tapage(dt);
     if (this.regle === 'aiguille') { if (this.phase === 'chasse') this.tournerAiguille(dt); } else if ((this.courantT -= dt) <= 0) { this.courantT = 5 + this.r() * 4; this.courant = Math.round(this.r() * 628) / 100; if (this.a('courant')) this.dire('courant', 0, 0, this.courant); }
     if (this.regle === 'frisson' && (this.frisson -= dt) <= 0) { this.frisson = 1 + this.r() * 2.6; const p = this.monde.objets.filter(o => !o.haut && !o.pris), o = p[Math.floor(this.r() * p.length)]; this.dire('frisson', o.x, o.y); }
     if (this.phase !== 'chasse') return;
-    if (!this.minuitFait && !this.treize && !this.arret && this.reste > 8 && this.reste <= TROU && this.heure()) return this.sonnerMinuit();
+    if (!this.monde.zone.bout && !this.minuitFait && !this.treize && !this.arret && this.reste > 8 && this.reste <= TROU && this.heure()) return this.sonnerMinuit();
     if (this.monde.zone.regle === 'reve' && Math.ceil(this.reste / 20) !== Math.ceil((this.reste + dt) / 20) && this.reste < CHASSE - 1) { const l = CLES_REVES.filter(k => k !== this.reve); this.reve = l[Math.floor(this.r() * l.length)]; this.dire('reve', 0, 0, this.reve); }
     if (this.regle === 'main' && (this.special -= dt) <= 0) { this.special = 2.6 + this.r() * 2; this.mainGeante(); }
     if (this.regle === 'cometes' && (this.special -= dt) <= 0) { this.special = 1.1 + this.r() * 1.3; const l = this.joueurs.filter(j => j.vivant), q = l[Math.floor(this.r() * l.length)]; let [x, y] = this.r() < .45 && q ? [q.x + (this.r() - .5) * 150, q.y + (this.r() - .5) * 150] : this.caseLoin([], 0); x = borne(x, 2 * T, (W - 2) * T); y = borne(y, 2 * T, (H - 2) * T); this.poser('comete', x, y, 1.9); this.dire('comete', x, y); }
@@ -339,7 +355,21 @@ export class Partie {
     }
     this.leurres = this.leurres.filter(l => l.r > 0);
     const proies = this.joueurs.filter(j => !this.chasse(j) && j.vivant);
-    if (!proies.length && !this.arret) this.finir(this.eqChasse);
+    if (!proies.length && !this.arret) this.terminer();
+  }
+  // Plus personne à attraper. Dans le mode Horloge, si quelqu'un est rentré, elle s'envole.
+  terminer() { if (this.monde.zone.bout && this.joueurs.some(j => j.sauve)) { this.phase = 'decolle'; this.reste = DECOLLE; this.leurres = []; this.dire('decolle', 0, 0); } else this.finir(this.eqChasse); }
+  // Contagion : l'attrapé prend une lampe et chasse avec les autres.
+  contaminer(id) { const c = this.joueurs.find(j => j.id === id); if (!c || c.vivant) return; c.vivant = true; c.eq = this.eqChasse; c.fige = 2.2; c.cd = 0; c.tient = -1; this.dire('conta', c.x, c.y, c.id); }
+  // Boucan : chacun fait un bruit toutes les trois ou quatre secondes, chasseur compris.
+  tapage(dt) { for (const j of this.joueurs) if (j.vivant && (j.tapage -= dt) <= 0) { j.tapage = 2.6 + this.r() * 1.6; this.dire('cri', j.x, j.y, j.id, Math.floor(this.r() * CRIS.length)); } }
+  // Les portes de l'horloge : un caché qui en touche une est à l'abri. Le chasseur, lui, ne peut pas camper devant.
+  garderHorloge(dt) {
+    for (const j of this.joueurs) if (j.vivant) {
+      if (!this.chasse(j)) { if (j.fige <= 0 && PORTES.some(([x, y]) => Math.hypot(j.x - x, j.y - y) < 40)) { j.vivant = false; j.sauve = true; j.eff = ''; j.effR = 0; j.mv = 0; j.st[2]++; this.marquer(j, POINTS.tenu); this.dire('sauve', j.x, j.y, j.id); } continue; }
+      const dx = j.x - BOUT[0], dy = j.y - BOUT[1], d = Math.hypot(dx, dy); j.garde = Math.max(0, (j.garde || 0) + (d < RONDE ? dt : -dt * .7));
+      if (j.garde >= GARDE) { j.garde = 1.4; j.dir = dx > 0 && Math.abs(dy) < 120 ? (dy < 0 ? -1 : 1) * Math.PI * .56 : Math.atan2(dy, dx); j.eff = 'glisse'; j.effR = .8; this.dire('ouste', j.x, j.y, j.id); }
+    }
   }
   // Les smileys pendant le ralenti. Les robots en envoient aussi : le chasseur nargue, celui qui est pris râle.
   reagir(entrees) {
@@ -349,7 +379,7 @@ export class Partie {
     }
   }
   // Le treizième coup : rare, et jamais deux fois de suite. Les cachés qui restent chassent le chasseur pendant 13 secondes.
-  tireTreize() { if (this.sansFilm || !this.joueurs.some(j => j.eq === 0)) return false; if (this.forceTreize) return true; return this.manche - (this.dernierTreize ?? -9) > 2 && this.r() < 1 / 7; }
+  tireTreize() { if (this.sansFilm || this.monde.zone.bout || this.mode === 'fun' || !this.joueurs.some(j => j.eq === 0)) return false; if (this.forceTreize) return true; return this.manche - (this.dernierTreize ?? -9) > 2 && this.r() < 1 / 7; }
   sonnerTreize() {
     this.dernierTreize = this.manche; this.treize = true; this.eqChasse = 1; this.reste = TREIZE; this.arret = SILENCE; this.arretPour = []; this.leurres = [];
     // Ils ont tenu la minute : leurs points sont gagnés, quoi qu'il arrive ensuite.
@@ -363,10 +393,10 @@ export class Partie {
     this.prochain = faireMonde((1 + Math.floor(this.r() * 1e8)) * ZONES.length + this.secrete); cadrer(this.monde.zone); this.dire('minuit', 0, 0);
   }
   // La zone a-t-elle cette règle, d'origine ou en surprise ?
-  a(k) { return this.regle === k || this.surprise === k; }
+  a(k) { return this.regle === k || this.surprise === k || (k === 'glace' && this.f('glisse')) || (k === 'nains' && this.f('mini')); }
   get regle() { const r = this.monde.zone.regle; return r === 'reve' ? this.reve : r; }
   // Chacun pour soi : le chasseur gagne s'il a trouvé tout le monde, sinon seuls ceux qui n'ont pas été trouvés gagnent.
-  aGagne(j) { return this.phase === 'fin' && ((this.gagnant >= 0 ? j.eq === this.eqChasse && j.vivant : j.eq !== this.eqChasse && j.vivant)); }
+  aGagne(j) { return this.phase === 'fin' && ((this.gagnant >= 0 ? j.eq === this.eqChasse && j.vivant : j.eq !== this.eqChasse && (this.monde.zone.bout ? j.sauve : j.vivant))); }
   // Les robots n'ont jamais Choqué, elle est trop rare.
   emoteBot() { const l = EMOTES.map((e, i) => i).filter(i => !EMOTES[i].premier); return l[Math.floor(this.r() * l.length)]; }
   // Après une manche, un gagnant au hasard passe devant et fait son emote, une seule fois. S'il est seul à avoir gagné, il recommence autant qu'il veut.
@@ -380,7 +410,7 @@ export class Partie {
     for (const j of this.joueurs) if (!j.bot) { const v = nombre(entrees.get(j.id)?.e); if (v > (j.vuE ?? 0) && j === d && (libre || !this.choisi) && this.temps > j.emoteT && EMOTES[v % 16]) { this.devantT = 1e9; this.choisi = true; danser(j, v % 16); } j.vuE = Math.max(j.vuE ?? 0, v); }
   }
   // La partie s'arrête quand les joueurs le décident, à la majorité.
-  arreter() { this.phase = 'match'; this.arret = 0; for (const j of this.joueurs) j.sort = this.r(); this.podium = [...this.joueurs].sort((a, b) => b.score - a.score || b.st[0] - a.st[0] || a.st[1] - b.st[1] || a.sort - b.sort).map(j => j.id); this.devant = this.podium[0]; this.devantT = this.temps + CEREMONIE; this.leurres = []; this.choses = []; this.gardien = null; this.joueurs.forEach(j => { j.stop = 0; j.eff = ''; }); this.dire('victoire', 0, 0); }
+  arreter() { this.phase = 'match'; this.arret = 0; for (const j of this.joueurs) j.sort = this.r(); this.podium = [...this.joueurs].sort((a, b) => b.score - a.score || (this.mode === 'fun' ? b.st[0] + b.st[2] - a.st[0] - a.st[2] : 0) || b.st[0] - a.st[0] || a.st[1] - b.st[1] || a.sort - b.sort).map(j => j.id); this.devant = this.podium[0]; this.devantT = this.temps + CEREMONIE; this.leurres = []; this.choses = []; this.gardien = null; this.joueurs.forEach(j => { j.stop = 0; j.eff = ''; }); this.dire('victoire', 0, 0); }
   get votes() { const h = this.joueurs.filter(j => !j.bot); return [h.filter(j => j.stop).length, Math.floor(h.length / 2) + 1]; }
   voter(entrees) { for (const j of this.joueurs) if (!j.bot) j.stop = entrees.get(j.id)?.s ? 1 : 0; const [a, b] = this.votes; if (a >= b) this.arreter(); }
   // Un seul chasseur par manche, à tour de rôle. S'il quitte la partie, un caché prend sa lampe.
@@ -391,7 +421,7 @@ export class Partie {
   finir(equipe) {
     this.phase = 'fin'; this.reste = FIN; this.arret = 0; this.suivante = this.nuits > 0 ? this.secrete : this.force ?? this.choix ?? this.tirer(); this.gagnant = equipe; this.leurres = [];
     // Des points par capture (voir attraper). Au bout de la minute, chaque joueur pas attrapé en gagne aussi.
-    for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && j.vivant && !this.chasse(j) && (j.st[2]++, true)) this.marquer(j, this.treize ? POINTS.treize : POINTS.tenu); }
+    for (const j of this.joueurs) { j.eff = ''; if (equipe < 0 && !this.monde.zone.bout && j.vivant && !this.chasse(j) && (j.st[2]++, true)) this.marquer(j, this.treize ? POINTS.treize : POINTS.tenu); }
     for (const j of this.joueurs) { j.emoteT = 0; j.emoteBot = this.temps + 2.6 + this.r() * 4; } this.choisirDevant();
     this.dire('fin', 0, 0, equipe);
   }
@@ -468,7 +498,7 @@ export class Partie {
     let v = nombre(e?.c); if (j.bot) { if (this.phase !== 'chasse' || this.chasse(j) || !j.vivant || j.criR > this.temps || this.r() > dt * .07) return; v = Math.floor(this.r() * CRIS.length); }
     else { if (j.vuC === undefined || j.vuC === null) { j.vuC = v; return; } if (v <= j.vuC) return; j.vuC = v; }
     if (!CRIS.length || this.phase !== 'chasse' || !j.vivant || j.criR > this.temps) return; j.criR = this.temps + REPOS_CRI; j.st[3]++; let p = 0;
-    if (!this.chasse(j)) { const c = this.joueurs.find(q => this.chasse(q)); p = this.reste <= 10 || (c && Math.hypot(c.x - j.x, c.y - j.y) < 340) ? POINTS.risque : POINTS.bruit; this.marquer(j, p); this.dire('echo', j.x, j.y, this.eqChasse); }
+    if (!this.chasse(j)) { const c = this.joueurs.find(q => this.chasse(q)); p = this.reste <= 10 || (c && Math.hypot(c.x - j.x, c.y - j.y) < 340) ? POINTS.risque : POINTS.bruit; if (this.mode === 'fun') p = 0; this.marquer(j, p); this.dire('echo', j.x, j.y, this.eqChasse); }
     this.dire('cri', j.x, j.y, j.id, borne(v % 16, 0, CRIS.length - 1) + p * 16);
   }
   allure(j) { return (j.eff === 'galop' ? 1.8 : j.eff === 'charge' ? 1.33 : j.eff === 'roule' ? 1.6 : j.eff === 'feutre' ? 1.5 : j.eff === 'rikiki' ? 1.25 : 1) * (this.recre ? 1.25 : 1) * (j.vite > 0 ? 1.45 : 1) * (j.lent > 0 ? .45 : 1); }
@@ -481,14 +511,14 @@ export class Partie {
     }
     return mieux;
   }
-  marquer(j, n) { j.score += n; j.gain += n; }
+  marquer(j, n) { if (this.mode === 'fun') return; j.score += n; j.gain += n; }
   attraper(j, c) {
     if (c.leurre) { this.leurres = this.leurres.filter(l => l !== c); j.fige = 1.2; j.eff = ''; j.effR = 0; this.dire('pouf', c.x, c.y); this.dire('rate', j.x, j.y, j.id); return; }
     if (c.bulle > 0) { c.bulle = 0; j.fige = 1.2; j.eff = ''; j.effR = 0; this.dire('plop', c.x, c.y, j.id, c.id); return; }
     if (c.eff === 'carapace') { c.eff = ''; c.effR = 0; j.fige = 2; j.eff = ''; j.effR = 0; this.dire('toc', c.x, c.y, j.id, c.id); return; }
     c.vivant = false; c.eff = ''; c.effR = 0; c.mv = 0; c.tient = -1; c.repos = 1; c.vers = null; this.marquer(j, this.treize ? POINTS.treize : POINTS.prise); this.dire('attrape', c.x, c.y, j.id, c.id);
     j.st[0]++; c.st[1]++;
-    if (!this.sansFilm && !this.arret) { this.arret = RALENTI; this.arretPour = [j.id, c.id]; for (const q of this.joueurs) if (q.bot) q.smiley = this.r() < (q === c || q === j ? .7 : .35) ? 1 + this.r() * 2.6 : -1; }
+    if (!this.sansFilm && !this.arret) { this.arret = RALENTI; this.arretPour = [j.id, c.id]; for (const q of this.joueurs) if (q.bot) q.smiley = this.r() < (q === c || q === j ? .7 : .35) ? 1 + this.r() * 2.6 : -1; } else if (this.f('conta')) this.contaminer(c.id);
   }
   frapper(j) {
     j.coup = .7; this.dire('coup', j.x, j.y, j.id, +j.dir.toFixed(2));
@@ -500,8 +530,8 @@ export class Partie {
   pouvoir(j, chasse) {
     if (j.eff === 'deguise' || j.eff === 'carapace') { j.eff = ''; j.effR = 0; this.dire('pouf', j.x, j.y); return; }
     if (j.cd > 0 || (this.phase === 'cache' && chasse)) return;
-    const [cle, , , duree] = PERSOS[j.perso][chasse ? 'chasse' : 'proie'];
-    j.cd = this.a('turbo') ? 4 : recharge(j.perso, chasse);
+    let [cle, , , duree] = PERSOS[j.perso][chasse ? 'chasse' : 'proie']; if (cle === 'rikiki' && this.f('mini')) cle = 'feutre'; // Déjà minuscule : il devient rapide et silencieux.
+    j.cd = this.a('turbo') ? 4 : recharge(j.perso, chasse) / (this.f('turbo') ? 3 : 1);
     if (duree) { j.eff = cle; j.effR = duree; }
     if (cle === 'deguise') {
       let dm = 1e9;
@@ -549,9 +579,9 @@ export class Partie {
     const a = v => Math.round(v * 10) / 10, c = v => Math.round(v * 100) / 100;
     return {
       ph: this.phase, re: c(this.reste), at: this.phase === 'cache' ? c(this.attend) : 0, ec: this.eqChasse, gr: this.monde.graine, ma: this.manche, ga: this.gagnant, dv: this.phase === 'fin' || this.phase === 'match' ? this.devant || '' : '', se: this.seul ? 1 : 0, pd: this.phase === 'match' && this.podium ? this.podium.flatMap(id => { const j = this.joueurs.find(q => q.id === id); return j ? [[id, ...j.st]] : []; }) : 0,
-      jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0, j.ban, j.cin, j.emo & 15, j.sur, j.vivant ? -1 : j.tient ?? -1]),
-      ar: this.arret > 0 ? [c(this.arret), ...this.arretPour] : 0, tz: this.treize ? 1 : 0, ap: this.apres ? 1 : 0, nc: this.chutes, al: this.phase === 'chasse' && !this.minuitFait && !this.treize && this.reste <= TROU + ALERTE && this.reste > 8 && this.heure() ? 1 : 0, mi: this.phase === 'minuit' ? this.prochain.graine : 0,
-      dm: this.bouges,
+      jo: this.joueurs.map(j => [j.id, j.nom, j.perso, a(j.x), a(j.y), c(j.dir), c(j.mv), j.eq, j.vivant ? 1 : 0, j.score, j.eff, c(j.effR), c(j.cd), c(j.fige), j.dg, j.bot ? 1 : 0, j.gad, c(this.allure(j)), j.gain, j.stop, j.tenue, j.bulle > 0 ? 1 : 0, j.ban, j.cin, j.emo & 15, j.sur, j.vivant ? -1 : j.tient ?? -1, j.sauve ? 1 : 0, c(j.garde || 0)]),
+      ar: this.arret > 0 ? [c(this.arret), ...this.arretPour] : 0, tz: this.treize ? 1 : 0, ap: this.apres ? 1 : 0, nc: this.chutes, al: this.phase === 'chasse' && !this.monde.zone.bout && !this.minuitFait && !this.treize && this.reste <= TROU + ALERTE && this.reste > 8 && this.heure() ? 1 : 0, mi: this.phase === 'minuit' ? this.prochain.graine : 0,
+      mo: this.mode, fu: this.mode === 'fun' ? this.funs : [], dm: this.bouges,
       to: this.total, su: this.suivante ?? -1, rg: this.regle || '', sp: this.surprise, co: this.courant, vo: this.votes,
       gd: this.gardien && [a(this.gardien.x), a(this.gardien.y), c(this.gardien.dir), this.gardien.repos > 0 ? 0 : this.gardien.colere > 0 ? 2 : 1],
       mq: this.mannequins.map(q => [Math.round(q.x), Math.round(q.y), c(q.dir), q.bouge]),
@@ -567,7 +597,8 @@ export function lire(p) {
   const n = nombre, s = (v, l) => String(v ?? '').slice(0, l); cadrer(zoneDe(n(p.gr)));
   return {
     phase: s(p.ph, 10), reste: n(p.re), attend: n(p.at), eqChasse: n(p.ec), graine: n(p.gr), manche: n(p.ma), gagnant: n(p.ga), devant: s(p.dv, 40), seul: !!p.se, podium: Array.isArray(p.pd) ? p.pd.slice(0, MAX_JOUEURS).map(q => ({ id: s(q[0], 40), prises: n(q[1]) | 0, pris: n(q[2]) | 0, tenus: n(q[3]) | 0, bruits: n(q[4]) | 0 })) : [], arret: Array.isArray(p.ar) && n(p.ar[0]) > 0 ? { r: n(p.ar[0]), qui: p.ar.slice(1, 3).map(v => s(v, 40)) } : null, treize: !!p.tz, apres: !!p.ap, chutes: n(p.nc) | 0, alerte: !!p.al, prochaine: n(p.mi),
-    joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21], ban: n(j[22]) & 127, cin: n(j[23]) & 63, emo: n(j[24]) & 15, sur: n(j[25]) & 255, tient: j[26] === undefined ? -1 : n(j[26]) | 0 })),
+    joueurs: p.jo.slice(0, MAX_JOUEURS).map(j => ({ id: s(j[0], 40), nom: s(j[1], 16), perso: borne(n(j[2]) | 0, 0, PERSOS.length - 1), x: borne(n(j[3]), T, (W - 1) * T), y: borne(n(j[4]), T, (H - 1) * T), dir: n(j[5]), mv: n(j[6]), eq: n(j[7]), vivant: !!j[8], score: n(j[9]), eff: s(j[10], 12), effR: n(j[11]), cd: n(j[12]), fige: n(j[13]), dg: borne(n(j[14]) | 0, 0, OBJETS.length - 1), bot: !!j[15], gad: (Array.isArray(j[16]) ? j[16] : []).filter(k => typeof k === 'string' && Object.hasOwn(GADGETS, k)).slice(0, POCHES), allure: borne(n(j[17]) || 1, .2, 2), gain: n(j[18]), stop: !!j[19], tenue: borne(n(j[20]) | 0, 0, TENUES.length - 1), bulle: !!j[21], ban: n(j[22]) & 127, cin: n(j[23]) & 63, emo: n(j[24]) & 15, sur: n(j[25]) & 255, tient: j[26] === undefined ? -1 : n(j[26]) | 0, sauve: !!j[27], garde: n(j[28]) })),
+    mode: Object.hasOwn(MODES, p.mo) ? p.mo : 'cache', funs: (Array.isArray(p.fu) ? p.fu : []).filter(k => typeof k === 'string' && Object.hasOwn(FUNS, k)),
     bouges: (Array.isArray(p.dm) ? p.dm : []).slice(0, 300).map(q => [n(q[0]) | 0, n(q[1]) | 0]),
     total: n(p.to), suivante: ZONES[p.su] ? p.su : -1, regle: s(p.rg, 12), surprise: Object.hasOwn(SURPRISES, p.sp) ? p.sp : '', courant: n(p.co), votes: Array.isArray(p.vo) ? [n(p.vo[0]), n(p.vo[1])] : [0, 1],
     gardien: Array.isArray(p.gd) ? { x: borne(n(p.gd[0]), T, (W - 1) * T), y: borne(n(p.gd[1]), T, (H - 1) * T), dir: n(p.gd[2]), etat: n(p.gd[3]) } : null,

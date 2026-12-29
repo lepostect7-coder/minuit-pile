@@ -1,7 +1,7 @@
 // Les robots d'entraînement. Ils ne trichent pas : même vitesse que toi, et ils voient et entendent comme un joueur.
 // Ce qui change d'un niveau à l'autre : les réflexes, l'oreille, et surtout la façon de réfléchir.
-import { enfume } from './regles.js';
-import { T, W, H, champ, dansLaVue, voit } from './monde.js';
+import { enfume, RONDE } from './regles.js';
+import { BOUT, PORTES, T, W, H, champ, dansLaVue, voit } from './monde.js';
 
 // pense : temps entre deux décisions. remarque : chance de voir quelqu'un à chaque décision. tape : vitesse à frapper.
 // oreille : portée et attention. louche : flaire un déguisement (portée, chance). plan : cases étudiées avant de bouger. malin : calcule les vrais chemins.
@@ -38,7 +38,8 @@ export class Robot {
           for (const e of P.ev) if (e[0] > this.ev) { this.ev = e[0]; if (e[1] === 'guet') { const q = ennemis.slice().sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y))[0]; if (q) this.aller(m, this.sous(m, q.x, q.y)); } if (e[1] === 'cri' && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < 900 && Math.random() < N.oreille[1] + .25) this.aller(m, this.sous(m, e[2], e[3])); if (e[1] === 'couloir' && Math.hypot(e[2] - j.x, e[3] - j.y) < 1100 && Math.random() < N.oreille[1] + .1) this.aller(m, this.sous(m, e[2], e[3])); if ((e[1] === 'pas' || e[1] === 'sonnerie') && e[4] !== this.id && Math.hypot(e[2] - j.x, e[3] - j.y) < N.oreille[0] && Math.random() < N.oreille[1] && !P.joueurs.some(q => q.id === e[4] && q.eq === j.eq)) this.aller(m, this.sous(m, e[2], e[3])); }
           if (j.cd <= 0 && Math.random() < .06 * N.pouvoir) this.p++;
         }
-      } else if (this.vuT < .6 || (this.but === null)) {
+      } else if (m.zone.bout && !(this.vuT < .7 && ennemis[0] && Math.hypot(ennemis[0].x - j.x, ennemis[0].y - j.y) < 150)) this.rentrer(m, j, ennemis[0], P);
+      else if (this.vuT < .6 || (this.but === null)) {
         // Fuir : choisir parmi quelques cases celle qui éloigne le plus du danger.
         const d = ennemis[0] || j; let mieux = -1e9, choix = null;
         // Le plus fort compare les vrais chemins : il choisit un endroit où il arrive bien avant le chasseur.
@@ -59,7 +60,9 @@ export class Robot {
       if (d > 90 && d < 190 && j.cd <= 0 && Math.random() < dt * 3.4 * this.n.pouvoir) this.p++;
       if (d < 70) return this.vers(this.vu.x - j.x, this.vu.y - j.y, d < 20 ? .2 : this.n.poursuit);
     }
-    if (this.but === null && chasse) this.aller(m, this.fouiller(m, j, P.temps));
+    // Le garde tourne autour de l'horloge, sans entrer dans le cercle s'il n'a personne à attraper.
+    if (chasse && m.zone.bout && this.vuT > 1.2 && (j.garde > 1.6 || Math.hypot(j.x - BOUT[0], j.y - BOUT[1]) > 780)) this.but = null;
+    if (this.but === null && chasse) this.aller(m, m.zone.bout ? this.ronde(m) : this.fouiller(m, j, P.temps));
     if (this.but === null || this.arrive(j)) { if (chasse) this.but = null; return this.vers(0, 0, 0); }
     if (j.eff === 'deguise' || j.eff === 'carapace') return this.vers(0, 0, 0);
     // Suivre la pente des distances, en visant le centre de la case suivante.
@@ -79,6 +82,14 @@ export class Robot {
     if (this.n.plan < 10) return this.caseLibre(m); let mieux = -1e9, choix = null;
     for (let k = 0; k < this.n.plan; k++) { const i = this.caseLibre(m), x = (i % W + .5) * T, y = (Math.floor(i / W) + .5) * T, s = Math.min(60, temps - (this.vues.get(this.coin(x, y)) ?? -60)) * 14 - Math.hypot(x - j.x, y - j.y) * .7 + Math.random() * 160; if (s > mieux) { mieux = s; choix = i; } }
     return choix;
+  }
+  ronde(m) { for (let k = 0; k < 300; k++) { const i = this.caseLibre(m), d = Math.hypot((i % W + .5) * T - BOUT[0], (Math.floor(i / W) + .5) * T - BOUT[1]); if (d > RONDE + 25 && d < 520) return i; } return this.caseLibre(m); }
+  // Aller vers la porte la moins gardée. Près du but, on attend derrière un mur que le garde s'éloigne.
+  rentrer(m, j, c, P) {
+    this.patience ??= Math.random() * 20; if (P.reste > 90 - this.patience && P.phase === 'chasse') { if (this.but === null || this.arrive(j)) { let i; do i = this.caseLibre(m); while (i % W < 8 || i % W > 34); this.aller(m, i); } return; }
+     const d0 = Math.hypot(j.x - BOUT[0], j.y - BOUT[1]), portes = PORTES.map(([x, y]) => [x, y, Math.hypot(x - j.x, y - j.y) + (c ? Math.max(0, 420 - Math.hypot(c.x - x, c.y - y)) * 1.6 : 0)]).sort((a, b) => a[2] - b[2]), [x, y] = portes[0];
+    if (c && d0 < 640 && d0 > 300 && Math.hypot(c.x - x, c.y - y) < Math.hypot(j.x - x, j.y - y) * .8 && P.reste > 14 + this.patience && Math.random() < .86) { if (this.but === null || this.arrive(j)) this.aller(m, this.sous(m, j.x - 60 + Math.random() * 60, j.y + (Math.random() - .5) * 260)); return; }
+    this.aller(m, this.sous(m, x, y)); if (c && Math.hypot(c.x - j.x, c.y - j.y) < 260 && j.cd <= 0 && Math.random() < this.n.pouvoir) this.p++;
   }
   sous(m, x, y) {
     const cx = Math.floor(x / T), cy = Math.floor(y / T);

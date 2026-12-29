@@ -3,6 +3,8 @@ export const T = 40, H = 24, HAUT = H * T;
 // La largeur dépend de la zone (large). cadrer la règle avant de toucher à une carte ; tous les fichiers la voient changer.
 export let W = 36, LARG = W * T;
 export function cadrer(zone) { W = zone?.large || 36; LARG = W * T; }
+// L'horloge du bout de la map et ses deux portes, dans le mode « L'horloge te sauve ».
+export const BOUT = [49 * T, 12 * T], PORTES = [[47.4 * T, 12 * T], [50.6 * T, 12 * T]];
 export const zoneDe = graine => ZONES[Math.abs(graine | 0) % ZONES.length];
 export const OBJETS = ['chaise', 'lampe', 'plante', 'vase', 'caisse', 'gramophone', 'ours', 'parapluies',
   'cheval', 'ballons', 'popcorn', 'tonneau', 'buste', 'crane', 'vitrine', 'corde', 'bouee', 'ancre', 'casier', 'mouette',
@@ -243,6 +245,57 @@ export const ZONES = [
       { nom: 'La plage sans mer', x: 1, y: 17, w: 17, h: 6, sol: '#d8cdb8', style: 'gravier', obj: [56, 56, 55] },
       { nom: 'Le champ de lampions', x: 19, y: 17, w: 16, h: 6, sol: '#b8b0d0', style: 'gravier', obj: [55, 55, 53] }],
     centre: { x: 1, y: 9, w: 34, h: 6, style: 'gravier' } },
+  // Le mode « L'horloge te sauve ». L'horloge est au bout de la map (bout), avec une porte devant et une porte derrière.
+  { nom: 'Le dernier quai', secrete: 'h', bout: true, style: 'dessin', genre: 'Gare de nuit', large: 54, duree: 90, cache: 5, consigne: 'Traverse la gare et rentre dans l’horloge avant le départ.', nuit: '', mur: ['#8a5a44', '#c9a04a', '#5a3a2c'], sol: ['#a99a84', '#8f8270'], hall: [32, 30, 4, 25], grands: ['casiers', 'roulotte'], densite: .9,
+    V: [[9, 1, 22, [3, 4, 11, 12, 19, 20]], [17, 1, 22, [6, 7, 15, 16]], [25, 1, 22, [2, 3, 11, 12, 20, 21]], [33, 1, 22, [6, 7, 16, 17]], [41, 1, 22, [3, 4, 19, 20]]],
+    Z: [[8, 1, 8, [4, 5]], [15, 1, 8, [3, 4]], [9, 10, 16, [12, 13]], [13, 18, 24, [20, 21]], [9, 26, 32, [29, 30]], [14, 34, 40, [36, 37]]],
+    salles: [
+      { nom: 'Les billets', x: 1, y: 1, w: 8, h: 7, sol: '#b08a6a', style: 'damier', obj: [0, 32, 1] },
+      { nom: 'Les consignes', x: 1, y: 16, w: 8, h: 7, sol: '#9a7a5e', style: 'damier', obj: [32, 4, 32] },
+      { nom: 'La salle d’attente', x: 10, y: 1, w: 7, h: 8, sol: '#a07858', style: 'parquet', obj: [0, 0, 2] },
+      { nom: 'Les bagages perdus', x: 10, y: 10, w: 7, h: 13, sol: '#8f7a66', style: 'dalles', obj: [32, 6, 4] },
+      { nom: 'Le quai numéro 12', x: 18, y: 1, w: 7, h: 12, sol: '#9c9284', style: 'dalles', obj: [30, 32, 11] },
+      { nom: 'Le wagon-bar', x: 18, y: 14, w: 7, h: 9, sol: '#a5583f', style: 'parquet', obj: [0, 23, 5] },
+      { nom: 'Les courants d’air', x: 26, y: 1, w: 7, h: 8, sol: '#8f8a80', style: 'dalles', obj: [7, 32, 4] },
+      { nom: 'L’atelier', x: 26, y: 10, w: 7, h: 13, sol: '#7f7468', style: 'planches', obj: [11, 4, 1] },
+      { nom: 'La passerelle', x: 34, y: 1, w: 7, h: 13, sol: '#a08a6c', style: 'planches', obj: [30, 25, 4] },
+      { nom: 'Les objets trouvés', x: 34, y: 15, w: 7, h: 8, sol: '#a87a5a', style: 'parquet', obj: [7, 6, 13] }],
+    centre: { x: 42, y: 1, w: 11, h: 22, style: 'damier' } },
+  { nom: 'Le jardin des heures', secrete: 'h', bout: true, style: 'dessin', genre: 'Jardin de minuit', large: 54, duree: 90, cache: 5, consigne: 'Des haies partout. L’horloge est tout au fond.', nuit: '', mur: ['#3f8a42', '#2f6a3a', '#5aa850'], sol: ['#8fae62', '#7f9f56'], hall: [38, 30, 36, 2], grands: ['arbre', 'stand'], densite: .9,
+    V: [[9, 1, 22, [5, 6, 16, 17]], [17, 1, 22, [2, 3, 11, 12, 20, 21]], [25, 1, 22, [6, 7, 17, 18]], [33, 1, 22, [3, 4, 11, 12, 20, 21]], [41, 1, 22, [5, 6, 17, 18]]],
+    Z: [[11, 1, 8, [3, 4]], [7, 10, 16, [12, 13]], [16, 10, 16, [14, 15]], [12, 18, 24, [21, 22]], [8, 26, 32, [28, 29]], [15, 26, 32, [30, 31]], [11, 34, 40, [36, 37]]],
+    salles: [
+      { nom: 'La roseraie', x: 1, y: 1, w: 8, h: 10, sol: '#7fa85a', style: 'herbe', obj: [2, 38, 3] },
+      { nom: 'Le potager', x: 1, y: 12, w: 8, h: 11, sol: '#8a7a4a', style: 'gravier', obj: [22, 2, 36] },
+      { nom: 'Les nains', x: 10, y: 1, w: 7, h: 6, sol: '#86ad5e', style: 'herbe', obj: [36, 6, 38] },
+      { nom: 'La serre', x: 10, y: 8, w: 7, h: 8, sol: '#9ab870', style: 'dalles', obj: [2, 2, 27] },
+      { nom: 'La balançoire', x: 10, y: 17, w: 7, h: 6, sol: '#7fa85a', style: 'herbe', obj: [8, 38, 9] },
+      { nom: 'Le kiosque', x: 18, y: 1, w: 7, h: 11, sol: '#c9a878', style: 'planches', obj: [5, 0, 30] },
+      { nom: 'Le compost', x: 18, y: 13, w: 7, h: 10, sol: '#8a6f45', style: 'gravier', obj: [37, 4, 36] },
+      { nom: 'Les papillons', x: 26, y: 1, w: 7, h: 7, sol: '#8cb266', style: 'herbe', obj: [2, 38, 2] },
+      { nom: 'La mare', x: 26, y: 9, w: 7, h: 6, sol: '#7aa08a', style: 'gravier', obj: [2, 37, 19] },
+      { nom: 'Les champignons', x: 26, y: 16, w: 7, h: 7, sol: '#6f9a55', style: 'herbe', obj: [36, 36, 37] },
+      { nom: 'L’allée des bustes', x: 34, y: 1, w: 7, h: 10, sol: '#c4b48a', style: 'dalles', obj: [12, 30, 38] },
+      { nom: 'Le verger', x: 34, y: 12, w: 7, h: 11, sol: '#86a856', style: 'herbe', obj: [22, 37, 38] }],
+    centre: { x: 42, y: 1, w: 11, h: 22, style: 'herbe' } },
+  { nom: 'Les toits de minuit', secrete: 'h', bout: true, style: 'dessin', genre: 'Toits de la ville', large: 54, duree: 90, cache: 5, consigne: 'Passe de toit en toit. L’horloge ferme ses portes à minuit.', nuit: '', mur: ['#5a4a72', '#e8a05a', '#3a2f52'], sol: ['#6f6488', '#625879'], hall: [31, 54, 2, 4], grands: ['armoire', 'colonnes'], densite: .9,
+    V: [[9, 1, 22, [2, 3, 10, 11, 18, 19]], [17, 1, 22, [6, 7, 20, 21]], [25, 1, 22, [3, 4, 14, 15]], [33, 1, 22, [8, 9, 19, 20]], [41, 1, 22, [2, 3, 12, 13, 20, 21]]],
+    Z: [[7, 1, 8, [5, 6]], [14, 1, 8, [2, 3]], [13, 10, 16, [14, 15]], [9, 18, 24, [19, 20]], [17, 18, 24, [22, 23]], [12, 26, 32, [30, 31]], [6, 34, 40, [38, 39]], [15, 34, 40, [35, 36]]],
+    salles: [
+      { nom: 'La lucarne', x: 1, y: 1, w: 8, h: 6, sol: '#7a6e96', style: 'planches', obj: [1, 4, 54] },
+      { nom: 'Le pigeonnier', x: 1, y: 8, w: 8, h: 6, sol: '#84769c', style: 'planches', obj: [22, 4, 19] },
+      { nom: 'La corde à linge', x: 1, y: 15, w: 8, h: 8, sol: '#6f6488', style: 'dalles', obj: [22, 7, 0] },
+      { nom: 'Le toit en pente', x: 10, y: 1, w: 7, h: 12, sol: '#a8604a', style: 'rayures', obj: [2, 31, 4] },
+      { nom: 'Les antennes', x: 10, y: 14, w: 7, h: 9, sol: '#6a5f84', style: 'dalles', obj: [54, 31, 28] },
+      { nom: 'La terrasse', x: 18, y: 1, w: 7, h: 8, sol: '#b08a62', style: 'planches', obj: [56, 2, 0] },
+      { nom: 'Le grenier', x: 18, y: 10, w: 7, h: 7, sol: '#8a6a5a', style: 'planches', obj: [4, 6, 5] },
+      { nom: 'Les cheminées', x: 18, y: 18, w: 7, h: 5, sol: '#7a4f48', style: 'dalles', obj: [31, 11, 4] },
+      { nom: 'Le jardin suspendu', x: 26, y: 1, w: 7, h: 11, sol: '#6f8f62', style: 'herbe', obj: [2, 38, 3] },
+      { nom: 'La verrière', x: 26, y: 13, w: 7, h: 10, sol: '#6f86a0', style: 'damier', obj: [54, 2, 1] },
+      { nom: 'Le nid', x: 34, y: 1, w: 7, h: 5, sol: '#8f7a5e', style: 'planches', obj: [22, 19, 4] },
+      { nom: 'L’observatoire', x: 34, y: 7, w: 7, h: 8, sol: '#5f5a88', style: 'dalles', obj: [54, 41, 54] },
+      { nom: 'Le dernier toit', x: 34, y: 16, w: 7, h: 7, sol: '#7f6e98', style: 'planches', obj: [31, 4, 2] }],
+    centre: { x: 42, y: 1, w: 11, h: 22, style: 'planches' } },
 ];
 
 export function hasard(graine) {
@@ -282,20 +335,21 @@ function poserMurs(z) {
 // graine : le même nombre donne la même carte sur tous les appareils. Le reste de la division choisit la zone.
 export function faireMonde(graine) {
   cadrer(ZONES[graine % ZONES.length]); const C = W / 2;
-  const zone = retourner(ZONES[graine % ZONES.length], Math.floor(graine / ZONES.length) % 4), r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
+  const zone = retourner(ZONES[graine % ZONES.length], Math.floor(graine / ZONES.length) % 4 & (ZONES[graine % ZONES.length].bout ? 2 : 3)), r = hasard(graine), { mur, porte, eau } = poserMurs(zone);
   const occ = mur.map((v, i) => v | eau[i]);
   // vue : arrête le regard. bloc : arrête les pieds. occ : évité par les robots.
   const m = { graine, zone, mur, eau, porte, vue: mur.slice(), bloc: occ.slice(), occ, petit: new Int16Array(W * H).fill(-1), objets: [] };
   // La grande horloge, au centre de chaque zone.
-  for (const [x, y] of [[C - 1, 12], [C, 12]]) m.occ[idx(x, y)] = m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1;
-  m.objets.push({ t: 'horloge', x: C * T, y: 13 * T, haut: true });
+  const [hx, hy] = zone.bout ? BOUT : [C * T, 12.5 * T]; m.horloge = [hx, hy];
+  for (const [x, y] of zone.bout ? [[48, 11], [49, 11], [48, 12], [49, 12]] : [[C - 1, 12], [C, 12]]) m.occ[idx(x, y)] = m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1;
+  m.objets.push({ t: 'horloge', x: hx, y: hy + T / 2, haut: true });
 
   const presDunePorte = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (porte[idx(x + dx, y + dy)]) return true;
     return false;
   };
   const relie = () => {
-    const d = champ(m, C, 11); let n = 0, libre = 0;
+    const d = champ(m, ...(zone.bout ? [45, 12] : [C, 11])); let n = 0, libre = 0;
     for (let i = 0; i < W * H; i++) { if (!m.occ[i]) { libre++; if (d[i] >= 0) n++; } }
     return n === libre;
   };
@@ -307,7 +361,7 @@ export function faireMonde(graine) {
   });
   const poser = (cases, objet, fixe) => {
     if (!fixe && serre(cases)) return false;
-    if (cases.some(([x, y]) => m.occ[idx(x, y)] || presDunePorte(x, y) || (y === 11 && x > C - 3 && x < C + 2))) return false;
+    if (cases.some(([x, y]) => m.occ[idx(x, y)] || presDunePorte(x, y) || (zone.bout ? (x > 43 && y > 6 && y < 17) || (x < 9 && y > 7 && y < 16) : y === 11 && x > C - 3 && x < C + 2))) return false;
     cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 1; });
     if (!relie()) { cases.forEach(([x, y]) => { m.occ[idx(x, y)] = 0; }); return false; }
     if (objet.haut) cases.forEach(([x, y]) => { m.vue[idx(x, y)] = m.bloc[idx(x, y)] = 1; });
