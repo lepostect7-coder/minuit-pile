@@ -105,7 +105,7 @@ const doubler = (g, mat = toon) => { const m = new THREE.Mesh(g, mat), c = new T
 
 export function preparer(toile) {
   if (rendu) return true;
-  try { rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return false; }
+  try { rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return false; } rendu.debug.checkShaderErrors = false; /* Vérifier chaque dessin bloque l'image : inutile une fois le jeu au point. */
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap; sc = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, 4, 2600); matieres();
   ambiance = new THREE.HemisphereLight('#fff', '#888', 1); soleil = new THREE.DirectionalLight('#cfe0ff', .5); soleil.position.set(.5, 1, .35); sc.add(ambiance, soleil);
   lampe = new THREE.SpotLight('#ffd890', 0, VUE.cone + 60, .62, .35, 0); lampe.castShadow = true; lampe.shadow.mapSize.set(1024, 1024); lampe.shadow.camera.near = 9; lampe.shadow.bias = -.002; lampe.shadow.normalBias = 1.2; sc.add(lampe, lampe.target);
