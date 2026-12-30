@@ -21,7 +21,7 @@
 <meta property="og:url" content="https://lepostect7-coder.github.io/minuit-pile/">
 <meta property="og:image" content="https://lepostect7-coder.github.io/minuit-pile/images/logo.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<style>#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio b{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff6d2;font:700 22px/1.2 system-ui,sans-serif}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
+<style>#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video,#studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
 </head>
 <body>
 <script>
@@ -31,33 +31,35 @@
   let relance = false; try { relance = sessionStorage.getItem('minuitpile-studio') === '1'; sessionStorage.removeItem('minuitpile-studio'); } catch { } if (relance) return; // Le jeu vient de se relancer tout seul : on ne la remontre pas.
   const ENSEIGNE = 4.5, HORLOGE = 5.24, d = document.createElement('div'), v = document.createElement('video'), i = document.createElement('i'), S = window.studio = { attend: [], pret(p) { premiere = p; charge = true; voir(); } };
   let dejaVue = false; try { dejaVue = localStorage.getItem('minuitpile-histoire') === '2' || JSON.parse(localStorage.getItem('minuitpile') || '{}').vuH === 2; } catch { } // La version courte s'arrête sur l'enseigne : même si l'appareil rame, l'horloge ne peut pas apparaître.
-  let charge = false, premiere = false, retenue = false, finie = false, parti = false, plein = false, touche = null; d.id = 'studio'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'iwa Games'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = `images/iwa${dejaVue ? '-court' : ''}.mp4`; d.append(v, i); document.body.append(d);
+  let charge = false, premiere = false, retenue = false, finie = false, parti = false, plein = false, image = null, depart = 0; d.id = 'studio'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'iwa Games'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = `images/iwa${dejaVue ? '-court' : ''}.mp4`; d.append(v, i); document.body.append(d);
   const lance = () => { const l = S.attend; S.attend = null; for (const f of l || []) f(); };
+  const temps = () => image ? (depart ? (performance.now() - depart) / 1000 : 0) : v.currentTime;
   function voir() { // L'enseigne est allumée : si le jeu charge encore, on reste dessus.
-    if (parti) return; const t = v.currentTime;
-    if (!finie && t < ENSEIGNE) return; if (!charge) { if (!finie) { retenue = true; v.pause(); } return; }
+    if (parti) return; const t = temps(); if (image && depart && !finie && t > (dejaVue ? 4.95 : 5.9)) finie = true;
+    if (!finie && t < ENSEIGNE) return; if (!charge) { if (!finie && !image) { retenue = true; v.pause(); } return; }
     if (premiere && !finie && t < HORLOGE) { if (retenue) { retenue = false; v.play().catch(bout); } return; }
     parti = true; lance(); if (premiere && t >= HORLOGE) ouvrir(); else fondre();
   }
   function fondre() { if (!dejaVue) v.pause(); const t0 = performance.now(), son = v.volume, pas = () => { const k = Math.min(1, (performance.now() - t0) / 320); d.style.opacity = 1 - k; try { v.volume = son * (1 - k); } catch { } if (k < 1) requestAnimationFrame(pas); else fini(); }; requestAnimationFrame(pas); }
   function ouvrir() {
+    const E = image || v;
     const l = innerWidth, h = innerHeight, e = Math[plein ? 'max' : 'min'](l / 1440, h / 664), x = l / 2, y = h / 2 - 46 * e, r0 = 30 * e, r1 = Math.hypot(x, Math.max(y, h - y)) + 30; let t0 = 0; i.style.display = 'block';
-    const pas = t => { t0 ||= t; const k = Math.min(1, Math.max(0, t - t0) / 620), R = r0 + (r1 - r0) * k * k * (1.6 - .6 * k), b = 9 * e + R * .05, m = `radial-gradient(circle at ${x}px ${y}px, transparent ${R}px, #000 ${R + 1}px)`; v.style.webkitMaskImage = v.style.maskImage = m; d.style.background = 'none'; i.style.cssText = `display:block;left:${x - R - b}px;top:${y - R - b}px;width:${2 * (R + b)}px;height:${2 * (R + b)}px;border-width:${b}px`; if (k < 1) requestAnimationFrame(pas); else fini(); };
-    if (!plein) v.style.background = '#07031a'; requestAnimationFrame(pas);
+    const pas = t => { t0 ||= t; const k = Math.min(1, Math.max(0, t - t0) / 620), R = r0 + (r1 - r0) * k * k * (1.6 - .6 * k), b = 9 * e + R * .05, m = `radial-gradient(circle at ${x}px ${y}px, transparent ${R}px, #000 ${R + 1}px)`; E.style.webkitMaskImage = E.style.maskImage = m; d.style.background = 'none'; i.style.cssText = `display:block;left:${x - R - b}px;top:${y - R - b}px;width:${2 * (R + b)}px;height:${2 * (R + b)}px;border-width:${b}px`; if (k < 1) requestAnimationFrame(pas); else fini(); };
+    if (!plein) E.style.background = '#07031a'; requestAnimationFrame(pas);
   }
   function fini() { S.fini = true; v.pause(); v.removeAttribute('src'); v.load(); d.remove(); document.removeEventListener('visibilitychange', reprendre); }
   function bout() { finie = true; voir(); } // La vidéo est au bout, ou elle ne peut pas jouer.
-  const suivre = () => { voir(); if (!parti && !finie) requestAnimationFrame(suivre); }, reprendre = () => { if (!document.hidden && !parti && !retenue && !finie && !touche) v.play().catch(() => { }); };
+  const suivre = () => { voir(); if (!parti && !finie) requestAnimationFrame(suivre); }, reprendre = () => { if (!document.hidden && !parti && !retenue && !finie && !image) v.play().catch(() => { }); };
   v.addEventListener('ended', bout); v.addEventListener('error', () => { if (!parti) bout(); }); document.addEventListener('visibilitychange', reprendre);
   let sons = true; try { sons = JSON.parse(localStorage.getItem('minuitpile') || '{}').sons !== false; } catch { }
   // Réseau trop lent : on ne reste pas bloqué. Le temps passé dans une autre appli ne compte pas.
-  function garde() { let vide = 0, avant = -1; const q = setInterval(() => { if (parti) return clearInterval(q); if (document.hidden || touche || retenue) return; vide = v.currentTime === avant ? vide + 1 : 0; avant = v.currentTime; if (vide >= 10) { clearInterval(q); bout(); } }, 500); }
-  // En économie d'énergie, l'iPhone refuse de lancer la vidéo tout seul : il faut un toucher, et elle joue quand même en entier.
-  function demander() { touche = document.createElement('b'); touche.textContent = 'Touche l’écran'; d.append(touche); d.addEventListener('pointerup', () => { touche.remove(); touche = null; v.muted = !sons; v.play().catch(bout); }, { once: true }); }
+  function garde() { let vide = 0, avant = -1; const q = setInterval(() => { if (parti) return clearInterval(q); if (document.hidden || retenue) return; const t = temps(); vide = t === avant ? vide + 1 : 0; avant = t; if (vide >= 10) { clearInterval(q); bout(); } }, 500); }
+  // En économie d'énergie, l'iPhone refuse de lancer une vidéo tout seul, mais pas une image animée. Elle joue donc sans son, et sans qu'on touche l'écran.
+  function enImage() { image = new Image(); image.alt = ''; image.style.objectFit = plein ? 'cover' : 'contain'; image.onload = () => { depart = performance.now(); v.remove(); }; image.onerror = bout; image.src = `images/iwa${dejaVue ? '-court' : ''}.webp`; v.after(image); }
   // Téléphone tenu debout : on attend qu'il soit couché, sinon l'animation jouerait cachée derrière « Tourne ton téléphone ».
   function demarrer() {
     const r = innerWidth / innerHeight; if (r < 1) return; removeEventListener('resize', demarrer); plein = r > 1.75 && r < 2.7; if (plein) v.style.objectFit = 'cover';
-    v.muted = !sons; v.play().catch(() => { v.muted = true; return v.play().catch(e => { if (e.name === 'NotAllowedError') demander(); else bout(); }); }); // Un navigateur refuse le son avant le premier toucher ; l'appli, non.
+    v.muted = !sons; v.play().catch(() => { v.muted = true; return v.play().catch(e => { if (e.name === 'NotAllowedError') enImage(); else bout(); }); }); // Un navigateur refuse le son avant le premier toucher ; l'appli, non.
     garde(); suivre();
   }
   addEventListener('resize', demarrer); demarrer();
