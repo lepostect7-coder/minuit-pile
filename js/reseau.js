@@ -3,9 +3,10 @@
 //  - sur le site public : liaison directe entre téléphones (WebRTC, avec PeerJS pour se trouver) ;
 //  - dans Claude : le salon temps réel de Claude ;
 //  - sur un ordinateur de développement : deux onglets du même navigateur.
+import { dansAppli } from './appli.js'; // Dans l'appli, l'adresse est « localhost » : ce n'est pas pour autant un ordinateur de développement.
 let salon;
 export const surClaude = () => typeof window.claude?.use === 'function';
-const local = () => ['localhost', '127.0.0.1'].includes(location.hostname) && !window.MP_RELAIS;
+const local = () => !dansAppli() && ['localhost', '127.0.0.1'].includes(location.hostname) && !window.MP_RELAIS;
 export const direct = () => !surClaude() && !local();
 const limite = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 const faute = n => Object.assign(new Error(n), { nom: n });

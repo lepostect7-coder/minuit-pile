@@ -4,6 +4,8 @@ export function changerAmbiance(a) { if (a !== ambiance) { ambiance = a; temps =
 let ac, sortie, mus, bruit, blanc, piste = 'menu', temps = 0, prochain = 0, tension = 0;
 export const reglages = { musique: true, sons: true, cris: true };
 
+// L'appli passe derrière : on se tait. Elle revient : on reprend.
+export function dormir(oui) { if (!ac) return; if (oui) ac.suspend().catch(() => { }); else ac.resume().catch(() => { }); }
 export function reveiller() {
   if (!ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;

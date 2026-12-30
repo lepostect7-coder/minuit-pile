@@ -1,4 +1,5 @@
 // Relie tout : écrans, commandes, partie, réseau et affichage.
+import { dansAppli, SITE, partager, vibrer, brancherAppli } from './appli.js';
 import { GUIDE } from './guide.js';
 import { Tuto, ETAPES } from './tuto.js';
 import { T, W, ZONES, cadrer, bougerMeuble, prendreMeuble, deplacer, faireMonde, marcher, dansLaVue, voit, OBJETS } from './monde.js';
@@ -6,7 +7,7 @@ import { traitDe, Partie, POINTS, PERSOS, PRET, FIN, CHASSE, CACHE, recharge, MA
 import { SMILEYS, dessinSmiley } from './smileys.js';
 import { copierFilm, avecFilm, noter, oublier, moment, cadrage, titre, CHOC } from './ralenti.js';
 import { replique as repliquePerso, repliqueRobot } from './repliques.js';
-import { retrouver, ranger } from './memoire.js';
+import { retrouver, ranger, enTexte, depuisTexte, remplacer } from './memoire.js';
 import { MUSIQUES_HISTOIRE, TITRE_HISTOIRE, DUREE_HISTOIRE, TEXTES, BRUITS_HISTOIRE } from './histoire.js';
 import { Robot, NIVEAUX } from './robots.js';
 import { EMOTES, GAIN, MANCHES_MINI, PREMIERE, dureeDe } from './emotes.js';
@@ -135,7 +136,7 @@ const premiereFois = () => {
   if (!vuAide) lancerTuto(); else if (!moi.nom) va('nommer');
 };
 $('bienvenueOui').addEventListener('click', () => { if (apresTuto === 'enligne') lancerTuto(); else premiereFois(); });
-$('bienvenueCompte').addEventListener('click', () => { $('bienvenueAvis').textContent = 'Indisponible pour l’instant. Les comptes arrivent plus tard.'; son.jouer('rate', .5); });
+$('bienvenueCompte').addEventListener('click', () => { $('bienvenueAvis').textContent = 'Indisponible pour l’instant. Les comptes arrivent plus tard.'; $('bienvenueColler').hidden = false; son.jouer('rate', .5); });
 function lancerTuto() {
   quitter(); mode = 'solo'; monId = 'moi'; tuto = new Tuto({ id: 'moi', nom: nomDe(), perso: moi.perso, tenue: moi.tenue }); partie = tuto.P; robots = tuto.robots; lancee = true; $('jeu').classList.add('tuto'); $('tuto').hidden = false; cleTuto = ''; va('jeu'); son.musique('partie');
 }
@@ -339,9 +340,9 @@ document.querySelector('#enligne [data-va=accueil]').addEventListener('click', (
 $('creer').addEventListener('click', () => connecter(nouveauCode(), true));
 $('rejoindre').addEventListener('click', () => { const c = $('code').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) { $('avis').textContent = 'Le code contient 4 lettres.'; return; } connecter(c, false); });
 // Sur le site public, le lien d'invitation contient déjà le code.
-const adresse = () => location.href.split(/[?#]/)[0] + '?code=' + codeActuel;
+const accueilSite = () => dansAppli() ? SITE : location.href.split(/[?#]/)[0], adresse = () => accueilSite() + '?code=' + codeActuel;
 $('inviter').addEventListener('click', () => { amis.ouvrir(); amis.chercher(); $('invitation').showModal(); montrerAmis(); }); $('invitationCroix').addEventListener('click', () => $('invitation').close());
-$('lienEnvoyer').addEventListener('click', async () => { const b = $('lienEnvoyer'); try { if (navigator.share) await navigator.share({ title: '12 heures pile', text: `Rejoins-moi dans 12 heures pile, code ${codeActuel}`, url: adresse() }); else { await navigator.clipboard.writeText(adresse()); b.textContent = 'Lien copié'; setTimeout(() => { b.textContent = 'Envoyer le lien'; }, 2000); } } catch { } });
+$('lienEnvoyer').addEventListener('click', async () => { const b = $('lienEnvoyer'); try { if (!await partager({ titre: '12 heures pile', texte: `Rejoins-moi dans 12 heures pile, code ${codeActuel}`, url: adresse() })) { await navigator.clipboard.writeText(adresse()); b.textContent = 'Lien copié'; setTimeout(() => { b.textContent = 'Envoyer le lien'; }, 2000); } } catch { } });
 $('lancer').addEventListener('click', () => { if (!partie) return; completer(); partie.total = MANCHES; reglerMode(); partie.nouveauMatch(); lancee = true; });
 // --- Les morceaux de l'horloge : un nouveau chaque semaine de la saison. Ceux qu'on a ratés restent à trouver.
 const ECLATS = [['Le premier coup', 'Celui que Gaston a sonné.'], ['La petite aiguille', 'Toujours en retard d’une heure.'], ['La grande aiguille', 'Elle court. Elle gagne jamais.'], ['Le balancier', 'Il dit non depuis cent ans.'], ['Le ressort', 'Attention aux doigts.'], ['Le treizième coup', 'Il ne voulait pas être trouvé.']];
@@ -526,7 +527,7 @@ function amisRecu(quoi, a, code) {
 }
 $('versAmis').addEventListener('click', () => { moi.amis.vu = 1; garder(); va('amis'); voirOngletAmis(moi.amis.demandes.length ? 'Demandes' : 'Liste'); amis.ouvrir(); amis.chercher(); });
 $('amiAjout').addEventListener('submit', e => { e.preventDefault(); if (!amisPossibles()) return; const c = propre($('amiCode').value), r = amis.demander(c); $('amisAvis').textContent = r || 'Demande envoyée. Il faut que ton ami l’accepte.'; if (!r) $('amiCode').value = ''; });
-$('codeEnvoyer').addEventListener('click', async () => { const t = `Mon code d’ami dans 12 heures pile : ${joli(moi.amis.code)}`, b = $('codeEnvoyer'); try { if (navigator.share) await navigator.share({ title: '12 heures pile', text: t, url: location.href.split(/[?#]/)[0] }); else { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; setTimeout(() => { b.textContent = 'Envoyer mon code'; }, 2000); } } catch { } });
+$('codeEnvoyer').addEventListener('click', async () => { const t = `Mon code d’ami dans 12 heures pile : ${joli(moi.amis.code)}`, b = $('codeEnvoyer'); try { if (!await partager({ titre: '12 heures pile', texte: t, url: accueilSite() })) { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; setTimeout(() => { b.textContent = 'Envoyer mon code'; }, 2000); } } catch { } });
 setInterval(() => { if (document.hidden) return; const q = [ecran === 'salon' ? 's' : ecran === 'jeu' ? 'j' : 'l', nomDe(), moi.perso, moi.tenue, moi.sur].join(); if (q !== ouAvant) { ouAvant = q; amis.publier(); montrerAmis(); } if (ecran === 'amis' || ecran === 'salon') amis.chercher(); }, 4000);
 // --- Les six cadeaux du jour, tous visibles au-dessus de Jouer. Un par partie finie. Tout repart à minuit.
 // moi.jours : j le jour, p les parties finies ce jour-là, n les cadeaux déjà pris.
@@ -1090,7 +1091,7 @@ function taille() { L = innerWidth; Ht = innerHeight; dpr = Math.min(dprMax, dev
 // Certains téléphones donnent la bonne mesure un peu après avoir tourné, ou après avoir rangé le clavier : on mesure encore.
 const remesurer = () => { scrollTo(0, 0); if (innerWidth !== L || innerHeight !== Ht) taille(); }, tourne = () => { taille(); for (const n of [120, 400, 900]) setTimeout(remesurer, n); }; addEventListener('resize', tourne); addEventListener('orientationchange', tourne); globalThis.visualViewport?.addEventListener('resize', tourne); document.addEventListener('focusout', () => setTimeout(remesurer, 250));
 // Le jeu se joue couché. Là où le téléphone le permet, on passe en plein écran et on bloque le sens. Ailleurs (iPhone, iPad), un écran demande de tourner.
-const debout = matchMedia('(orientation:portrait)'), coucher = async () => { if (!matchMedia('(pointer:coarse)').matches || !screen.orientation?.lock) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { } };
+const debout = matchMedia('(orientation:portrait)'), coucher = async () => { if (dansAppli() || !matchMedia('(pointer:coarse)').matches || !screen.orientation?.lock) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { } };
 for (const id of ['jouer', 'partir1', 'lancer', 'rejoindre']) $(id).addEventListener('click', coucher); debout.addEventListener('change', () => { if (debout.matches) lacher(); });
 function annoncer(m) { const a = $('annonce'); a.textContent = m; a.classList.remove('la'); void a.offsetWidth; a.classList.add('la'); }
 const regle = k => vue.regle === k || vue.surprise === k || (k === 'glace' && vue.funs.includes('glisse')) || (k === 'nains' && vue.funs.includes('mini'));
@@ -1115,7 +1116,7 @@ function evenements(je) {
     else if (type === 'aiguille') { son.jouer('aiguille', moiMeme ? 1 : loin * .4, pan); if (moiMeme) { eff('mot', 1.2, 'Ding !'); annoncer('L’aiguille t’a dénoncé !'); } }
     else if (type === 'comete') son.jouer('comete', Math.max(.15, loin), pan);
     else if (type === 'impact') { son.jouer('impact', Math.max(.1, loin), pan); eff('seisme', .6); if (d < 260) choc = Math.max(choc, .5 * loin); }
-    else if (type === 'attrape') { if (moiMeme) compter('prises'); son.jouer('attrape'); eff('attrape', 1.1); const q = parId(b); effets.at(-1).q = q ? q.perso : -1; effets.at(-1).te = q ? q.tenue : 0; choc = .35; annoncer(je && b === je.id ? 'Attrapé !' : je && a === je.id ? 'Tu l’as eu !' : (q ? q.nom : '') + ' est attrapé'); }
+    else if (type === 'attrape') { if (moiMeme) compter('prises'); if (moiMeme || (je && b === je.id)) vibrer('HEAVY'); son.jouer('attrape'); eff('attrape', 1.1); const q = parId(b); effets.at(-1).q = q ? q.perso : -1; effets.at(-1).te = q ? q.tenue : 0; choc = .35; annoncer(je && b === je.id ? 'Attrapé !' : je && a === je.id ? 'Tu l’as eu !' : (q ? q.nom : '') + ' est attrapé'); }
     else if (type === 'pouvoir') { if (je && b === je.id) { compterDefi('pouvoirs'); maManche().pouvoirs++; } son.jouer(String(a), Math.max(loin, b === je?.id ? 1 : 0), pan); if (a === 'sonar' || a === 'froid' || a === 'seisme') eff(a, .8); if (a === 'seisme') choc = .8; if (a === 'seisme' && monde) for (const m of monde.objets) if (!m.haut && Math.hypot(m.x - x, m.y - y) < 430) m.secoue = 1; }
     else if (type === 'corde') { eff('corde', .45, Number(a) || 0); effets.at(-1).b = Number(b) || 0; }
     else if (type === 'trouve') { if (moiMeme) { compterDefi('gadgets'); maManche().gadgets++; son.jouer('trouve'); const g = GADGETS[b]; if (g) annoncer(`${g[0]} : ${g[1]} !`); } else son.jouer('trouve', loin * .4, pan); }
@@ -1221,7 +1222,7 @@ $('regardeG').addEventListener('click', () => changerRegard(-1)); $('regardeD').
 const VOIX_PEUR = 6; let pretVoix = true, finVoix = 0, derniereVoix = -1;
 function toutPres(d) {
   if (vue.phase !== 'chasse') { finVoix = 0; pretVoix = true; return; } if (d > 270) pretVoix = true; const n = performance.now(); if (d > 160 || !pretVoix || n < finVoix || !son.reglages.cris) return;
-  pretVoix = false; finVoix = n + 9000; let i; do i = Math.floor(Math.random() * VOIX_PEUR); while (i === derniereVoix); derniereVoix = i; son.jouer('voix' + i, .75);
+  pretVoix = false; finVoix = n + 9000; let i; do i = Math.floor(Math.random() * VOIX_PEUR); while (i === derniereVoix); derniereVoix = i; son.jouer('voix' + i, .75); vibrer('LIGHT');
 }
 function dessinerPartie(t, dt) {
   if (!monde || monde.graine !== vue.graine) { monde = partie ? partie.monde : nuit?.neuf.graine === vue.graine ? nuit.neuf : faireMonde(vue.graine); vis = new Map(); traces = []; effets = []; rang = null; nBouges = 0; oublier(); debutBulles(); }
@@ -1308,7 +1309,7 @@ function dessinerRalenti(t, je, dt) {
   if (film?.cle !== ia + ib + vue.graine) { ouvrirFilm('ralenti', t, { cle: ia + ib + vue.graine, titre: titre(vue, monde, a, b, n), ...cadrage(monde, a, b) }); garderPrise(a, b); $('film').classList.remove('choix'); $('smileys').hidden = true; $('reagir').classList.remove('ouvert'); $('reagir').hidden = false; son.jouer('ralenti'); son.danger(0); son.tendre(0); ecrire('Ralenti', '', ''); }
   const u = passe2(t, RALENTI, vue.arret.r), rire = (k, v) => son.reglages.cris !== false && son.jouer('cri' + k, v), pa = moment(ia, u) || { ...a, pas: 0 }, pb = moment(ib, u) || { ...b, pas: 0 }, touche = u >= CHOC;
   une('r1', u > 1.1, () => rire(1, .3));
-  une('choc', touche, () => { son.jouer('paf', .9); son.jouer('attrape', .8); choc = .6; const p = dit(b, 'pris', n); ecrire(`${ib === monId ? 'Tu es attrapé' : b.nom + ' est attrapé'}${ia === monId ? ' par toi !' : ''}`, film.titre, p && `« ${p} »`); if (p) voix(b.perso, .5); });
+  une('choc', touche, () => { son.jouer('paf', .9); son.jouer('attrape', .8); choc = .6; if (ia === monId || ib === monId) vibrer('HEAVY'); const p = dit(b, 'pris', n); ecrire(`${ib === monId ? 'Tu es attrapé' : b.nom + ' est attrapé'}${ia === monId ? ' par toi !' : ''}`, film.titre, p && `« ${p} »`); if (p) voix(b.perso, .5); });
   une('r2', u > CHOC + .25, () => rire(0, .85)); une('r3', u > CHOC + .6, () => rire(2, .6)); une('r4', u > CHOC + 1, () => rire(1, .7));
   const v = .42 * (1 - Math.max(0, Math.min(1, (u - CHOC + .4) / .8)) * .55), ec = Math.hypot(pa.x - pb.x, pa.y - pb.y), w = v * Math.min(1, 160 / (ec || 1)), x = pb.x + (pa.x - pb.x) * w, y = pb.y + (pa.y - pb.y) * w, k = Math.max(0, Math.min(1, (u - CHOC) / 1.9)), gens = [[a, pa], [b, pb]].map(([j, p]) => ({ id: 'film' + j.id, x: p.x, y: p.y, dir: p.dir, pas: p.pas, mv: touche ? 0 : p.mv, perso: j.perso, tenue: j.tenue, net: true, echelle: 1, chaud: .8, lampe: j.eq === vue.eqChasse, eff: '', alpha: p.eff === 'invisible' && !touche ? .4 : 1, objet: p.eff === 'deguise' && !touche ? p.dg : -1, moi: false, peur: j === b && u > CHOC - .9, nom: '' })); if (touche) Object.assign(gens[1], { envol: k * .11 });
   choc = Math.max(0, choc - dt * 1.8); const ef = touche ? [{ type: 'attrape', x: b.x, y: b.y, age: u - CHOC, duree: 2 }] : u > CHOC - .5 ? [{ type: 'coup', x: pa.x, y: pa.y, a: pa.dir, age: (u - CHOC + .5) * .4, duree: .22 }] : [];
@@ -1356,7 +1357,7 @@ function dessinerScene(t, dt) {
   if (!saute || (k && u < .16)) { x.globalAlpha = 1 - u / .16; x.fillStyle = '#fff6da'; x.fillRect(0, 0, FW, FH); x.globalAlpha = 1; }
 }
 $('versFilm').addEventListener('click', () => { va('monFilm'); preparerFilm(); }); $('filmRevoir').addEventListener('click', () => preparerFilm()); $('filmRetour').addEventListener('click', () => { arreterFilm(); if (gala) { va('fin'); son.musique('menu'); } else accueil(); });
-$('filmEnvoyer').addEventListener('click', async () => { if (!filmPret) return; try { if (navigator.canShare?.({ files: [filmPret] })) return await navigator.share({ files: [filmPret], title: '12 heures pile' }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(filmPret); a.download = filmPret.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); });
+$('filmEnvoyer').addEventListener('click', async () => { if (!filmPret) return; try { if (await partager({ titre: '12 heures pile', fichier: filmPret })) return; } catch { } if (dansAppli()) return; const a = document.createElement('a'); a.href = URL.createObjectURL(filmPret); a.download = filmPret.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); });
 // L'horloge s'envole avec ceux qui sont rentrés. Le chasseur court derrière, trop tard.
 function dessinerEnvol(t, je, dt) {
   if (film?.genre !== 'envol') { ouvrirFilm('envol', t); son.tendre(0); son.danger(0); son.musique('silence'); montrerVictoire(null); }
@@ -1535,17 +1536,40 @@ function boucle(ms) {
   dessinerPartie(t, dt);
 }
 $('histoire').addEventListener('click', () => { if (conte && !conte.joue) { conte.joue = true; $('histToucher').hidden = true; } }); $('histPasser').addEventListener('click', e => { e.stopPropagation(); finirHistoire(); }); $('revoirHistoire').addEventListener('click', () => { $('tiroir').close(); ouvrirHistoire(() => va('accueil')); conte.joue = true; $('histToucher').hidden = true; });
-if (preparer($('scene3d'))) { taille(); remplirMenus(); premiereFois(); premierePasse = true; if (ecran === 'accueil') va('accueil'); } else { $('avis').textContent = 'Cet appareil ne sait pas afficher la 3D. Mets ton navigateur à jour.'; va('enligne'); }
+// Tant que l'animation du studio joue, le jeu attend derrière : rien ne s'ouvre dans son dos.
+const apresStudio = f => { const a = globalThis.studio?.attend; if (a) a.push(f); else f(); };
+if (preparer($('scene3d'))) { taille(); remplirMenus(); apresStudio(() => { premiereFois(); premierePasse = true; if (ecran === 'accueil') va('accueil'); }); } else { $('avis').textContent = 'Cet appareil ne sait pas afficher la 3D. Mets ton navigateur à jour.'; va('enligne'); }
 requestAnimationFrame(boucle);
 document.fonts?.ready.then(refaireSol); garder(); setTimeout(() => { if (amisPossibles() && (moi.amis.vu || moi.amis.l.length || moi.amis.attente.length)) amis.ouvrir(); montrerAmis(); }, 2500); // Tant qu'on n'a jamais ouvert « Mes amis », personne n'a notre code : le jeu ne se connecte à rien.
+// Le bouton retour d'Android : il ferme la fenêtre ouverte, sinon il remonte d'un écran. Tuto, visite et nom sont obligatoires : il n'y fait rien.
+brancherAppli({
+  pause: son.dormir,
+  retour() {
+    if (tuto || etapeV >= 0 || ['bienvenue', 'nommer', 'histoire', 'feu'].includes(ecran)) return true; const d = [...document.querySelectorAll('dialog[open]')].at(-1); if (d) { d.close(); return true; }
+    if (ecran === 'jeu') { $('pause').click(); return true; } if (ecran === 'menuPause') { $('reprendre').click(); return true; } if (ecran === 'accueil') { if (onglet === 'Jeu') return false; ouvrirOnglet('Jeu'); return true; }
+    const b = document.querySelector(`#${ecran} [data-va=retour], #${ecran} [data-va=accueil]`); if (b) b.click(); else va('accueil'); return true;
+  } });
+// Changer d'appareil sans compte : la partie tient dans un texte. On le copie ici, on le colle là-bas.
+{ const d = $('sauve'), T = $('sauveTexte'), avis = (t, bon) => { $('sauveAvis').textContent = t; $('sauveAvis').className = bon ? 'bon' : ''; }; let prete = null;
+  const page = async colle => { prete = null; avis(''); T.value = ''; T.readOnly = !colle; $('sauveTitre').textContent = colle ? 'Reprendre une partie' : 'Copier ma partie'; $('sauveDit').textContent = colle ? 'Colle ici le texte copié sur ton autre appareil.' : 'Garde ce texte, puis colle-le sur ton autre appareil. Ne le donne à personne : il contient toute ta partie.'; for (const k of ['sauveCopier', 'sauveEnvoyer']) $(k).hidden = colle; $('sauveReprendre').hidden = !colle; $('sauveReprendre').textContent = 'Vérifier'; if (!d.open) d.showModal(); if (!colle) { garder(); T.value = await enTexte(); } };
+  $('sauveSortir').addEventListener('click', () => page(false)); $('sauveEntrer').addEventListener('click', () => page(true)); $('bienvenueColler').addEventListener('click', () => page(true)); $('sauveFermer').addEventListener('click', () => d.close());
+  $('sauveCopier').addEventListener('click', async () => { T.select(); let ok = false; try { await navigator.clipboard.writeText(T.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { } } avis(ok ? 'Copié.' : 'Touche le texte, puis « Copier ».', ok); });
+  $('sauveEnvoyer').addEventListener('click', async () => { try { if (!await partager({ titre: 'Ma partie de 12 heures pile', texte: T.value })) avis('Le partage ne marche pas ici. Utilise « Copier ».'); } catch { avis('Le partage ne marche pas ici. Utilise « Copier ».'); } });
+  T.addEventListener('input', () => { if (prete) { prete = null; $('sauveReprendre').textContent = 'Vérifier'; } avis(''); });
+  $('sauveReprendre').addEventListener('click', async () => {
+    if (prete) { const g = prete; $('sauveReprendre').disabled = true; avis('On range tout, le jeu redémarre.', true); await remplacer(g); return location.reload(); }
+    const g = await depuisTexte(T.value); if (!g) { son.jouer('rate', .5); return avis('Ce texte ne va pas. Il en manque peut-être un bout : recopie-le en entier.'); }
+    prete = g; $('sauveReprendre').textContent = 'Remplacer ma partie'; avis(`C’est la partie de ${nomPropre(String(g.nom || '')) || 'quelqu’un sans nom'}, avec ${Math.max(0, g.pieces | 0)} pièces. ${vuAide ? 'Celle de cet appareil sera effacée.' : ''}`, true);
+  }); }
 let veille; const garderAllume = async () => { try { if (!veille || veille.released) veille = await navigator.wakeLock?.request('screen'); } catch { } };
 document.addEventListener('click', garderAllume);
-{ const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (['bienvenue', 'nommer'].includes(ecran)) { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } }
+apresStudio(() => { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (['bienvenue', 'nommer'].includes(ecran)) { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } });
+globalThis.studio?.pret();
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798604102';
+const VERSION = '1798659261';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
-  const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
+  const voirVersion = async () => { if (surClaude() || dansAppli() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
     if (depart && !partie && !lien && majLue() !== v) return mettreAJour(v); if (!partie && !lien && ecran === 'accueil') toast({ perso: moi.perso, tenue: moi.tenue }, 'Le jeu a été mis à jour.', ['Relancer', () => mettreAJour(v), 'oui'], ['Plus tard', () => { }]); };
   voirVersion(); setInterval(voirVersion, 180000); document.addEventListener('visibilitychange', () => setTimeout(voirVersion, 800)); }
 // Accès pour les tests automatiques.
