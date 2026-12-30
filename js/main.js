@@ -1557,18 +1557,19 @@ brancherAppli({
   $('sauveEnvoyer').addEventListener('click', async () => { try { if (!await partager({ titre: 'Ma partie de 12 heures pile', texte: T.value })) avis('Le partage ne marche pas ici. Utilise « Copier ».'); } catch { avis('Le partage ne marche pas ici. Utilise « Copier ».'); } });
   T.addEventListener('input', () => { if (prete) { prete = null; $('sauveReprendre').textContent = 'Vérifier'; } avis(''); });
   $('sauveReprendre').addEventListener('click', async () => {
-    if (prete) { const g = prete; $('sauveReprendre').disabled = true; avis('On range tout, le jeu redémarre.', true); await remplacer(g); return location.reload(); }
+    if (prete) { const g = prete; $('sauveReprendre').disabled = true; avis('On range tout, le jeu redémarre.', true); await remplacer(g); sansStudio(); return location.reload(); }
     const g = await depuisTexte(T.value); if (!g) { son.jouer('rate', .5); return avis('Ce texte ne va pas. Il en manque peut-être un bout : recopie-le en entier.'); }
     prete = g; $('sauveReprendre').textContent = 'Remplacer ma partie'; avis(`C’est la partie de ${nomPropre(String(g.nom || '')) || 'quelqu’un sans nom'}, avec ${Math.max(0, g.pieces | 0)} pièces. ${vuAide ? 'Celle de cet appareil sera effacée.' : ''}`, true);
   }); }
 let veille; const garderAllume = async () => { try { if (!veille || veille.released) veille = await navigator.wakeLock?.request('screen'); } catch { } };
 document.addEventListener('click', garderAllume);
 apresStudio(() => { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (['bienvenue', 'nommer'].includes(ecran)) { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } });
-globalThis.studio?.pret();
+globalThis.studio?.pret(!vuHistoire);
+const sansStudio = () => { try { if (!globalThis.studio || studio.fini) sessionStorage.setItem('minuitpile-studio', '1'); } catch { } }; // Avant une relance automatique.
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798659261';
+const VERSION = '1798661099';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
-  const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
+  const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); sansStudio(); location.reload(); };
   const voirVersion = async () => { if (surClaude() || dansAppli() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
     if (depart && !partie && !lien && majLue() !== v) return mettreAJour(v); if (!partie && !lien && ecran === 'accueil') toast({ perso: moi.perso, tenue: moi.tenue }, 'Le jeu a été mis à jour.', ['Relancer', () => mettreAJour(v), 'oui'], ['Plus tard', () => { }]); };
   voirVersion(); setInterval(voirVersion, 180000); document.addEventListener('visibilitychange', () => setTimeout(voirVersion, 800)); }
