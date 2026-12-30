@@ -78,11 +78,42 @@ document.documentElement.classList.remove('reveil');
 const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire ? 2 : 0, vuA: vuAide });
 
 let tuto = null, accueilli = false, apresTuto = 'accueil'; // tuto : la première partie guidée, tant qu'elle dure.
+// La visite du menu, après la partie guidée : un projecteur passe sur chaque bouton. Elle entre pour de vrai dans le casier et la boutique.
+const VISITE = [
+  ['Jeu', '#jouer', 'Jouer', 'Seul contre des robots, ou en ligne avec tes amis.'],
+  ['Jeu', '#versModes', 'Le mode de jeu', 'Trois façons de jouer. Touche ici pour en changer.'],
+  ['Jeu', '#versDefis', 'Les défis', 'Cinq nouveaux chaque jour. Chaque défi réussi donne des pièces.'],
+  ['Jeu', '#passe', 'Le Pass des Nuits', 'Tu montes de niveau en jouant. Presque chaque niveau cache un cadeau.'],
+  ['Jeu', '#rangee', 'La roue et les flammes', 'Un ticket gratuit par jour pour la roue. Reviens chaque jour pour garder ta flamme.'],
+  ['Jeu', '#versEclats', 'Les fragments', 'Six cristaux sont cachés dans les parties. Avec les six, tu gagnes une tenue.'],
+  ['Jeu', '.bourse', 'Ton argent', 'Les pièces se gagnent en jouant. Les Gongs sont plus rares. Les tickets font tourner les roues.'],
+  ['Skins', '#casiers', 'Ton casier', 'Tout ce qui est à toi : skins, tenues, bannières… Touche un objet pour le mettre.'],
+  ['Boutique', '#rayons', 'La boutique', 'Glisse sur le côté pour tout voir. Les skins, les tenues et les packs changent à minuit.'],
+  ['Boutique', '#rayon .vedette .img', 'Acheter', 'Touche une carte pour la regarder de près. Rien n’est acheté tant que tu n’as pas confirmé.'],
+  ['Boutique', '#rayon .vedette .tarif', 'Deux prix', 'Tu paies en pièces ou en Gongs, au choix. Le prix barré, c’est sans la réduction.'],
+  ['Espace', 'button[data-onglet=Espace]', 'Mon espace', 'Ton nom, tes scores et tes exploits.'],
+  ['Jeu', '#versMenu', 'Le menu aux trois traits', 'Le son, les réglages, et le guide complet si tu as oublié quelque chose.']];
+let visiteDue = false, etapeV = -1; try { visiteDue = localStorage.getItem('minuitpile-visite') === '1'; } catch { }
+function devoirVisite(v) { visiteDue = v; try { v ? localStorage.setItem('minuitpile-visite', '1') : localStorage.removeItem('minuitpile-visite'); } catch { } }
+function lancerVisite() { etapeV = -1; $('visite').hidden = false; suiteVisite(); }
+function suiteVisite() {
+  if (++etapeV >= VISITE.length) { etapeV = -1; $('visite').hidden = true; devoirVisite(false); return va('accueil'); }
+  const [o, , titre, texte] = VISITE[etapeV]; if (onglet !== o) ouvrirOnglet(o); if (o === 'Boutique') { if (rayon !== 'Packs') choisirRayon('Packs'); $('rayon').scrollLeft = 0; }
+  $('visiteNum').textContent = `${etapeV + 1} sur ${VISITE.length}`; $('visiteTitre').textContent = titre; $('visiteTexte').textContent = texte; $('visiteOui').textContent = etapeV === VISITE.length - 1 ? 'C’est parti' : 'Suivant'; placerVisite();
+}
+// Le projecteur se pose sur le bouton, et la bulle se met là où il reste de la place.
+function placerVisite() {
+  if (etapeV < 0) return; const c = document.querySelector(VISITE[etapeV][1])?.getBoundingClientRect(), l = $('visiteLampe').style, b = $('visiteBulle'); if (!c?.width) return; const m = 7;
+  l.left = c.left - m + 'px'; l.top = c.top - m + 'px'; l.width = c.width + 2 * m + 'px'; l.height = c.height + 2 * m + 'px';
+  const w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight, borne = (v, x) => Math.max(10, Math.min(x, v)); let x = borne(c.left + c.width / 2 - w / 2, W - w - 10), y;
+  if (H - c.bottom - 24 > h) y = c.bottom + 20; else if (c.top - 24 > h) y = c.top - h - 20; else { y = borne(c.top + c.height / 2 - h / 2, H - h - 10); x = W - c.right > c.left ? borne(c.right + 20, W - w - 10) : borne(c.left - w - 20, W - w - 10); } b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+$('visiteOui').addEventListener('click', suiteVisite); addEventListener('resize', () => setTimeout(placerVisite, 60)); setInterval(placerVisite, 400);
 // La boutique, c'est plus de cent images : on ne la construit que si on la regarde, et on la vide dès qu'on part.
 let rayonPret = false, coteRayon = 0; function viderRayon() { if (!rayonPret) return; rayonPret = false; coteRayon = $('rayon').scrollLeft; $('rayon').replaceChildren(); }
 // --- Écrans -------------------------------------------------------------
 let ecran = 'accueil', avant = 'accueil';
-function va(e) { son.couper(); if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran === 'histoire' || ecran === e ? 'accueil' : ecran; /* La cinématique est finie : y revenir laissait un écran vide. */ ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'menuPause'].includes(e); if (e === 'accueil') { son.musique('menu'); montrerEclats(); montrerPasse(); montrerMesSkins(); montrerDefis(); montrerRoue(); montrerJours(); if (FEU_AUTO && !etatFeu(moi.feu, jourDe()).fait && premierePasse) return ouvrirFeu(); setTimeout(() => { if (ecran === 'accueil' && premierePasse && !document.querySelector('dialog[open]')) offrir(); }, 500); } if (e === 'defis') montrerDefis(); if (e === 'accueil' && onglet === 'Boutique') montrerRayon(); else if (e !== 'accueil') viderRayon(); }
+function va(e) { son.couper(); if (e === 'retour') e = avant; else if (e === 'perso' || e === 'aide') avant = ecran === 'histoire' || ecran === e ? 'accueil' : ecran; /* La cinématique est finie : y revenir laissait un écran vide. */ ecran = e; if (e === 'enligne') $('monNom').textContent = nomDe(); if (e === 'perso') $('vestiaireSalon').append($('vestiaire')); else if (e === 'accueil') $('ongletSkins').append($('vestiaire')); document.querySelectorAll('.ecran').forEach(s => { s.hidden = s.id !== e; }); $('jeu').hidden = !['jeu', 'menuPause'].includes(e); if (e === 'accueil') { son.musique('menu'); montrerEclats(); montrerPasse(); montrerMesSkins(); montrerDefis(); montrerRoue(); montrerJours(); if (visiteDue) return lancerVisite(); if (FEU_AUTO && !etatFeu(moi.feu, jourDe()).fait && premierePasse) return ouvrirFeu(); setTimeout(() => { if (ecran === 'accueil' && premierePasse && !document.querySelector('dialog[open]')) offrir(); }, 500); } if (e === 'defis') montrerDefis(); if (e === 'accueil' && onglet === 'Boutique') montrerRayon(); else if (e !== 'accueil') viderRayon(); }
 // La première fois, on passe par la règle du jeu avant de jouer.
 // La toute première fois, le jeu s'ouvre sur les trois images des règles.
 // L'histoire : au tout premier lancement, puis quand on veut depuis le menu.
@@ -108,7 +139,7 @@ $('bienvenueCompte').addEventListener('click', () => { $('bienvenueAvis').textCo
 function lancerTuto() {
   quitter(); mode = 'solo'; monId = 'moi'; tuto = new Tuto({ id: 'moi', nom: nomDe(), perso: moi.perso, tenue: moi.tenue }); partie = tuto.P; robots = tuto.robots; lancee = true; $('jeu').classList.add('tuto'); $('tuto').hidden = false; cleTuto = ''; va('jeu'); son.musique('partie');
 }
-function finirTuto() { vuAide = true; try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); if (!moi.nom) { quitter(); son.musique('menu'); return va('nommer'); } entrer(); }
+function finirTuto() { vuAide = true; devoirVisite(true); try { localStorage.setItem('minuitpile-aide', '2'); } catch { } garder(); if (!moi.nom) { quitter(); son.musique('menu'); return va('nommer'); } entrer(); }
 // Le nom est obligatoire. On le garde jusqu'à ce qu'on le change dans Mon espace.
 function entrer() { const e = apresTuto; apresTuto = 'accueil'; accueil(); if (e !== 'accueil') va(e); }
 $('nommerForme').addEventListener('submit', e => { e.preventDefault(); const n = nomPropre($('nommerNom').value); if (!n) { $('nommerAvis').textContent = 'Il faut un nom d’au moins 2 lettres.'; son.jouer('rate', .5); return $('nommerNom').focus(); } moi.nom = n; for (const q of noms) q.value = n; $('nommerNom').blur(); garder(); son.jouer('trouve', .7); entrer(); });
@@ -124,7 +155,7 @@ function suivreTuto(dt) {
   const p = placeEcran(but[0], 60, but[1], L, Ht), v = vis.get(monId); let x, y, a = 0; if (p && p[0] > 40 && p[0] < L - 40 && p[1] > 70) { x = p[0]; y = Math.min(Ht - 150, p[1]); } else { const q = Math.atan2(but[1] - v.y, but[0] - v.x) - vise.a, d = Math.sin(q) > 0; x = d ? L - 70 : 70; y = Ht * .45; a = d ? -90 : 90; }
   f.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${a}deg)`;
 }
-$('tutoPasser').addEventListener('click', () => tuto && !tuto.finie && tuto.suivante()); $('tutoFin').addEventListener('click', finirTuto); $('refaireTuto').addEventListener('click', () => { $('tiroir').close(); lancerTuto(); });
+$('tutoPasser').addEventListener('click', () => tuto && !tuto.finie && tuto.suivante()); $('tutoFin').addEventListener('click', finirTuto); $('refaireVisite').addEventListener('click', () => { $('tiroir').close(); if (ecran !== 'accueil') va('accueil'); lancerVisite(); }); $('refaireTuto').addEventListener('click', () => { $('tiroir').close(); lancerTuto(); });
 document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => va(b.dataset.va)));
 // Les onglets de l'accueil.
 let carteVue = null, roueVue = null, packVu = null, fond = '', demo = null, apercu = null, onglet = '', mapVue = -1;
@@ -1511,7 +1542,7 @@ let veille; const garderAllume = async () => { try { if (!veille || veille.relea
 document.addEventListener('click', garderAllume);
 { const c = new URLSearchParams(location.search).get('code'); if (c && /^[a-z]{4}$/i.test(c)) { $('code').value = c.toUpperCase(); $('avis').textContent = 'On t’attend ! Mets ton nom, puis touche « Rejoindre ».'; if (['bienvenue', 'nommer'].includes(ecran)) { apresTuto = 'enligne'; $('bienvenueInvite').hidden = false; } else va('enligne'); } }
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798593639';
+const VERSION = '1798604102';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); location.reload(); };
   const voirVersion = async () => { if (surClaude() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

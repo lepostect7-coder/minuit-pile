@@ -87,6 +87,7 @@
   <ol id="eclatsAide"><li><b>1</b>Joue une partie, en Cache-cache ou en Horloge.</li><li><b>2</b>Cherche le cristal violet, caché dans une des six manches.</li><li><b>3</b>Passe dessus : il est à toi. Un nouveau arrive chaque semaine.</li></ol>
 </section>
 <section id="bienvenue" class="ecran" hidden><div><h1>12 heures pile</h1><p>Un cache-cache la nuit, avec des pouvoirs.</p><p id="bienvenueInvite" hidden>On t’attend dans une partie ! D’abord, deux minutes pour apprendre.</p><button class="gros" id="bienvenueOui">Commencer</button><button class="petit" id="bienvenueCompte">J’ai déjà un compte</button><p id="bienvenueAvis" role="status"></p></div></section>
+<div id="visite" role="dialog" aria-label="La visite du menu" hidden><div id="visiteLampe"></div><div id="visiteBulle" aria-live="polite"><small id="visiteNum"></small><b id="visiteTitre"></b><p id="visiteTexte"></p><button class="gros" id="visiteOui">Suivant</button></div></div>
 <section id="nommer" class="ecran" hidden><form id="nommerForme" autocomplete="off"><h2>Comment tu t’appelles ?</h2><p>Les autres joueurs verront ce nom. Choisis un pseudo, pas ton vrai nom.</p><input id="nommerNom" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Ton nom de joueur" placeholder="Ton pseudo"><p id="nommerAvis" role="status"></p><button class="gros">C’est moi</button><small>Tu pourras le changer dans Mon espace.</small></form></section>
 <section id="guide" class="ecran" hidden>
   <header><button class="petit" data-va="accueil">Retour</button><h2>Le guide du jeu</h2><b id="guideNum"></b></header>
@@ -275,7 +276,7 @@
 <script type="module" src="js/main.js"></script>
 <dialog id="tiroir" aria-label="Menu"><nav role="tablist"><button role="tab" data-t="Infos" aria-selected="true">Infor&shy;mations</button><button role="tab" data-t="Reglages" aria-selected="false">Para&shy;mètres</button></nav><button class="croix" id="tiroirCroix" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
   <div class="page" id="tirInfos"><h2>Informations</h2>
-    <button class="gros" id="versGuide">Le guide complet du jeu<small>Comment on joue, le trou noir, les modes, tout</small></button><button class="petit" id="refaireTuto">Refaire la partie guidée</button>
+    <button class="gros" id="versGuide">Le guide complet du jeu<small>Comment on joue, le trou noir, les modes, tout</small></button><button class="petit" id="refaireTuto">Refaire la partie guidée</button> <button class="petit" id="refaireVisite">Refaire la visite du menu</button>
     <h3>L’histoire</h3><p>Un soir, Gaston a sonné un treizième coup de minuit. Ça a réveillé quelque chose, là-haut. Ça a faim, ça compte jusqu’à douze, et ça ne voit pas ceux qui se cachent. Alors on s’entraîne.</p><button class="petit" id="revoirHistoire">Revoir l’histoire</button>
     <h3>Le but</h3><p>Tu te caches 12 secondes, puis tu tiens une minute. Chacun pour soi. Celui qui a le plus de points gagne la nuit.</p>
     <button class="petit" data-va="aide">Les règles en trois images</button>
