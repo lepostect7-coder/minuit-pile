@@ -30,7 +30,8 @@
 (() => {
   let relance = false; try { relance = sessionStorage.getItem('minuitpile-studio') === '1'; sessionStorage.removeItem('minuitpile-studio'); } catch { } if (relance) return; // Le jeu vient de se relancer tout seul : on ne la remontre pas.
   const ENSEIGNE = 4.5, HORLOGE = 5.24, d = document.createElement('div'), v = document.createElement('video'), i = document.createElement('i'), S = window.studio = { attend: [], pret(p) { premiere = p; charge = true; voir(); } };
-  let charge = false, premiere = false, retenue = false, finie = false, parti = false, plein = false, touche = null; d.id = 'studio'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'iwa Games'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = 'images/iwa.mp4'; d.append(v, i); document.body.append(d);
+  let dejaVue = false; try { dejaVue = localStorage.getItem('minuitpile-histoire') === '2' || JSON.parse(localStorage.getItem('minuitpile') || '{}').vuH === 2; } catch { } // La version courte s'arrête sur l'enseigne : même si l'appareil rame, l'horloge ne peut pas apparaître.
+  let charge = false, premiere = false, retenue = false, finie = false, parti = false, plein = false, touche = null; d.id = 'studio'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'iwa Games'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = `images/iwa${dejaVue ? '-court' : ''}.mp4`; d.append(v, i); document.body.append(d);
   const lance = () => { const l = S.attend; S.attend = null; for (const f of l || []) f(); };
   function voir() { // L'enseigne est allumée : si le jeu charge encore, on reste dessus.
     if (parti) return; const t = v.currentTime;
@@ -38,7 +39,7 @@
     if (premiere && !finie && t < HORLOGE) { if (retenue) { retenue = false; v.play().catch(bout); } return; }
     parti = true; lance(); if (premiere && t >= HORLOGE) ouvrir(); else fondre();
   }
-  function fondre() { const t0 = performance.now(), son = v.volume, pas = () => { const k = Math.min(1, (performance.now() - t0) / 320); d.style.opacity = 1 - k; try { v.volume = son * (1 - k); } catch { } if (k < 1) requestAnimationFrame(pas); else fini(); }; requestAnimationFrame(pas); }
+  function fondre() { if (!dejaVue) v.pause(); const t0 = performance.now(), son = v.volume, pas = () => { const k = Math.min(1, (performance.now() - t0) / 320); d.style.opacity = 1 - k; try { v.volume = son * (1 - k); } catch { } if (k < 1) requestAnimationFrame(pas); else fini(); }; requestAnimationFrame(pas); }
   function ouvrir() {
     const l = innerWidth, h = innerHeight, e = Math[plein ? 'max' : 'min'](l / 1440, h / 664), x = l / 2, y = h / 2 - 46 * e, r0 = 30 * e, r1 = Math.hypot(x, Math.max(y, h - y)) + 30; let t0 = 0; i.style.display = 'block';
     const pas = t => { t0 ||= t; const k = Math.min(1, Math.max(0, t - t0) / 620), R = r0 + (r1 - r0) * k * k * (1.6 - .6 * k), b = 9 * e + R * .05, m = `radial-gradient(circle at ${x}px ${y}px, transparent ${R}px, #000 ${R + 1}px)`; v.style.webkitMaskImage = v.style.maskImage = m; d.style.background = 'none'; i.style.cssText = `display:block;left:${x - R - b}px;top:${y - R - b}px;width:${2 * (R + b)}px;height:${2 * (R + b)}px;border-width:${b}px`; if (k < 1) requestAnimationFrame(pas); else fini(); };
