@@ -72,10 +72,8 @@ const vus = { h: false, a: false }; function chargerMoi(texte) { try {
   // Les bannières et les emotes arrivées dans le Pass après coup : si la case était déjà prise, on les donne.
   for (const [l, or] of [[moi.passe.pris, false], [moi.passe.prisOr, moi.passe.or || 'premium']]) for (const k of l) { const c = lot(k, or), q = { b: 'bans', e: 'danses' }[c[0]], i = +c.slice(1); if (q && !moi[q].includes(i)) moi[q] = [...moi[q], i].sort((a, b) => a - b); }
 } catch { } }
-document.documentElement.classList.add('reveil');
 chargerMoi(await retrouver((texte, bon) => { // La sauvegarde arrive en retard : on la prend, sauf si une partie a déjà commencé.
   if ((partie && !tuto) || lien || !['histoire', 'aide', 'accueil', 'feu', 'bienvenue', 'nommer', ...(tuto ? ['jeu'] : [])].includes(ecran)) return; if (tuto) quitter(); bon(); chargerMoi(texte); vuHistoire ||= vus.h; vuAide ||= vus.a; if (conte) { conte = null; finHistoire(); } remplirMenus(); garder(); va('accueil'); }));
-document.documentElement.classList.remove('reveil');
 const garder = () => ranger({ ...son.reglages, ...moi, cris2: son.reglages.cris, vuH: vuHistoire ? 2 : 0, vuA: vuAide });
 
 let tuto = null, accueilli = false, apresTuto = 'accueil'; // tuto : la première partie guidée, tant qu'elle dure.
@@ -1567,7 +1565,7 @@ apresStudio(() => { const c = new URLSearchParams(location.search).get('code'); 
 globalThis.studio?.pret(!vuHistoire);
 const sansStudio = () => { try { if (!globalThis.studio || studio.fini) sessionStorage.setItem('minuitpile-studio', '1'); } catch { } }; // Avant une relance automatique.
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798662158';
+const VERSION = '1798663526';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); sansStudio(); location.reload(); };
   const voirVersion = async () => { if (surClaude() || dansAppli() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;

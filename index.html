@@ -21,14 +21,19 @@
 <meta property="og:url" content="https://lepostect7-coder.github.io/minuit-pile/">
 <meta property="og:image" content="https://lepostect7-coder.github.io/minuit-pile/images/logo.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<style>#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video,#studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
+<link rel="preload" as="image" href="images/lancement.jpg">
+<style>#lancement{position:fixed;inset:0;z-index:10000;background:#633a80 url(images/lancement.jpg) center 35%/cover;pointer-events:none;transition:opacity .3s}@media(orientation:portrait){#lancement{display:none}}#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video,#studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
 </head>
 <body>
+<div id="lancement" role="img" aria-label="12 heures pile"></div>
 <script>
+// L'ordre : l'image de lancement, l'animation du studio, puis le jeu.
 // L'animation du studio, iwa Games. Elle joue à chaque lancement et ne se passe pas.
 // La première fois, elle va jusqu'à l'horloge, qui s'ouvre en rond sur le jeu. Ensuite, on coupe avant l'horloge : le jeu arrive tout de suite.
 (() => {
-  let relance = false; try { relance = sessionStorage.getItem('minuitpile-studio') === '1'; sessionStorage.removeItem('minuitpile-studio'); } catch { } if (relance) return; // Le jeu vient de se relancer tout seul : on ne la remontre pas.
+  let relance = false; try { relance = sessionStorage.getItem('minuitpile-studio') === '1'; sessionStorage.removeItem('minuitpile-studio'); } catch { } 
+  const affiche = document.getElementById('lancement'), POSE = 1800, oter = () => { affiche.style.opacity = 0; setTimeout(() => affiche.remove(), 320); };
+  if (relance) { window.studio = { fini: true, pret: oter }; setTimeout(oter, 20000); return; } // Le jeu vient de se relancer tout seul : l'image suffit, le temps de charger.
   const ENSEIGNE = 4.5, HORLOGE = 5.24, d = document.createElement('div'), v = document.createElement('video'), i = document.createElement('i'), S = window.studio = { attend: [], pret(p) { premiere = p; charge = true; voir(); } };
   let dejaVue = false; try { dejaVue = localStorage.getItem('minuitpile-histoire') === '2' || JSON.parse(localStorage.getItem('minuitpile') || '{}').vuH === 2; } catch { } // La version courte s'arrête sur l'enseigne : même si l'appareil rame, l'horloge ne peut pas apparaître.
   let charge = false, premiere = false, retenue = false, finie = false, parti = false, plein = false, image = null, depart = 0; d.id = 'studio'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'iwa Games'); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.src = `images/iwa${dejaVue ? '-court' : ''}.mp4`; d.append(v, i); document.body.append(d);
@@ -57,12 +62,16 @@
   // En économie d'énergie, l'iPhone refuse de lancer une vidéo tout seul, mais pas une image animée. Elle joue donc sans son, et sans qu'on touche l'écran.
   function enImage() { image = new Image(); image.alt = ''; image.style.objectFit = plein ? 'cover' : 'contain'; image.onload = () => { depart = performance.now(); v.remove(); }; image.onerror = bout; image.src = `images/iwa${dejaVue ? '-court' : ''}.webp`; v.after(image); }
   // Téléphone tenu debout : on attend qu'il soit couché, sinon l'animation jouerait cachée derrière « Tourne ton téléphone ».
+  function attendre() {
+    if (innerWidth < innerHeight) return; removeEventListener('resize', attendre); let fait = false; const m = new Image(), suite = ms => { if (fait) return; fait = true; setTimeout(() => { oter(); demarrer(); }, ms); };
+    m.onload = () => suite(POSE); m.onerror = () => suite(0); m.src = 'images/lancement.jpg'; setTimeout(() => suite(0), 4000);
+  }
   function demarrer() {
-    const r = innerWidth / innerHeight; if (r < 1) return; removeEventListener('resize', demarrer); plein = r > 1.75 && r < 2.7; if (plein) v.style.objectFit = 'cover';
+    const r = innerWidth / innerHeight; plein = r > 1.75 && r < 2.7; if (plein) v.style.objectFit = 'cover';
     v.muted = !sons; v.play().catch(() => { v.muted = true; return v.play().catch(e => { if (e.name === 'NotAllowedError') enImage(); else bout(); }); }); // Un navigateur refuse le son avant le premier toucher ; l'appli, non.
     garde(); suivre();
   }
-  addEventListener('resize', demarrer); demarrer();
+  addEventListener('resize', attendre); attendre();
   setTimeout(() => { if (S.attend && !charge) { charge = true; bout(); } }, 40000);
 })();
 </script>
