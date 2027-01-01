@@ -22,9 +22,10 @@
 <meta property="og:image" content="https://lepostect7-coder.github.io/minuit-pile/images/logo.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="images/lancement.jpg">
-<style>#lancement{position:fixed;inset:0;z-index:10000;background:#633a80 url(images/lancement.jpg) center 35%/cover;pointer-events:none;transition:opacity .3s}@media(orientation:portrait){#lancement{display:none}}#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video,#studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
+<style>#lancement{position:fixed;inset:0;z-index:10000;background:#633a80 url(images/lancement.jpg) center 35%/cover;pointer-events:none;transition:opacity .3s}@media(orientation:portrait){html:not(.appli) #lancement{display:none}}#studio{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07031a;touch-action:none;user-select:none;-webkit-user-select:none}#studio video,#studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#studio i{position:absolute;display:none;box-sizing:border-box;border:solid #e9b949;border-radius:50%;box-shadow:0 0 0 4px #17131c,inset 0 0 0 4px #17131c}</style>
 </head>
 <body>
+<script>if (window.androidBridge || window.webkit?.messageHandlers?.bridge || window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('appli'); // Dans l'appli, l'écran est bloqué couché : jamais de « Tourne ton téléphone ».</script>
 <div id="lancement" role="img" aria-label="12 heures pile"></div>
 <script>
 // L'ordre : l'image de lancement, l'animation du studio, puis le jeu.
@@ -63,7 +64,7 @@
   function enImage() { image = new Image(); image.alt = ''; image.style.objectFit = plein ? 'cover' : 'contain'; image.onload = () => { depart = performance.now(); v.remove(); }; image.onerror = bout; image.src = `images/iwa${dejaVue ? '-court' : ''}.webp`; v.after(image); }
   // Téléphone tenu debout : on attend qu'il soit couché, sinon l'animation jouerait cachée derrière « Tourne ton téléphone ».
   function attendre() {
-    if (innerWidth < innerHeight) return; removeEventListener('resize', attendre); let fait = false; const m = new Image(), suite = ms => { if (fait) return; fait = true; setTimeout(() => { oter(); demarrer(); }, ms); };
+    if (innerWidth < innerHeight && !document.documentElement.classList.contains('appli')) return; removeEventListener('resize', attendre); let fait = false; const m = new Image(), suite = ms => { if (fait) return; fait = true; setTimeout(() => { oter(); demarrer(); }, ms); };
     m.onload = () => suite(POSE); m.onerror = () => suite(0); m.src = 'images/lancement.jpg'; setTimeout(() => suite(0), 4000);
   }
   function demarrer() {

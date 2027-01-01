@@ -2,7 +2,7 @@
 :root{--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--rail:88px}
 #tourne{display:none;position:fixed;inset:0;z-index:99;background:#123f41;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}#tourne svg{width:min(56vw,260px);height:auto}#tourne g{transform-origin:100px 90px;animation:couche 2.6s infinite cubic-bezier(.6,0,.3,1)}#tourne b{font:400 38px/1.05 Ranchers,Impact,sans-serif;color:var(--ocre)}#tourne span{font-size:19px}
 @keyframes couche{0%,18%{transform:none}48%,82%{transform:rotate(-90deg)}100%{transform:rotate(-90deg);opacity:0}}@media(prefers-reduced-motion:reduce){#tourne g{animation:none;transform:rotate(-90deg)}}
-@media(orientation:portrait){#tourne{display:grid}dialog[open]{visibility:hidden}}
+@media(orientation:portrait){html:not(.appli) #tourne{display:grid}html:not(.appli) dialog[open]{visibility:hidden}}
 @media(orientation:landscape){
 /* L'accueil : les onglets à gauche, le contenu au milieu, le personnage à droite. */
 #accueil{flex-direction:row;justify-content:flex-start;align-items:stretch;padding:0}

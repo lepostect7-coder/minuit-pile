@@ -1516,7 +1516,7 @@ function boucle(ms) {
   // Si l'appareil peine, on dessine un peu moins fin plutôt que de saccader : en jeu, mais aussi pendant les films et au menu.
   if (brut < .25 && ecran !== 'feu') lent = lent * .97 + brut * .03; if (lent > (['jeu', 'histoire', 'fin'].includes(ecran) ? .026 : .034)) { if (dprMax > 1) { dprMax -= .5; lent = 0; taille(); } else { lent = 0; alleger(); } }
   if (partie) {
-    entrees.set(monId, cmd); if (!(mode === 'solo' && debout.matches)) reste += dt; // Seul et téléphone debout : la partie attend.
+    entrees.set(monId, cmd); if (!(mode === 'solo' && debout.matches && !dansAppli())) reste += dt; // Seul et téléphone debout : la partie attend.
     while (reste >= 1 / 60) { reste -= 1 / 60; cadrer(partie.monde.zone); for (const r of robots) entrees.set(r.id, r.jouer(partie, 1 / 60)); for (const j of partie.joueurs) { j.ax = j.x; j.ay = j.y; } partie.avancer(1 / 60, entrees); }
     if (mode === 'hote') tenirHote(ms); if (!partie) return; vue = lire(partie.photo());
   } else if (mode === 'invite') tenirInvite(ms);
@@ -1565,7 +1565,7 @@ apresStudio(() => { const c = new URLSearchParams(location.search).get('code'); 
 globalThis.studio?.pret(!vuHistoire);
 const sansStudio = () => { try { if (!globalThis.studio || studio.fini) sessionStorage.setItem('minuitpile-studio', '1'); } catch { } }; // Avant une relance automatique.
 // Une nouvelle version est en ligne : l'appareil garde parfois l'ancienne en mémoire. On retélécharge tout, puis on relance. Site public seulement.
-const VERSION = '1798663526';
+const VERSION = '1798834040';
 { let vue1 = false, enCoursMaj = false; const majLue = v => { try { if (v) sessionStorage.setItem('minuitpile-maj', v); return sessionStorage.getItem('minuitpile-maj'); } catch { return v || 'non'; } };
   const mettreAJour = async v => { if (enCoursMaj) return; enCoursMaj = true; garder(); majLue(v); const l = new Set([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(r => r.name).filter(n => n.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(n) && !/codes\.js\?|libs\//.test(n))]); await Promise.all([...l].map(u => fetch(u, { cache: 'reload' }).catch(() => { }))); sansStudio(); location.reload(); };
   const voirVersion = async () => { if (surClaude() || dansAppli() || document.hidden || enCoursMaj) return; let v; try { const r = await fetch('version.txt', { cache: 'no-store' }); if (!r.ok) return; v = (await r.text()).trim(); } catch { return; } const depart = !vue1; vue1 = true; if (!/^\d+$/.test(v) || +v <= +VERSION) return;
